@@ -277,6 +277,7 @@ async function run() {
     assert.deepEqual(await page.evaluate(async () => [localStorage.length, (await indexedDB.databases()).length]), [0, 0])
     assert.deepEqual(errors, [])
     console.log('Train browser checks passed')
+    await require('./shop-browser.cjs')(browser)
   } finally {
     await browser.close()
   }

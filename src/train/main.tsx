@@ -8,5 +8,5 @@ if (import.meta.env.BASE_URL === base) {
     location.hash === '#phrases' ||
     matchMedia('(display-mode: standalone)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
-  createRoot(document.getElementById('root')!).render(<Preview installed={installed} />)
+  createRoot(document.getElementById('root')!).render(<Preview installed={installed} shop={location.hash === '#shop'} />)
 }

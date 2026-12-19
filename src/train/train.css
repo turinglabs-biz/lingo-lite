@@ -27,7 +27,8 @@ button:active { filter: brightness(.9) }
 .brand:has(+ .landing) { border-color: #c8cbd1 }
 .brand:has(+ .landing) b::before { border-color: var(--ink); background: var(--amber) }
 .brand:has(+ .landing) small, .landing > p { color: #515761 }
-.landing .primary { display: block; width: 100%; margin-top: 1rem; background: var(--ink); color: var(--ivory); padding: 1rem }
+.destinations { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem }
+.landing .primary { flex: 1 auto; background: var(--ink); color: var(--ivory); padding: 1rem .5rem }
 .board {
   background: var(--ink); color: var(--ivory); padding: clamp(12px,4vw,24px); border-radius: 1rem;
   box-shadow: inset 0 1px #50545a, 0 4px #101114; container-type: inline-size;
@@ -108,6 +109,14 @@ input { width: 100%; border: 2px solid var(--green); padding: .85rem; font-size:
 nav, .repairs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0 1.5rem }
 nav button, .repairs button { flex: 1 auto; background: #dcece6; color: #064e47 }
 nav button:last-child { background: #ffe6a9; color: #613c0b }
+.checkout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.checkout button:first-child { background: var(--green); color: white }
+.shop-practice { margin-top: 1rem }
+.shop-practice .primary { width: 100%; background: var(--green); color: white }
+.shop-practice [aria-current=true] .example { outline: 3px solid var(--green) }
+.show details { text-align: left; margin-top: 2rem }
+.show summary { cursor: pointer; font-weight: 650; padding: .8rem 0 }
+.show details p { font-size: 1rem }
 .list { display: grid; gap: .4rem; margin: .6rem 0 }
 .list button { text-align: left; padding: 1rem }
 .result { display: flex; align-items: center; justify-content: space-between; gap: .6rem }

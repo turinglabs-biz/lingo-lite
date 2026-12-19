@@ -2,7 +2,20 @@ import { readFileSync, statSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { expressionById } from '../catalog/index.ts'
 import { checkReply, expressionsOf, replyOptions, validateConversation, walkIntended } from '../domain/conversation.ts'
-import { audioFiles, board, numbers, repairs, search, train } from './content.ts'
+import { audioFiles, board, numbers, repairs, search, shopSearch, train } from './content.ts'
+
+const payment = ['how-much', 'card-ok', 'pay-cash', 'this-one-please', 'receipt', 'bag-please', 'no-bag', 'cash-only-heard']
+
+it('keeps Shop lookup to the eight retained rows and groups both parts of the polite request', () => {
+  const ids = (q: string) => shopSearch(q).map((e) => e.id)
+  expect(ids('')).toEqual(payment)
+  expect(ids('price')).toEqual(['how-much'])
+  expect(ids('credit card')).toEqual(['card-ok'])
+  expect(ids('cash')).toEqual(['pay-cash', 'cash-only-heard'])
+  for (const q of ['give me', '이거', 'i-geo', 'This one']) expect(ids(q)).toEqual(['this-one-please'])
+  expect(ids('receipt?')).toEqual(['receipt'])
+  for (const q of ['insert', '4,500', 'points', 'heat it', 'gift wrap']) expect(ids(q)).toEqual([])
+})
 
 it('offers direct station and exit lookup before any practice, without historical or foundation results', () => {
   const ids = (q: string) => search(q).map((e) => e.id)
@@ -37,7 +50,10 @@ it('includes every playable Clip in the private build at both speeds for both Vo
   expect(numbers).toEqual(['sino-1', 'sino-2', 'sino-3', 'sino-4', 'sino-5'])
   expect(board).toEqual(['which-line', 'which-exit', 'thank-you'])
   expect(Object.values(repairs)).toEqual(['pardon', 'slowly-please', 'speak-english'])
-  const ids = new Set([...search('').map((e) => e.id), ...expressionsOf(train), ...numbers])
+  const ids = new Set([
+    ...search('').map((e) => e.id), ...expressionsOf(train), ...numbers,
+    ...payment, 'give-me-please', 'this-one', 'price-4500-heard', 'insert-card-heard',
+  ])
   const expected = [...ids].flatMap((id) =>
     ['male', 'female'].flatMap((v) => ['.mp3', '.slow.mp3'].map((s) => 'audio/' + v + '/' + id + s)),
   )

@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { shuffle } from '../domain/choices.ts'
 import { checkReply, expressionsOf, replyOptions, type Turn } from '../domain/conversation.ts'
-import { phrase, repairs, search, train } from './content.ts'
+import type { PlayMode } from '../domain/types.ts'
+import { phrase, repairs, train } from './content.ts'
 import { Controls, play, repair, stop, them, you } from './playback.tsx'
 import { Example, Korean, Say, Title } from './Study.tsx'
 
-export function Line({ id }: { id: string }) {
+export function Line({ id, speaker }: { id: string; speaker?: string }) {
   const [shown, setShown] = useState(false)
   return (
-    <section className="example" aria-label="Latest directions">
-      <small>{train.role}</small>
+    <section className="example" aria-label={speaker ? speaker + ' · Listen' : 'Latest directions'}>
+      <small>{speaker ? speaker + ' · Listen' : train.role}</small>
       {shown && (
         <div role="status">
           <Korean id={id} />
@@ -32,11 +33,16 @@ export function Line({ id }: { id: string }) {
 type Question = Extract<Turn, { kind: 'catch' | 'reply' }>
 type Answer = { correct: boolean; next: string; solution: string }
 
-function Prompt({ turn, advance }: { turn: Question; advance: (answer: Answer) => void }) {
+export function Prompt({ turn, advance, mode = 'guided', topic = train.topic }: {
+  turn: Question
+  advance: (answer: Answer) => void
+  mode?: PlayMode
+  topic?: string
+}) {
   const [answer, setAnswer] = useState<Answer>()
   const [options] = useState(() =>
     turn.kind === 'reply'
-      ? replyOptions(turn, train.topic, search(''), new Set())
+      ? replyOptions(turn, topic, (turn.distractors ?? []).map(phrase), new Set(), Math.random, 4, mode)
       : shuffle([turn.answer, ...turn.wrong], Math.random),
   )
 
@@ -56,7 +62,7 @@ function Prompt({ turn, advance }: { turn: Question; advance: (answer: Answer) =
 
   return (
     <>
-      <Title>{turn.kind === 'reply' ? turn.intent : turn.question}</Title>
+      <Title>{turn.kind === 'catch' ? turn.question : mode === 'guided' ? turn.intent : 'Your reply'}</Title>
       {answer ? (
         <>
           <div role="status">

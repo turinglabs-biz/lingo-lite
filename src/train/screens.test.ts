@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import { Board } from './Board.tsx'
+import { Checkout } from './Checkout.tsx'
 import { Home, Show } from './Lookup.tsx'
 import { Numbers, checkNumber } from './Numbers.tsx'
 import { Practice, Line } from './Practice.tsx'
@@ -12,7 +13,7 @@ import { phrase } from './content.ts'
 it.each([true, false])('renders three readable rows and a single pair of controls with reduced motion %s', (reduced) => {
   vi.stubGlobal('matchMedia', () => ({ matches: reduced }))
   try {
-    const html = renderToStaticMarkup(createElement(Board, { enter() {} }))
+    const html = renderToStaticMarkup(createElement(Board, { enter() {}, shop() {} }))
     expect(html).toContain('role="list"')
     expect(html).toContain('--step-time:40ms')
     expect(html).toContain('A→Z test')
@@ -40,7 +41,7 @@ it.each([true, false])('renders three readable rows and a single pair of control
 it('sizes each row to its longest phrase and gives only moving cells a two-sided flap', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   try {
-    const html = renderToStaticMarkup(createElement(Board, { enter() {} }))
+    const html = renderToStaticMarkup(createElement(Board, { enter() {}, shop() {} }))
     const rows = html.split('</ol>')[0].split('<li>').slice(1).map((row) => row.split('class="cell"').slice(1))
     expect(rows.map((row) => row.length)).toEqual([24, 25, 9])
     // The W reel starts on A. The fixed halves expose B above A while the flap carries A over B.
@@ -69,6 +70,33 @@ it('offers lookup, practice and Numbers without prerequisites and keeps Show for
   for (const text of ['lang="ko"', '몇 번 출구예요?', 'Which exit number?', 'Listen', 'Slow'])
     expect(show('which-exit')).toContain(text)
   expect(show('go-straight-right-heard')).toBe('')
+})
+
+it('offers Shop cards before staff audio and keeps checkout-only lines out of lookup', () => {
+  const html = renderToStaticMarkup(createElement(Preview, { installed: false, shop: true }))
+  expect(html).toContain('Search shop phrases')
+  expect(html.match(/↗/g)).toHaveLength(7)
+  expect(html).toContain('Can I pay by card?')
+  expect(html).toMatch(/Receipt, please.*You may hear.*Sorry, cash only.*Listen.*Slow/)
+  expect(html).not.toMatch(/4,500|insert your card|Start checks/)
+  expect(renderToStaticMarkup(createElement(Show, { expression: phrase('cash-only-heard') }))).toBe('')
+})
+
+it('keeps the conversation-only total visible in Watch and hidden for listening in both play modes', () => {
+  const render = (mode: 'guide' | 'watch' | 'guided' | 'free') =>
+    renderToStaticMarkup(createElement(Checkout, { mode, open() {} }))
+  const guide = render('guide')
+  expect(guide).toContain('How do you thank the clerk?')
+  expect(guide).not.toContain('감사합니다')
+  const watch = render('watch')
+  expect(watch).toMatch(/Play all.*Clerk · Listen only.*4,500 won.*Can I pay by card.*Thank you/)
+  expect(watch).not.toContain('I said it')
+  for (const mode of ['guided', 'free'] as const) {
+    const play = render(mode)
+    expect(play).toContain('How much is the total?')
+    expect(play).not.toContain(phrase('price-4500-heard').hangul)
+    for (const text of ['Repeat', 'Slower', 'English', '4,500 won', '5,400 won']) expect(play).toContain(text)
+  }
 })
 
 it('teaches one through five in order with both speeds before testing', () => {
@@ -106,6 +134,8 @@ it('shows only the board on arrival, and opens search directly on installed laun
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
   try {
     expect(view(false)).toContain('Open train phrases')
+    expect(view(false)).toContain('Shop and pay')
+    expect(view(true)).toContain('Shop and pay')
     expect(view(false)).not.toContain('Saving for offline use')
     expect(view(true)).toContain('Saving for offline use')
     expect(view(true).indexOf('Saving for offline use')).toBeLessThan(view(true).indexOf('Which exit number?'))
@@ -130,4 +160,14 @@ it('leaving after the listening check or finishing practice gives no lesson cred
   expect(navigate(guided, 'numbers-passed').completed).toEqual({ greetings: false })
   expect(navigate(guided, 'numbers').completed).toEqual({ greetings: false })
   expect(navigate(numbers, 'numbers-passed').completed).toEqual({ greetings: false, numbers: true })
+})
+
+it('makes the short guide and all three checkout modes available without a lesson gate', () => {
+  const html = renderToStaticMarkup(createElement(Preview, { installed: true, shop: true }))
+  for (const action of ['Quick guide', 'Watch', 'Guided play', 'Free play']) expect(html).toContain(action)
+  const session = { page: 'shop' as const, completed: { greetings: false, numbers: false } }
+  for (const page of ['guide', 'watch', 'guided', 'free'] as const) {
+    const practice = navigate(session, page)
+    expect(navigate(practice, 'numbers-passed').completed).toEqual({ greetings: false, numbers: false })
+  }
 })

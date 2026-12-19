@@ -1,10 +1,11 @@
 import { VOICES } from '../audio/voices.ts'
 import { expressionsOf, type Conversation } from '../domain/conversation.ts'
 import { expressionById } from '../catalog/index.ts'
+import { checkout } from './checkout.ts'
 
 export function phrase(id: string) {
   const expression = expressionById.get(id)
-  if (!expression) throw new Error('Unknown train Expression: ' + id)
+  if (!expression) throw new Error('Unknown preview Expression: ' + id)
   return expression
 }
 
@@ -23,13 +24,28 @@ const lookup = {
 
 const compact = (value: string) => value.toLowerCase().replace(/[\s?!.,’'-]/gu, '')
 
-export function search(query: string) {
+export const requestParts = ['this-one', 'give-me-please']
+const shopLookup = {
+  'how-much': 'price cost',
+  'card-ok': 'credit card debit card pay by card',
+  'pay-cash': 'pay cash',
+  'this-one-please': requestParts.map((id) => phrase(id).english).join(' '),
+  receipt: '',
+  'bag-please': 'shopping bag',
+  'no-bag': 'no bag',
+  'cash-only-heard': '',
+}
+
+function matches(rows: Record<string, string>, query: string) {
   const term = compact(query)
-  return Object.entries(lookup)
+  return Object.entries(rows)
     .map(([id, alias]) => ({ e: phrase(id), alias }))
-    .filter(({ e, alias }) => !e.heard && [e.english, e.romanization, e.hangul, alias].some((s) => compact(s).includes(term)))
+    .filter(({ e, alias }) => [e.english, e.romanization, e.hangul, alias].some((s) => compact(s).includes(term)))
     .map(({ e }) => e)
 }
+
+export const search = (query: string) => matches(lookup, query).filter((e) => !e.heard)
+export const shopSearch = (query: string) => matches(shopLookup, query)
 
 // Short path adapted from asking-the-way. The numbered Line from subway is outside the approved cut.
 export const train: Conversation = {
@@ -69,7 +85,10 @@ export const board = ['which-line', 'which-exit', 'thank-you']
 export const numbers = ['sino-1', 'sino-2', 'sino-3', 'sino-4', 'sino-5']
 export const repairs = { Repeat: 'pardon', Slower: 'slowly-please', English: 'speak-english' }
 
-const playable = new Set([...Object.keys(lookup), ...board, ...numbers, ...Object.values(repairs), ...expressionsOf(train)])
+const playable = new Set([
+  ...Object.keys(lookup), ...Object.keys(shopLookup), ...requestParts,
+  ...board, ...numbers, ...Object.values(repairs), ...expressionsOf(train), ...expressionsOf(checkout),
+])
 export const audioFiles = [...playable].flatMap((id) =>
   VOICES.flatMap((voice) => ['.mp3', '.slow.mp3'].map((suffix) => 'audio/' + voice + '/' + phrase(id).id + suffix)),
 )

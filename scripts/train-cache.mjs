@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
+import { audioFiles } from '../src/train/content.ts'
 
 const root = '.cache/train-preview'
 const scope = 'https://train.invalid/train-preview/'
@@ -13,7 +14,7 @@ assert.equal(manifest.scope, '/train-preview/')
 const files = readdirSync(root, { recursive: true }).filter(
   (f) => /\.(mp3|html|js|png|css|webmanifest)$/.test(f) && f !== 'sw.js',
 )
-assert.equal(files.filter((f) => f.endsWith('.mp3')).length, 64)
+assert.deepEqual(files.filter((f) => f.endsWith('.mp3')).sort(), audioFiles.toSorted())
 
 const entries = new Map()
 const cache = {
@@ -84,4 +85,4 @@ for (const file of files) {
     assert.deepEqual(Buffer.from(await range.arrayBuffer()), bytes.subarray(0, 2))
   }
 }
-console.log('Offline navigation, ' + files.length + ' cached files, 64 source Clips and byte ranges passed')
+console.log(`Offline navigation, ${files.length} cached files, ${audioFiles.length} source Clips and byte ranges passed`)

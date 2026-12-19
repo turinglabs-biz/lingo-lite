@@ -1,6 +1,8 @@
 import { useEffect, useReducer, useState } from 'react'
 import type { Expression } from '../catalog/index.ts'
 import { Board } from './Board.tsx'
+import { modes, type ShopMode } from './checkout.ts'
+import { Checkout, startCheckout } from './Checkout.tsx'
 import { Home, Show } from './Lookup.tsx'
 import { Numbers } from './Numbers.tsx'
 import { Practice } from './Practice.tsx'
@@ -29,9 +31,14 @@ function Offline() {
   )
 }
 
-type Page = 'board' | 'home' | 'practice' | 'numbers' | Expression
+type Lookup = 'home' | 'shop'
+type Page = 'board' | Lookup | 'practice' | 'numbers' | ShopMode | { expression: Expression; from: Lookup }
 
 type Session = { page: Page; completed: Readonly<Record<string, boolean>> }
+
+function isShopMode(page: Page): page is ShopMode {
+  return typeof page === 'string' && Object.hasOwn(modes, page)
+}
 
 export function navigate(state: Session, action: Page | 'numbers-passed'): Session {
   if (action === 'numbers-passed') {
@@ -41,16 +48,19 @@ export function navigate(state: Session, action: Page | 'numbers-passed'): Sessi
 }
 
 // This session has one completion marker. There is no shared progress store or implicit course order.
-export function Preview({ installed }: { installed: boolean }) {
-  const [{ page, completed }, dispatch] = useReducer(navigate, { page: installed ? 'home' : 'board', completed: {} })
-  const [query, setQuery] = useState('')
+export function Preview({ installed, shop = false }: { installed: boolean; shop?: boolean }) {
+  const [{ page, completed }, dispatch] = useReducer(navigate, {
+    page: shop ? 'shop' : installed ? 'home' : 'board',
+    completed: {},
+  })
+  const [queries, setQueries] = useState({ home: '', shop: '' })
+  const isMode = isShopMode(page)
+  const back = typeof page === 'object' ? page.from : isMode ? 'shop' : 'home'
   function open(next: Page) {
     stop()
+    if (next === 'guided' || next === 'free') startCheckout()
+    if (next === 'shop' || next === 'home') history.replaceState(null, '', next === 'shop' ? '#shop' : '#phrases')
     dispatch(next)
-  }
-  function home() {
-    history.replaceState(null, '', '#phrases')
-    open('home')
   }
   return (
     <>
@@ -58,21 +68,35 @@ export function Preview({ installed }: { installed: boolean }) {
         {page === 'home' || page === 'board' ? (
           <b>Lingo Lite</b>
         ) : (
-          <button onClick={home}>
-            <span aria-hidden="true">←</span> Train phrases
+          <button onClick={() => open(back)}>
+            <span aria-hidden="true">←</span> {back === 'shop' ? 'Shop and pay' : 'Train phrases'}
           </button>
         )}
         <small>KR · Preview</small>
       </header>
       {page === 'board' ? (
-        <Board enter={home} />
+        <Board enter={() => open('home')} shop={() => open('shop')} />
       ) : (
         <>
-          <div hidden={page !== 'home'}>
+          <div hidden={page !== 'home' && page !== 'shop'}>
             <Offline />
           </div>
-          {page === 'home' && <Home query={query} setQuery={setQuery} show={open} open={open} counted={!!completed.numbers} />}
-          {typeof page === 'object' && <Show expression={page} />}
+          {(page === 'home' || page === 'shop') && (
+            <Home
+              shop={page === 'shop'}
+              query={queries[page]}
+              setQuery={(value) => setQueries({ ...queries, [page]: value })}
+              show={(expression) => open({ expression, from: page })}
+              open={open}
+              counted={!!completed.numbers}
+            />
+          )}
+          {typeof page === 'object' && <Show expression={page.expression} />}
+          {isMode && (
+            <main className="shop-practice">
+              <Checkout mode={page} open={open} />
+            </main>
+          )}
           {page === 'practice' && (
             <main>
               <Practice count={() => open('numbers')} />

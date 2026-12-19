@@ -112,7 +112,7 @@ function Row({
   )
 }
 
-export function Board({ enter }: { enter: () => void }) {
+export function Board({ enter, shop }: { enter: () => void; shop: () => void }) {
   const [index, setIndex] = useState(0)
   const [media] = useState(() => matchMedia('(prefers-reduced-motion: reduce)'))
   const [reduced, setReduced] = useState(media.matches)
@@ -186,9 +186,10 @@ export function Board({ enter }: { enter: () => void }) {
           <button onClick={replay} disabled={reduced}>Replay</button>
         </div>
       </section>
-      <button className="primary" onClick={enter}>
-        Open train phrases <span aria-hidden="true">→</span>
-      </button>
+      <div className="destinations">
+        <button className="primary" onClick={enter}>Open train phrases</button>
+        <button className="primary" onClick={shop}>Shop and pay</button>
+      </div>
       <p>Open to save this sample for offline use.</p>
     </main>
   )
