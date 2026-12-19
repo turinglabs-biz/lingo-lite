@@ -8,7 +8,7 @@ Source baseline: `origin/main` at `2d27f0d2c55451a2b2a44f14626980cd2034167c` (PR
 
 A traveler who opens Lingo Lite needs one thing quickly: the right phrase, shown large and played aloud, while someone waits in front of them. The app today is built like a course. It has 342 Expressions in 12 Topics and 14 long Conversation scripts. Phrasebook search covers the whole Catalog, so urgent results compete with fixed price lines, duplicate thank-you variants and one-off store policies. Nothing obvious separates what to say or show from what you might hear, so a newcomer can't tell which items matter at a counter, a station or a pharmacy.
 
-Returning Korean learners face the opposite risk. They have Progress: introduced Expressions, due reviews, Focus/Ignore choices, Conversation history, Echo settings and stats. Any reduction must not hide, reset or silently reinterpret that work. The 14 Conversations depend on 206 Expression IDs, so deleting cards first would break practice.
+This is a complete relaunch. It offers one clean, fresh experience to every user and doesn't take earlier installations into account. The 14 Conversations depend on 206 Expression IDs, so the content cut must keep reference integrity for the six new Conversations and for the Expressions they reuse.
 
 The product also has to stay open to a second language pack. Today Korean assumptions are built into storage keys, audio paths, search and Echo. The service worker also precaches every MP3, about 15 MB, which would not scale to several packs.
 
@@ -20,12 +20,12 @@ Make Lingo Lite a pocket phrasebook first and a course second. Validate it priva
 - **A 98-Expression Korean core.** These are existing stable IDs, listed below. The list is a candidate baseline and can change after native review and real task tests.
 - **Heard Expressions in context.** They appear in "You may hear" sections and are secondary in search. They never act as speaking answers.
 - **Start Here.** One obvious link leads to five ordered, optional mini-lessons. It is never a gate.
-- **Six Essentials Conversations replace the 14-script default.** They are new versioned Conversation identities that reuse stable Expressions.
-- **Practice → Full course.** This keeps every existing Expression, due schedule, all 14 original scripts, recorded assets, Focus/Ignore and stats.
+- **Six Essentials Conversations replace the 14-script default.** They are new Conversation identities that reuse stable Expressions.
+- **A clean relaunch.** One fresh experience for everyone. There is no migration of earlier Progress, no Full course, no original scripts made playable, no archive search, and no old-user shortcut, banner or cohort.
 - **A second pack later.** The language-pack boundary is extracted with per-pack storage and per-pack downloads. French is a separate proposed pilot with no public promise.
 - **One visual identity in two modes.** The landing page uses the approved departures board: three real split-flap rows with fixed normal and slow controls. Inside the app the design is quiet and accessible, with no flap animation on search, Help, routes or navigation.
 
-The app redesign, the landing treatment, the content cut and the data migration form one cohesive plan. Each can still be reviewed and rolled back independently.
+The app redesign, the landing treatment and the content cut form one cohesive plan. Each can still be reviewed and reverted independently.
 
 ## User Stories
 
@@ -40,97 +40,86 @@ The app redesign, the landing treatment, the content cut and the data migration 
 7. As a traveler, I want "This one, please" to appear as one result that explains its related forms, so that I don't see three near-identical cards.
 8. As a traveler, I want "For here / To go" grouped as one cluster with notes on register and context, so that I pick the right form quickly.
 9. As a traveler, I want search to match English meanings, aliases and optional pronunciation aids, so that I can find a phrase however I describe it.
-10. As a traveler, I want default search to cover the Essentials core, so that results stay short and relevant.
-11. As a traveler whose search finds nothing in the core, I want a "Search all phrases" option whenever the archive has matches, so that I can still reach a rarer phrase.
-12. As a traveler who chose to search all phrases, I want the broader scope clearly labelled, so that I know I am outside the essentials.
-13. As a traveler, I want broadened results to keep alias grouping and de-duplicated display, so that the full Catalog doesn't flood me with variants.
-14. As a traveler using the installed Korean pack, I want audio to play for archive results too, so that rare phrases are still usable aloud.
-15. As a traveler, I want Help one tap away from every screen, so that emergency phrases never sit behind a lesson or menu.
-16. As a traveler, I want Help to show emergency numbers and safety phrases independently of the pharmacy Conversation, so that safety does not depend on practice content.
-17. As a traveler, I want emergency information validated for its locale, with no assumption that the app language says where I am, so that I'm not shown wrong numbers.
-18. As a traveler, I want the app to work fully offline once Korean is installed, so that I can use it underground or without roaming.
+10. As a traveler, I want search to cover the Essentials core, so that results stay short and relevant.
+11. As a traveler, I want Help one tap away from every screen, so that emergency phrases never sit behind a lesson or menu.
+12. As a traveler, I want Help to show emergency numbers and safety phrases independently of the pharmacy Conversation, so that safety does not depend on practice content.
+13. As a traveler, I want emergency information validated for its locale, with no assumption that the app language says where I am, so that I'm not shown wrong numbers.
+14. As a traveler, I want the app to work fully offline once Korean is installed, so that I can use it underground or without roaming.
 
 ### Browsing
 
-19. As a traveler, I want Browse to start with a short Basics group, so that courtesy and repair are easy to find.
-20. As a traveler, I want Browse grouped by travel situation with short plain labels, so that I can find phrases by what I'm doing.
-21. As a traveler, I want an Expression to appear under every situation where it helps, such as "today" in both Time and booking reference, so that I don't have to guess its single home.
-22. As a traveler, I want numbers, months and time examples in compact reference lists, so that they are there when needed without cluttering phrase lists.
-23. As a traveler in Korea, I want local advice such as T-money in a Korea-specific bonus section, so that it's available without implying every language needs it.
+15. As a traveler, I want Browse to start with a short Basics group, so that courtesy and repair are easy to find.
+16. As a traveler, I want Browse grouped by travel situation with short plain labels, so that I can find phrases by what I'm doing.
+17. As a traveler, I want an Expression to appear under every situation where it helps, such as "today" in both Time and booking reference, so that I don't have to guess its single home.
+18. As a traveler, I want numbers, months and time examples in compact reference lists, so that they are there when needed without cluttering phrase lists.
+19. As a traveler in Korea, I want local advice such as T-money in a Korea-specific bonus section, so that it's available without implying every language needs it.
 
 ### Heard Expressions
 
-24. As a traveler, I want contextual "You may hear" sections, so that I recognise what staff are likely to say.
-25. As a traveler, I want Heard Expressions labelled and placed after say/show results in search, so that I don't try to say a staff line.
-26. As a traveler, I want Heard Expressions to have no Show action and no Echo, so that the interface doesn't invite me to perform them.
-27. As a learner, I want a Heard Expression never to count as a correct speaking answer, so that practice scoring stays honest.
+20. As a traveler, I want contextual "You may hear" sections, so that I recognise what staff are likely to say.
+21. As a traveler, I want Heard Expressions labelled and placed after say/show results in search, so that I don't try to say a staff line.
+22. As a traveler, I want Heard Expressions to have no Show action and no Echo, so that the interface doesn't invite me to perform them.
+23. As a learner, I want a Heard Expression never to count as a correct speaking answer, so that practice scoring stays honest.
 
 ### Start Here
 
-28. As a new traveler, I want one obvious Start Here link near the top, so that I can choose to learn a little before my trip.
-29. As a traveler, I want every Start Here lesson to be optional, so that I can use the phrasebook, Conversations and Help without completing anything.
-30. As a learner, I want lesson 1, "Say these first," to cover hello, thank you, excuse me, can you help, repeat and slow down, and to show me how to open a full-screen card.
-31. As a learner, I want lesson 2 on numbers, prices and quantities, so that I can understand a total, count people or items, and recognise a platform.
-32. As a Korean learner, I want the two number systems taught in the contexts where each appears, so that I'm not handed two long charts.
-33. As a learner, I want larger numbers and counters in an expandable reference, so that the lesson stays short.
-34. As a learner, I want lesson 3 on days and relative time, ending with working out when a place opens or a reservation is due.
-35. As a learner, I want lesson 4 on months and dates, taught by recognising check-in, check-out and booking dates with locale-appropriate labels, date order and audio.
-36. As a learner, I want month names as reference rather than twelve forced spaced-repetition cards, with an opt-in if I want to drill them.
-37. As a learner, I want lesson 5, "Build a useful sentence," to teach "It's X," "Is there X?", "Where is X?" and "X, please" as separate jobs.
-38. As a learner, I want each lesson to take 1–3 minutes, with one practical outcome, 3–6 examples, normal and slow audio, one listen check and one show/say check.
+24. As a new traveler, I want one obvious Start Here link near the top, so that I can choose to learn a little before my trip.
+25. As a traveler, I want every Start Here lesson to be optional, so that I can use the phrasebook, Conversations and Help without completing anything.
+26. As a learner, I want lesson 1, "Say these first," to cover hello, thank you, excuse me, can you help, repeat and slow down, and to show me how to open a full-screen card.
+27. As a learner, I want lesson 2 on numbers, prices and quantities, so that I can understand a total, count people or items, and recognise a platform.
+28. As a Korean learner, I want the two number systems taught in the contexts where each appears, so that I'm not handed two long charts.
+29. As a learner, I want larger numbers and counters in an expandable reference, so that the lesson stays short.
+30. As a learner, I want lesson 3 on days and relative time, ending with working out when a place opens or a reservation is due.
+31. As a learner, I want lesson 4 on months and dates, taught by recognising check-in, check-out and booking dates with locale-appropriate labels, date order and audio.
+32. As a learner, I want month names as reference rather than twelve forced spaced-repetition cards, with an opt-in if I want to drill them.
+33. As a learner, I want lesson 5, "Build a useful sentence," to teach "It's X," "Is there X?", "Where is X?" and "X, please" as separate jobs.
+34. As a learner, I want each lesson to take 1–3 minutes, with one practical outcome, 3–6 examples, normal and slow audio, one listen check and one show/say check.
 
 ### Practice and Conversations
 
-39. As a learner, I want Practice to offer six short Essentials Conversations, so that I can rehearse the most common trip tasks.
-40. As a learner, I want each Conversation's main path to take 45–90 seconds with 3–5 meaningful Turns, so that practice fits a spare minute.
-41. As a learner, I want Watch, Guided play and Free play kept in every Essentials Conversation, so that I can observe, follow and improvise.
-42. As a learner, I want replay, slow and English Repair to remain ungraded, so that asking for help never costs me.
-43. As a learner, I want Guided play to accept only replies that do what the prompt asks, so that a socially plausible opposite answer isn't marked correct.
-44. As a learner, I want Free play to accept any socially plausible reply, so that improvising is rewarded.
-45. As a learner, I want distractors to be explicit approved choices, so that an archived or reference Expression never shows up as a confusing wrong option.
-46. As a learner, I want one meaningful variation per Conversation rather than several arbitrary totals, so that replays teach something.
-47. As a learner, I want the pharmacy Conversation to teach communication and never medical advice, with any dosage line marked as fictional, so that I'm not misled.
-48. As a learner, I want new review queues to introduce core Expressions first, so that early practice matches what I'll use.
-49. As a returning learner, I want an inline due-review shortcut within two taps of opening the app, so that I keep my routine without it displacing Quick Phrases.
+35. As a learner, I want Practice to offer six short Essentials Conversations, so that I can rehearse the most common trip tasks.
+36. As a learner, I want each Conversation's main path to take 45–90 seconds with 3–5 meaningful Turns, so that practice fits a spare minute.
+37. As a learner, I want Watch, Guided play and Free play kept in every Essentials Conversation, so that I can observe, follow and improvise.
+38. As a learner, I want replay, slow and English Repair to remain ungraded, so that asking for help never costs me.
+39. As a learner, I want Guided play to accept only replies that do what the prompt asks, so that a socially plausible opposite answer isn't marked correct.
+40. As a learner, I want Free play to accept any socially plausible reply, so that improvising is rewarded.
+41. As a learner, I want distractors to be explicit approved choices, so that an omitted or reference Expression never shows up as a confusing wrong option.
+42. As a learner, I want one meaningful variation per Conversation rather than several arbitrary totals, so that replays teach something.
+43. As a learner, I want the pharmacy Conversation to teach communication and never medical advice, with any dosage line marked as fictional, so that I'm not misled.
+44. As a learner, I want new review queues to introduce core Expressions first, so that early practice matches what I'll use.
+45. As a learner with reviews due, I want to find standard reviews under Practice, so that Quick Phrases can stay focused on travel lookup.
 
-### Existing learners and Progress
+### Fresh start
 
-50. As an existing Korean learner, I want Practice → Full course to keep every Expression I could already introduce, so that my learning path isn't cut.
-51. As an existing learner, I want my legacy due schedules to stay due on their original dates, so that my reviews continue.
-52. As an existing learner, I want all 14 original Conversations to stay playable under their original IDs, with their whole-conversation runs and schedules intact.
-53. As an existing learner, I want my Focus/Ignore choices, Echo settings and stats preserved, so that nothing I did is lost.
-54. As an existing learner, I want an Essentials Conversation not to show mastery copied from an original script, so that my progress isn't overstated.
-55. As an existing learner, I want the original scripts described as available full-course practice rather than "removed," so that I keep using them.
-56. As an existing learner, I want to be told how to reach the full Catalog and due legacy reviews before core becomes the default, so that I'm not surprised.
-57. As any user, I want no special account, cohort or opt-in to keep my data, so that preservation is the default for everyone.
+46. As any user, I want the same fresh experience on first open, with no special account, cohort, banner, shortcut or opt-in, so that starting is simple and identical for everyone.
 
 ### Language and installation
 
-58. As a Korean user, I don't want a mandatory language picker while Korean is the only ready pack, so that starting is fast.
-59. As a user, I want "installed and ready offline" kept separate from "selected language," so that I know what works without a connection.
-60. As a user, I want the status of other packs shown (not available, downloading, ready, failed), so that I know what to expect.
-61. As a user downloading a future pack, I want a ready-offline confirmation only after the download and its checks succeed, so that the message can be trusted.
-62. As a user whose download fails, I want a clear offline failure state and a retry, so that I don't end up with a half-working pack.
-63. As a user, I don't want the landing page to start downloading Echo or another pack, so that browsing costs no data.
-64. As a user switching language, I want each pack's Progress kept separate, so that overlapping IDs never mix.
+47. As a Korean user, I don't want a mandatory language picker while Korean is the only ready pack, so that starting is fast.
+48. As a user, I want "installed and ready offline" kept separate from "selected language," so that I know what works without a connection.
+49. As a user, I want the status of other packs shown (not available, downloading, ready, failed), so that I know what to expect.
+50. As a user downloading a future pack, I want a ready-offline confirmation only after the download and its checks succeed, so that the message can be trusted.
+51. As a user whose download fails, I want a clear offline failure state and a retry, so that I don't end up with a half-working pack.
+52. As a user, I don't want the landing page to start downloading Echo or another pack, so that browsing costs no data.
+53. As a user switching language, I want each pack's Progress kept separate, so that overlapping IDs never mix.
 
 ### Landing and visual design
 
-65. As a visitor, I want the landing page to show three independent split-flap rows demonstrating one real trip scenario with the selected language's own clips.
-66. As a visitor, I want fixed normal and slow controls on the board, so that I can hear the demo at either speed.
-67. As a visitor using reduced motion or assistive technology, I want static, readable text in place of flap animation.
-68. As a visitor, I want languages that aren't available to be non-selectable in production, so that I'm not promised fake content.
-69. As a user, I want search results, Help, routes and navigation to have no flap animation, so that urgent tasks are calm and fast.
-70. As a user, I want the airport visual style applied quietly to headings and highlights, so that the app feels coherent and stays accessible.
-71. As a user, I want every screen to work in portrait iPhone Safari and the installed PWA.
+54. As a visitor, I want the landing page to show three independent split-flap rows demonstrating one real trip scenario with the selected language's own clips.
+55. As a visitor, I want fixed normal and slow controls on the board, so that I can hear the demo at either speed.
+56. As a visitor using reduced motion or assistive technology, I want static, readable text in place of flap animation.
+57. As a visitor, I want languages that aren't available to be non-selectable in production, so that I'm not promised fake content.
+58. As a user, I want search results, Help, routes and navigation to have no flap animation, so that urgent tasks are calm and fast.
+59. As a user, I want the airport visual style applied quietly to headings and highlights, so that the app feels coherent and stays accessible.
+60. As a user, I want every screen to work in portrait iPhone Safari and the installed PWA.
 
 ### Owner and content reviewer
 
-72. As the owner, I want a content-only review table listing each Expression's ID, English meaning, Topic, tier, heard flag, Conversation usage and role, proposed destination and rationale, so that I can sign off on the cut before any code ships.
-73. As a native reviewer, I want to check receipt and bag staff phrasing, date captions and safety wording before release.
-74. As a content author, I want missing travel intents recorded as requirements without invented target-language text, so that only reviewed content is authored.
-75. As the owner, I want the Korean pilot and any French pilot shipped separately, so that either can roll back without losing Progress.
-76. As the owner, I want the redesign and the landing treatment to roll back independently of migration and content changes.
+61. As the owner, I want a content-only review table listing each Expression's ID, English meaning, Topic, tier, heard flag, Conversation usage and role, proposed destination and rationale, so that I can sign off on the cut before any code ships.
+62. As a native reviewer, I want to check receipt and bag staff phrasing, date captions and safety wording before release.
+63. As a content author, I want missing travel intents recorded as requirements without invented target-language text, so that only reviewed content is authored.
+64. As the owner, I want the Korean pilot and any French pilot shipped separately, so that either can be reverted independently.
+65. As the owner, I want the redesign and the landing treatment to be reverted independently of content changes.
 
 ## Implementation Decisions
 
@@ -139,13 +128,13 @@ The app redesign, the landing treatment, the content cut and the data migration 
 - An Expression stays in the core if it completes a common task, repairs a breakdown or prevents a serious outcome. Reusable Expressions are preferred over ones tied to a single price, policy, product or city.
 - Each item is classified by role: say/show, understand across situations, or hear inside one exercise only.
 - Distinct meanings stay separate when they change the outcome. The two Korean goodbyes stay separate. "No meat" is not an allergy statement.
-- Classification runs in this order: Core → merged in the UI → Foundations/reference → Conversation-only → Archive. A single ID may appear on several surfaces (core and reference, for example). No ID or reference has to live in exactly one place.
+- Classification runs in this order: Core → merged in the UI → Foundations/reference → Conversation-only → Omitted. A single ID may appear on several surfaces (core and reference, for example). No ID or reference has to live in exactly one place.
 - UI merges use aliases and grouping. They never deduplicate Progress automatically, and they keep every ID and recording that a script needs.
   - The "This one, please" result teaches `this-one`, `this-one-please` and `give-me-please`.
   - The "For here / To go" cluster groups `eat-here`, `for-here`, `to-go` and `take-away`, with register notes.
 - Foundations/reference starts from the whole existing `numbers` Topic (32 entries). It adds `three-oclock`, `thirty-minutes`, `morning`, `afternoon`, `evening` and `yesterday` as time/date reference, plus compact place-noun lists. `today` and `tomorrow` stay in the core and are also referenced from these lists.
 - Conversation-only items are the non-core IDs that the six new graphs need as lines, answers or approved distractors. Examples include `checkin-from-three-heard`, `size-heard`, `insert-card-heard` and one or two reviewed sample totals such as `price-4500-heard`.
-- Archive covers everything else. Source, assets and Full-course access stay, but archived items are not introduced in the default path. The first cuts are:
+- Omitted covers everything else. Source and assets stay in the repository for possible reuse, but omitted items are not shown, searched or introduced in the product. The first cuts are:
   - duplicate thank-you variants
   - `keep-up-good-work`, `instalment-heard`, `gift-wrap-heard`, `points-card-heard`
   - most fixed price lines
@@ -180,31 +169,30 @@ No target-language examples are invented in this PR. Each item below is a requir
 - "I need medical help" / "Please take me to a hospital"
 - an "I am allergic to [allergen]" show card covering named, reviewed allergens, with no splicing of unvalidated text or audio
 
-### Disposition of the 14 original Conversations
+### Historical editorial mapping of the 14 original Conversations
 
-All 14 originals keep their IDs, graphs, runs, schedules and assets, and stay playable from Practice → Full course. "Archived" means only that a script is not part of the Essentials default.
+The 14 original scripts are not part of the relaunched product. This 14-row mapping is kept only as an editorial record for source reuse. "Reuse" means an Essentials Conversation draws on the script's graph, lines or assets. "Omit" means the script is not part of the product. Unique material that is reused from an omitted script is noted.
 
 | Original Conversation | Disposition | Essentials reference |
 | --- | --- | --- |
-| `convenience-store` | Base. Cut heating, points cards and most price branches. | Buy and pay at a shop |
-| `market-stall` | Archived as a full script. Unique cash or listening material is moved into the base. | Buy and pay at a shop |
-| `clothes-shop` | Archived as a full script. | Buy and pay at a shop (none reused by default) |
-| `restaurant-ordering` | Base. | Order a meal or drink |
-| `restaurant-paying` | Archived as a full script. One payment beat is folded in. | Order a meal or drink |
-| `cafe` (Café) | Archived as a full script. Becomes a short replay variant or optional preset, keeping here/to go and hot/iced. | Order a meal or drink |
-| `subway` | Merged: reusable line, platform and confirm Turns. | Find the right train or exit |
-| `asking-the-way` | Merged: reusable exit and direction Turns. | Find the right train or exit |
-| `t-money` | Archived as a default Conversation. Becomes an optional Korea-specific bonus. | Korea bonus/reference |
-| `taxi` | Base, with chatter cut: show address, confirm destination, understand ETA, ask to stop. | Take a taxi |
-| `hotel-check-in` | Base: reservation, ID, room or check-out time. | Check in at a hotel |
-| `hotel-check-out` | Archived as a full script. Luggage storage moves to an optional branch or show card. | Check in at a hotel |
-| `pharmacy` | Base: one symptom, an allergy check, one instruction to understand. Any dosage line is marked fictional. | Ask for help at a pharmacy |
-| `small-talk` | Archived as a default Conversation. Politeness stays in the phrasebook. | None (phrasebook Courtesy) |
+| `convenience-store` | Reuse as base. Cut heating, points cards and most price branches. | Buy and pay at a shop |
+| `market-stall` | Omit as a script. Unique cash or listening material is reused in the base. | Buy and pay at a shop |
+| `clothes-shop` | Omit. | Buy and pay at a shop (none reused by default) |
+| `restaurant-ordering` | Reuse as base. | Order a meal or drink |
+| `restaurant-paying` | Omit as a script. One payment beat is reused. | Order a meal or drink |
+| `cafe` (Café) | Omit as a script. Here/to go and hot/iced are reused as a short replay variant or optional preset. | Order a meal or drink |
+| `subway` | Reuse, merged: reusable line, platform and confirm Turns. | Find the right train or exit |
+| `asking-the-way` | Reuse, merged: reusable exit and direction Turns. | Find the right train or exit |
+| `t-money` | Omit as a Conversation. Its Korea-specific advice is reused as an optional bonus reference. | Korea bonus/reference |
+| `taxi` | Reuse as base, with chatter cut: show address, confirm destination, understand ETA, ask to stop. | Take a taxi |
+| `hotel-check-in` | Reuse as base: reservation, ID, room or check-out time. | Check in at a hotel |
+| `hotel-check-out` | Omit as a script. Luggage storage is reused as an optional branch or show card. | Check in at a hotel |
+| `pharmacy` | Reuse as base: one symptom, an allergy check, one instruction to understand. Any dosage line is marked fictional. | Ask for help at a pharmacy |
+| `small-talk` | Omit. Politeness stays in the phrasebook. | None (phrasebook Courtesy) |
 
 ### Essentials Conversations
 
-- Each of the six is a new, versioned Conversation identity that reuses existing stable Expressions. Original whole-conversation runs and schedules stay on the original IDs. Nothing implies that mastery transfers.
-- A materially changed graph gets a new version with its own schedule.
+- Each of the six is a new Conversation identity that reuses existing stable Expressions. Each starts fresh, with no history carried from any earlier script.
 - Acceptance is defined separately for each mode. Guided play accepts only replies that meet the prompt. The current store "ask them to heat it up" prompt accepts "No," and that is the kind of case to fix. Free play accepts socially plausible alternatives.
 - Distractors come from an explicit approved list for each pack.
 - Watch, Guided play, Free play and ungraded replay, slow and English Repair are all kept.
@@ -217,9 +205,9 @@ All 14 originals keep their IDs, graphs, runs, schedules and assets, and stay pl
   2. Help (always one tap)
   3. the Start Here link
   4. Practice
-- A returning learner's inline due-review shortcut sits within two taps and never above Quick Phrases.
-- Practice contains the Essentials Conversations, the review tools and Full course.
-- Search scope is core by default. An explicit "Search all phrases" control appears on results, including the empty-core state when the archive has matches, and it labels the broader scope. Alias grouping, de-dup display and installed-pack audio apply in both scopes.
+- Standard reviews live under Practice; there is no separate home shortcut for relaunch compatibility.
+- Practice contains the Essentials Conversations and the review tools.
+- Search covers the Essentials core. Alias grouping, de-dup display and installed-pack audio apply to its results.
 - Heard Expressions appear in "You may hear" sections and as labelled, secondary results. They have no Show action, no Echo, and are never speaking answers.
 - Help holds safety display and emergency information, independent of the pharmacy content.
 - The language switcher stays visible. While Korean is the only ready pack there is no mandatory picker. Install/readiness state is shown separately from language choice.
@@ -237,14 +225,16 @@ All 14 originals keep their IDs, graphs, runs, schedules and assets, and stay pl
 - Korean-only assumptions move out of the shell: Hangul and romanization formatting, search normalisation, text direction, hard-coded audio paths and Echo.
 - Echo stays Korean-only and on-device until another pack's audio, reference and model pass validation.
 
-### Persistence and downloads
+### Fresh start, persistence and downloads
 
-- Today the Dexie tables are keyed by bare Expression and Conversation IDs. Either namespace them by pack, preferably with separate storage per pack, or run one deterministic Korean legacy migration.
-- Migration carries forward introductions, due cards, Focus/Ignore, Conversation history, Echo settings and stats. Archived Korean items stay reachable, and no data is ever wiped.
-- A service-worker upgrade doesn't need to produce a byte-identical database. It must preserve user-visible Progress and support coexistence and rollback.
-- Korean offline use must not regress.
+- The relaunch is one clean experience for every user. There is no migration, no versioning of old mastery, no old-user shortcut, banner or cohort, and no fixture of prior stats.
+- Previously stored learning state does not affect the relaunched experience, and the app does not proactively delete old data on a device.
+- Today the Dexie tables are keyed by bare Expression and Conversation IDs. The relaunch namespaces storage by pack, preferably with separate storage per pack, so that overlapping IDs never mix. New Progress starts empty.
+- Existing aggregate totals for hours and phrases completed are optional, independently. Surface a total only if it is already available through the normal stats path without a migration, schema change, new UI, or rollout dependency. Omit it otherwise.
+- Korean works fully offline once installed.
 - New packs use a per-pack download and cache boundary with versioned assets. A pack is reported ready offline only after a successful download and its checks. Failure states are useful and offer a retry.
 - Nothing optional is downloaded from the landing page.
+- Compatible existing assets (recordings and Expression and Conversation source) are reused where they fit the new core and Conversations.
 
 ### Visual direction
 
@@ -254,19 +244,19 @@ All 14 originals keep their IDs, graphs, runs, schedules and assets, and stay pl
 
 ### Sequence and gates
 
-1. **Content review (this spec, then a content-only PR).** A source-generated review table, the 98-ID list, all 14 dispositions and the intent requirements. Counts and reference integrity are validated. No redesign, file removal, audio regeneration or migration. Owner sign-off is required, especially on the six Conversations and what stays available to existing learners.
-2. **Prototype.** A private vertical slice with real Korean: landing → find a train/exit phrase → show it and play audio → a short Conversation → the numbers lesson. Compare how quickly new and existing learners find what they need.
-3. **Korean Essentials pilot.** Separate views for core, reference, Conversation-only and legacy over the existing Catalog. Validate the train/exit slice with the numbers mini-lesson first, then add the paying slice. Complete the other four Essentials Conversations, the five mini-lessons and the notice for existing learners before core becomes the default. Landing, app shell and migration are separately reviewable changes. The shell merges only after the quick-lookup and offline gates pass.
+1. **Content review (this spec, then a content-only PR).** A source-generated review table, the 98-ID list, the 14-row historical mapping and the intent requirements. Counts and reference integrity are validated. No redesign, file removal or audio regeneration. Owner sign-off is required, especially on the six Conversations.
+2. **Prototype.** A private vertical slice with real Korean: landing → find a train/exit phrase → show it and play audio → a short Conversation → the numbers lesson. Measure how quickly unfamiliar users find what they need.
+3. **Korean Essentials pilot.** Views for core, reference and Conversation-only content, built from the existing Catalog. Omitted content is not shown. Validate the train/exit slice with the numbers mini-lesson first, then add the paying slice. Complete the other four Essentials Conversations and the five mini-lessons before core becomes the default. Landing and app shell are separately reviewable changes. The shell merges only after the quick-lookup and offline gates pass.
 4. **Pack boundary extraction.**
 5. **French pilot (separate, proposed).** Core repair, payment and navigation, one Conversation and one mini-lesson. France French is a proposed baseline, with the regional decision to come later. Native review covers register, real staff phrasing, clinical wording and text-to-audio agreement. No public promise. No Arabic variant or RTL commitment until a locale is confirmed.
-6. **Release.** Korean ships first and French separately. Each one rolls back without loss of Progress.
+6. **Release.** Korean ships first and French separately. Each ships and can be reverted independently.
 
 ## Testing Decisions
 
-- Good tests check external behavior: what a user sees, hears and keeps. They don't check internal structure. Assertions name Expression IDs, visible labels and preserved Progress, not internal shapes.
-- **Top-level acceptance on a real iPhone,** in portrait Safari and the installed PWA:
+- Good tests check external behavior: what a user sees and hears. They don't check internal structure. Assertions name Expression IDs and visible labels, not internal shapes.
+- **Top-level acceptance on a real iPhone,** in portrait Safari and the installed PWA, always from one fresh experience that doesn't rely on any populated previous state:
   - Five time-boxed tasks with unfamiliar users: restroom, card payment, station, repeat, allergy. The target is a useful first result in under ten seconds with no lesson prerequisite.
-  - Help is one tap from the app home; an existing learner can reach due review within two taps.
+  - Help is one tap from the app home; a learner with due reviews can reach them within two taps.
   - The show card works with VoiceOver and large text.
   - Normal and slow clips play in airplane mode.
   - Switching language keeps Progress isolated.
@@ -279,35 +269,38 @@ All 14 originals keep their IDs, graphs, runs, schedules and assets, and stay pl
   - Guided acceptance excludes opposite-meaning replies, and Free play accepts the approved alternatives.
   - Distractors come only from the approved list.
   - Every playable Expression has clips at both speeds.
-  - No lesson, reference or archive entry points to a missing ID.
-  - All 14 original Conversations still validate and stay reachable from Full course.
+  - No lesson or reference entry points to a missing ID.
+  - Every row of the 14-row historical mapping names a real source Conversation, and every ID reused from it resolves.
 - **Search behavior tests:**
-  - Default results are core-only.
-  - "Search all phrases" appears whenever the archive has matches, including when core results are empty.
-  - Scope labels are present.
-  - Alias grouping and de-dup display hold in both scopes.
+  - Results are core-only.
+  - Alias grouping and de-dup display hold.
   - Accent and optional-pronunciation matching work.
   - Heard Expressions rank below say/show results.
-- **Persistence and download fixtures** (Dexie and service-worker upgrade tests):
-  - Start from a populated Korean installation with introductions, due cards, Focus/Ignore, Conversation runs, Echo settings and stats. Upgrade, then assert that all of it is user-visibly intact and that legacy due dates are unchanged.
-  - Essentials Conversations start without transferred mastery.
-  - Rollback to the previous build keeps the data.
-  - A second pack with overlapping local IDs stays isolated.
+- **Relaunch and download fixtures** (Dexie and service-worker tests):
+  - Start from empty storage: one fresh experience, with every Conversation and review queue starting without history. No test relies on a populated previous installation.
+  - New Progress is isolated: a second pack with overlapping local IDs stays separate.
   - A per-pack download reports ready only after its checks pass. Interrupted downloads show a failure state and recover on retry.
-  - Korean offline use does not regress.
+  - Korean works fully offline once installed.
   - Loading the landing page triggers no optional download.
+- No migration deliverable and no test for one.
 - No extra architectural test seam unless implementation proves one necessary.
 
 ## Out of Scope
 
 - Any production code, design implementation, ticket, ADR or glossary change in this PR.
-- Deleting Expressions, audio, scripts or user data.
+- Migration of earlier Progress, mastery, schedules or stats, and any versioning of old mastery.
+- A Full course, any original script made playable, archive search or any other expanded legacy scope.
+- Old-user shortcuts, banners, cohorts or notices.
+- A prior-stats migration fixture.
+- A feature to proactively delete old data on a device.
+- Any UI, schema change or rollout work for the optional hours and phrases totals.
+- Deleting Expressions, audio or scripts from the repository.
 - Regenerating audio, or rewriting Korean IDs or spoken text.
 - Authoring target-language text for the new intents.
 - Shipping French publicly or choosing its final region; choosing an Arabic variant or committing to RTL.
 - Echo for any pack other than Korean.
 - Non-English UI languages in v1.
-- Special accounts, cohorts or opt-in flows to preserve data.
+- Special accounts, cohorts or opt-in flows.
 - Medical advice of any kind.
 - Any claim that this work is already deployed.
 
@@ -316,5 +309,5 @@ All 14 originals keep their IDs, graphs, runs, schedules and assets, and stay pl
 - The existing ADRs constrain this work and are respected: pronunciation conventions, the flashcard model, checked answers, on-device Echo, and Heard Expressions/Conversations.
 - The 98-ID core is a precise candidate baseline. It can be edited after native review and real task tests, as long as reference integrity holds.
 - Before release, native review covers receipt and bag staff phrasing, date captions, locale-specific emergency information and `where-from-heard` usage.
-- The redesign, the landing treatment, the content cut and the migration are one cohesive spec, delivered as separately reviewable and independently reversible changes.
-- Success means a traveler gets a useful phrase in under ten seconds, and an existing learner loses nothing.
+- The redesign, the landing treatment and the content cut are one cohesive spec, delivered as separately reviewable and independently reversible changes.
+- Success means a traveler gets a useful phrase in under ten seconds, from one fresh experience that is the same for everyone.
