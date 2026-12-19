@@ -16,8 +16,8 @@ The product also has to stay open to a second language pack. Today Korean assump
 
 Make Lingo Lite a pocket phrasebook first and a course second. Validate it privately with real Korean content before any rollout.
 
-- **Quick Phrases first.** Search and a small pinned set of high-value actions are the first thing on screen. That set covers repeat or slow down, restroom, paying, directions and SOS. Help is always one tap away.
-- **A 98-Expression Korean core.** These are existing stable IDs, listed below. The list is a candidate baseline and can change after native review and real task tests.
+- **Quick Phrases first.** Search and a small pinned set of high-value actions are the first thing on screen. That set covers repeat or slow down, restroom, paying, directions and help. Help is always one tap away.
+- **A 96-Expression Korean core.** These are existing stable IDs, listed below. The list is a candidate baseline and can change after native review and real task tests.
 - **Heard Expressions in context.** They appear in "You may hear" sections and are secondary in search. They never act as speaking answers.
 - **Start Here.** One obvious link leads to five ordered, optional mini-lessons. It is never a gate.
 - **Six Essentials Conversations replace the 14-script default.** They are new Conversation identities that reuse stable Expressions.
@@ -34,7 +34,7 @@ The app redesign, the landing treatment and the content cut form one cohesive pl
 1. As a traveler at a counter, I want search to be the first thing I see when I open the app, so that I can find a phrase in seconds.
 2. As a traveler, I want about 15–20 pinned high-value actions, with only a few visible before search on a phone, so that the search field stays reachable without scrolling.
 3. As a traveler, I want "repeat, please" and "slowly, please" in the first pinned row, so that I can recover when a conversation goes too fast.
-4. As a traveler, I want restroom, card payment, directions and SOS among the pinned actions, so that the most common urgent tasks need one tap.
+4. As a traveler, I want restroom, card payment, directions and asking for help among the pinned actions, so that the most common urgent tasks need one tap.
 5. As a traveler, I want a result to open a show card with large target-language text, the English meaning and fixed Listen and Slow controls, so that I can hand my phone over or play the phrase aloud.
 6. As a traveler, I want show-card controls to stay in the same position every time, so that I can operate them without looking.
 7. As a traveler, I want "This one, please" to appear as one result that explains its related forms, so that I don't see three near-identical cards.
@@ -42,8 +42,8 @@ The app redesign, the landing treatment and the content cut form one cohesive pl
 9. As a traveler, I want search to match English meanings, aliases and optional pronunciation aids, so that I can find a phrase however I describe it.
 10. As a traveler, I want search to cover the Essentials core, so that results stay short and relevant.
 11. As a traveler, I want Help one tap away from every screen, so that emergency phrases never sit behind a lesson or menu.
-12. As a traveler, I want Help to show emergency numbers and safety phrases independently of the pharmacy Conversation, so that safety does not depend on practice content.
-13. As a traveler, I want emergency information validated for its locale, with no assumption that the app language says where I am, so that I'm not shown wrong numbers.
+12. As a traveler, I want Help to show practical phrases for asking for assistance independently of the pharmacy Conversation, so that I can use them without entering Practice.
+13. As a learner, I want one Stats view and streak for all languages, so that Korean, French and mixed study days all count toward the same progress.
 14. As a traveler, I want the app to work fully offline once Korean is installed, so that I can use it underground or without roaming.
 
 ### Browsing
@@ -66,7 +66,7 @@ The app redesign, the landing treatment and the content cut form one cohesive pl
 24. As a new traveler, I want one obvious Start Here link near the top, so that I can choose to learn a little before my trip.
 25. As a traveler, I want every Start Here lesson to be optional, so that I can use the phrasebook, Conversations and Help without completing anything.
 26. As a learner, I want lesson 1, "Say these first," to cover hello, thank you, excuse me, can you help, repeat and slow down, and to show me how to open a full-screen card.
-27. As a learner, I want lesson 2 on numbers, prices and quantities, so that I can understand a total, count people or items, and recognise a platform.
+27. As a learner, I want a dedicated Numbers section in lesson 2, so that I can learn the number words directly, such as one, two, three, eleven and twenty, before applying them to prices, quantities and platforms.
 28. As a Korean learner, I want the two number systems taught in the contexts where each appears, so that I'm not handed two long charts.
 29. As a learner, I want larger numbers and counters in an expandable reference, so that the lesson stays short.
 30. As a learner, I want lesson 3 on days and relative time, ending with working out when a place opens or a reservation is due.
@@ -101,7 +101,7 @@ The app redesign, the landing treatment and the content cut form one cohesive pl
 50. As a user downloading a future pack, I want a ready-offline confirmation only after the download and its checks succeed, so that the message can be trusted.
 51. As a user whose download fails, I want a clear offline failure state and a retry, so that I don't end up with a half-working pack.
 52. As a user, I don't want the landing page to start downloading Echo or another pack, so that browsing costs no data.
-53. As a user switching language, I want each pack's Progress kept separate, so that overlapping IDs never mix.
+53. As a user switching language, I want phrase mastery and review queues to stay attached to the right language, while time studied, phrase totals and streaks stay combined.
 
 ### Landing and visual design
 
@@ -132,7 +132,7 @@ The app redesign, the landing treatment and the content cut form one cohesive pl
 - UI merges use aliases and grouping. They never deduplicate Progress automatically, and they keep every ID and recording that a script needs.
   - The "This one, please" result teaches `this-one`, `this-one-please` and `give-me-please`.
   - The "For here / To go" cluster groups `eat-here`, `for-here`, `to-go` and `take-away`, with register notes.
-- Foundations/reference starts from the whole existing `numbers` Topic (32 entries). It adds `three-oclock`, `thirty-minutes`, `morning`, `afternoon`, `evening` and `yesterday` as time/date reference, plus compact place-noun lists. `today` and `tomorrow` stay in the core and are also referenced from these lists.
+- The dedicated Numbers section is directly reachable from Start Here. Teach the active language’s number words in sequence (0–20, then useful tens through 100 and how to build intermediate numbers), with readable text, normal/slow audio and short recall practice. Use the existing Korean `numbers` Topic (32 entries) as source material, not as the required sequence. Teach Korean number systems by usage, then apply numbers to prices, quantities and time; each future pack owns its own number patterns and examples. It adds `three-oclock`, `thirty-minutes`, `morning`, `afternoon`, `evening` and `yesterday` as time/date reference, plus compact place-noun lists. `today` and `tomorrow` stay in the core and are also referenced from these lists.
 - Conversation-only items are the non-core IDs that the six new graphs need as lines, answers or approved distractors. Examples include `checkin-from-three-heard`, `size-heard`, `insert-card-heard` and one or two reviewed sample totals such as `price-4500-heard`.
 - Omitted covers everything else. Source and assets stay in the repository for possible reuse, but omitted items are not shown, searched or introduced in the product. The first cuts are:
   - duplicate thank-you variants
@@ -141,7 +141,7 @@ The app redesign, the landing treatment and the content cut form one cohesive pl
   - `staying-a-month` and `ticket-to-busan`
 - `where-from-heard` lacks the heard flag. Its real role must be checked; it can't be inferred from the suffix.
 
-### Korean core shortlist (98 stable IDs: 88 say/show, 10 Heard)
+### Korean core shortlist (96 stable IDs: 86 say/show, 10 Heard)
 
 The labels below are user-facing groupings. Existing Catalog Topics are not renamed.
 
@@ -155,7 +155,7 @@ The labels below are user-facing groupings. Existing Catalog Topics are not rena
 | Get around | 13 | `to-this-address`, `stop-here`, `subway`, `taxi`, `bus`, `airport`, `how-long`, `which-line`, `where-transfer`, `ticket`, `train-station`, `getting-off`, `where-to-heard` |
 | Stay somewhere | 9 | `have-reservation`, `check-in`, `check-out`, `checkout-time`, `keep-luggage`, `passport-heard`, `luggage-tag-heard`, `room-heard`, `checkout-heard` |
 | Time | 5 | `today`, `tomorrow`, `now`, `what-time-open`, `what-time-close` |
-| Health and safety | 12 | `help`, `pharmacy-where`, `hospital`, `allergy`, `peanut-allergy`, `call-ambulance`, `call-police`, `emergency-119`, `police-112`, `lost-phone`, `lost-wallet`, `allergy-heard` |
+| Health and safety | 10 | `help`, `pharmacy-where`, `hospital`, `allergy`, `peanut-allergy`, `call-ambulance`, `call-police`, `lost-phone`, `lost-wallet`, `allergy-heard` |
 
 The ten Heard Expressions are `cash-only-heard`, `hot-or-iced-heard`, `for-here-heard`, `go-straight-right-heard`, `where-to-heard`, `passport-heard`, `luggage-tag-heard`, `room-heard`, `checkout-heard` and `allergy-heard`. The existing first tier holds only 60 entries and misses `slowly-please`, `call-ambulance` and `which-line`, so the core is a new curated list rather than a reuse of that tier.
 
@@ -209,7 +209,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 - Practice contains the Essentials Conversations and the review tools.
 - Search covers the Essentials core. Alias grouping, de-dup display and installed-pack audio apply to its results.
 - Heard Expressions appear in "You may hear" sections and as labelled, secondary results. They have no Show action, no Echo, and are never speaking answers.
-- Help holds safety display and emergency information, independent of the pharmacy content.
+- Help holds show cards for asking for assistance, independent of the pharmacy content. Telephone numbers and destination-specific emergency directories are not part of the Numbers lesson or the relaunched core.
 - The language switcher stays visible. While Korean is the only ready pack there is no mandatory picker. Install/readiness state is shown separately from language choice.
 
 ### Language-pack boundary
@@ -229,8 +229,9 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 
 - The relaunch is one clean experience for every user. There is no migration, no versioning of old mastery, no old-user shortcut, banner or cohort, and no fixture of prior stats.
 - Previously stored learning state does not affect the relaunched experience, and the app does not proactively delete old data on a device.
-- Today the Dexie tables are keyed by bare Expression and Conversation IDs. The relaunch namespaces storage by pack, preferably with separate storage per pack, so that overlapping IDs never mix. New Progress starts empty.
-- Existing aggregate totals for hours and phrases completed are optional, independently. Surface a total only if it is already available through the normal stats path without a migration, schema change, new UI, or rollout dependency. Omit it otherwise.
+- Phrase mastery, review schedules and Conversation state use language-qualified identities so that overlapping local IDs never mix. New learning state starts empty at relaunch.
+- The user sees one language-agnostic Stats view: total time studied, total phrases completed, and one streak. Any qualifying study in any installed language counts. A mixed-language day counts as one streak day; distinct completed Expressions in different languages count separately, and reviewing the same Expression again does not increase the completion count. The current language never filters or resets these totals.
+- Carrying forward the old app’s hours and phrase totals remains optional only if they are already available without extra work. This does not make the relaunch’s shared Stats or streak optional.
 - Korean works fully offline once installed.
 - New packs use a per-pack download and cache boundary with versioned assets. A pack is reported ready offline only after a successful download and its checks. Failure states are useful and offer a retry.
 - Nothing optional is downloaded from the landing page.
@@ -244,7 +245,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 
 ### Sequence and gates
 
-1. **Content review (this spec, then a content-only PR).** A source-generated review table, the 98-ID list, the 14-row historical mapping and the intent requirements. Counts and reference integrity are validated. No redesign, file removal or audio regeneration. Owner sign-off is required, especially on the six Conversations.
+1. **Content review (this spec, then a content-only PR).** A source-generated review table, the 96-ID list, the 14-row historical mapping and the intent requirements. Counts and reference integrity are validated. No redesign, file removal or audio regeneration. Owner sign-off is required, especially on the six Conversations.
 2. **Prototype.** A private vertical slice with real Korean: landing → find a train/exit phrase → show it and play audio → a short Conversation → the numbers lesson. Measure how quickly unfamiliar users find what they need.
 3. **Korean Essentials pilot.** Views for core, reference and Conversation-only content, built from the existing Catalog. Omitted content is not shown. Validate the train/exit slice with the numbers mini-lesson first, then add the paying slice. Complete the other four Essentials Conversations and the five mini-lessons before core becomes the default. Landing and app shell are separately reviewable changes. The shell merges only after the quick-lookup and offline gates pass.
 4. **Pack boundary extraction.**
@@ -259,11 +260,11 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
   - Help is one tap from the app home; a learner with due reviews can reach them within two taps.
   - The show card works with VoiceOver and large text.
   - Normal and slow clips play in airplane mode.
-  - Switching language keeps Progress isolated.
+  - Switching language changes the review queue, not the shared Stats or streak. The Numbers section is directly reachable, shows the current language’s number sequence and plays its audio offline.
   - Reduced motion shows static landing text.
 - **Catalog and domain suites** (extending the existing Catalog and Conversation validation tests as prior art), run for each pack:
   - IDs are stable and unique.
-  - The core list resolves to exactly the 98 IDs above, 10 of them Heard.
+  - The Korean core resolves to exactly the 96 IDs above, 10 of them Heard. Other packs validate their own lists.
   - Every graph node is reachable.
   - Say/hear roles are respected: a Heard Expression is never an accepted speaking answer or a Show target.
   - Guided acceptance excludes opposite-meaning replies, and Free play accepts the approved alternatives.
@@ -278,7 +279,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
   - Heard Expressions rank below say/show results.
 - **Relaunch and download fixtures** (Dexie and service-worker tests):
   - Start from empty storage: one fresh experience, with every Conversation and review queue starting without history. No test relies on a populated previous installation.
-  - New Progress is isolated: a second pack with overlapping local IDs stays separate.
+  - A second pack with overlapping local IDs keeps phrase mastery and reviews separate. Korean-only, French-only and mixed study all feed one Stats view; a mixed day counts once toward the streak. Verify additive study time and that reviewing an already completed phrase does not inflate completion counts.
   - A per-pack download reports ready only after its checks pass. Interrupted downloads show a failure state and recover on retry.
   - Korean works fully offline once installed.
   - Loading the landing page triggers no optional download.
@@ -307,7 +308,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 ## Further Notes
 
 - The existing ADRs constrain this work and are respected: pronunciation conventions, the flashcard model, checked answers, on-device Echo, and Heard Expressions/Conversations.
-- The 98-ID core is a precise candidate baseline. It can be edited after native review and real task tests, as long as reference integrity holds.
-- Before release, native review covers receipt and bag staff phrasing, date captions, locale-specific emergency information and `where-from-heard` usage.
+- The 96-ID core is a precise candidate baseline. It can be edited after native review and real task tests, as long as reference integrity holds.
+- Before release, native review covers receipt and bag staff phrasing, date captions and `where-from-heard` usage.
 - The redesign, the landing treatment and the content cut are one cohesive spec, delivered as separately reviewable and independently reversible changes.
 - Success means a traveler gets a useful phrase in under ten seconds, from one fresh experience that is the same for everyone.
