@@ -3,20 +3,21 @@ import { Example, Title } from './Study.tsx'
 import { requestParts, search, shopSearch } from './content.ts'
 import { Controls } from './playback.tsx'
 import { modes, type ShopMode } from './checkout.ts'
+import { lessons, recommend, type Completed, type LessonId } from './foundations.ts'
 
 export function Home({
   query,
   setQuery,
   show,
   open,
-  counted,
+  completed,
   shop = false,
 }: {
   query: string
   setQuery: (query: string) => void
   show: (e: Expression) => void
-  open: (page: 'numbers' | 'practice' | 'shop' | ShopMode) => void
-  counted: boolean
+  open: (page: LessonId | 'practice' | 'shop' | ShopMode) => void
+  completed: Completed
   shop?: boolean
 }) {
   const results = shop ? shopSearch(query) : [...search(query), ...(query.trim() ? shopSearch(query) : [])]
@@ -42,7 +43,6 @@ export function Home({
         <nav>
           <button onClick={() => open('shop')}>Shop and pay</button>
           <button onClick={() => open('practice')}>Train practice</button>
-          <button onClick={() => open('numbers')}>Numbers {counted && '· Passed'}</button>
         </nav>
       )}
       {cards.length > 0 && <small>Say or show</small>}
@@ -61,7 +61,32 @@ export function Home({
         <Example key={e.id} id={e.id} label="You may hear · Listen only" />
       ))}
       {!results.length && <p role="status">{shop ? 'No matches. Try “price” or “card”.' : 'No matches. Try “exit” or “station”.'}</p>}
+      {!shop && <StartHere completed={completed} open={open} />}
     </main>
+  )
+}
+
+const coverage = { ready: '', sample: 'Sample only', reference: 'Reference only' }
+
+// A recommendation, not a gate. Every lesson stays open in any order.
+function StartHere({ completed, open }: { completed: Completed; open: (id: LessonId) => void }) {
+  const next = recommend(completed)
+  return (
+    <nav className="start" aria-label="Start here">
+      <small>Start here</small>
+      {lessons.map((lesson) => (
+        <button className="result" key={lesson.id} onClick={() => open(lesson.id)}>
+          <span>
+            <b>{lesson.title}</b>
+            <span className="sub">
+              {completed[lesson.id]
+                ? 'Passed'
+                : [next === lesson && 'Next', coverage[lesson.status]].filter(Boolean).join(' · ')}
+            </span>
+          </span>
+        </button>
+      ))}
+    </nav>
   )
 }
 

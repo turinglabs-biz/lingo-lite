@@ -131,7 +131,7 @@ module.exports = async function checkShop(browser) {
     await visible('3 of 3 answers correct')
     await click('Shop and pay')
     await click('Train phrases')
-    await button('Numbers').waitFor()
+    await button(/^Numbers/).waitFor()
     await search.fill('price')
     await click(/^How much is it/)
     await visible('얼마예요?')

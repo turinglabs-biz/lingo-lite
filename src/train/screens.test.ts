@@ -4,7 +4,8 @@ import { expect, it, vi } from 'vitest'
 import { Board } from './Board.tsx'
 import { Checkout } from './Checkout.tsx'
 import { Home, Show } from './Lookup.tsx'
-import { Numbers, checkNumber } from './Numbers.tsx'
+import { lessons, recommend, type Completed } from './foundations.ts'
+import { Lesson } from './Lesson.tsx'
 import { Practice, Line } from './Practice.tsx'
 import { navigate, Preview } from './Preview.tsx'
 import { Say } from './Study.tsx'
@@ -62,14 +63,63 @@ it('sizes each row to its longest phrase and gives only moving cells a two-sided
   }
 })
 
-it('offers lookup, practice and Numbers without prerequisites and keeps Show for sayable Expressions only', () => {
-  const html = renderToStaticMarkup(createElement(Home, { query: '', setQuery() {}, open() {}, show() {}, counted: false }))
+it('offers lookup, practice and every Start Here lesson without prerequisites and keeps Show for sayable Expressions only', () => {
+  const home = (completed: Completed) =>
+    renderToStaticMarkup(createElement(Home, { query: '', setQuery() {}, open() {}, show() {}, completed }))
+  const html = home({})
   expect(html.indexOf('type="search"')).toBeLessThan(html.indexOf('Which exit number?'))
-  for (const text of ['Train practice', 'Numbers', 'Which exit number?', 'train station']) expect(html).toContain(text)
+  for (const text of ['Train practice', 'Shop and pay', 'Which exit number?', 'train station']) expect(html).toContain(text)
+  const start = html.slice(html.indexOf('aria-label="Start here"'))
+  expect([...start.matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1])).toEqual(lessons.map((l) => l.title))
+  expect(start).toMatch(/Say these first<\/b><span class="sub">Next<\/span>/)
+  expect(start).toMatch(/Numbers<\/b><span class="sub">Sample only<\/span>/)
+  expect(start).toMatch(/Months and dates<\/b><span class="sub">Reference only<\/span>/)
+  expect(html).not.toContain('Passed')
+  const later = home({ greetings: true, patterns: true })
+  expect(later).toMatch(/Say these first<\/b><span class="sub">Passed<\/span>/)
+  expect(later).toMatch(/Numbers<\/b><span class="sub">Next · Sample only<\/span>/)
+  expect(later).toMatch(/Build a useful sentence<\/b><span class="sub">Passed<\/span>/)
   const show = (id: string) => renderToStaticMarkup(createElement(Show, { expression: phrase(id) }))
   for (const text of ['lang="ko"', '몇 번 출구예요?', 'Which exit number?', 'Listen', 'Slow'])
     expect(show('which-exit')).toContain(text)
   expect(show('go-straight-right-heard')).toBe('')
+})
+
+const lesson = (id: string, step?: 'listen' | 'say' | 'passed', completed: Completed = {}) =>
+  renderToStaticMarkup(
+    createElement(Lesson, { lesson: lessons.find((l) => l.id === id)!, step, completed, check() {}, pick() {}, open() {} }),
+  )
+
+it('keeps the Sino-Korean 1–5 sample first, labels missing counting material and hides references in details', () => {
+  const html = lesson('numbers')
+  expect([...html.matchAll(/lang="ko">([^<]+)</g)].slice(0, 5).map((m) => m[1])).toEqual(['일', '이', '삼', '사', '오'])
+  expect(html).toContain('Sino-Korean')
+  expect(html).toContain('role="note"')
+  expect(html).toContain('Practice won’t complete Numbers.')
+  expect(html.indexOf('<details')).toBeGreaterThan(html.indexOf('lang="ko">오<'))
+  for (const title of ['Zero in a string of digits', 'Count things · 1–10', 'People and hours']) expect(html).toContain(title)
+  expect(html).toContain('Start checks')
+  const passed = lesson('numbers', 'passed')
+  expect(passed).toContain('Both checks passed')
+  expect(passed).toContain('Practice only')
+  expect(passed).not.toContain('Lesson complete')
+})
+
+it('shows dates as labelled reference without checks, and tells a passed learner what comes next', () => {
+  const dates = lesson('dates')
+  expect(dates).toContain('Checks and completion are off.')
+  expect(dates).not.toContain('Start checks')
+  const greetings = lesson('greetings', 'passed', { greetings: true })
+  expect(greetings).toContain('Lesson complete')
+  expect(greetings).toContain('Next: Numbers')
+  expect(greetings).toContain('Practise again')
+  const listen = lesson('greetings', 'listen')
+  expect(listen).toContain('Check 1 / 2')
+  expect(listen).toContain('Which did you hear?')
+  const say = lesson('patterns', 'say')
+  expect(say).toContain('Ask where the bathroom is.')
+  expect(say).toContain('I said it')
+  expect(say).not.toContain('화장실')
 })
 
 it('offers Shop cards before staff audio and keeps checkout-only lines out of lookup', () => {
@@ -97,21 +147,6 @@ it('keeps the conversation-only total visible in Watch and hidden for listening 
     expect(play).not.toContain(phrase('price-4500-heard').hangul)
     for (const text of ['Repeat', 'Slower', 'English', '4,500 won', '5,400 won']) expect(play).toContain(text)
   }
-})
-
-it('teaches one through five in order with both speeds before testing', () => {
-  const html = renderToStaticMarkup(createElement(Numbers, { passed() {} }))
-  expect(html).toContain('Sino-Korean')
-  expect([...html.matchAll(/lang="ko">([^<]+)</g)].map((m) => m[1])).toEqual(['일', '이', '삼', '사', '오'])
-  expect(html.match(/Listen/g)).toHaveLength(5)
-  expect(html.match(/Slow/g)).toHaveLength(5)
-})
-
-it('requires both checks in sequence and allows retries', () => {
-  expect(checkNumber('listen', 'sino-4')).toBe('listen')
-  expect(checkNumber('listen', 'sino-3')).toBe('say')
-  expect(checkNumber('say', 'sino-3')).toBe('say')
-  expect(checkNumber('say', 'sino-4')).toBe('passed')
 })
 
 it('introduces the station exchange, hides options until recall and leaves Line text hidden until Repair', () => {
@@ -148,18 +183,41 @@ it('shows only the board on arrival, and opens search directly on installed laun
   }
 })
 
-it('leaving after the listening check or finishing practice gives no lesson credit and never alters skipped greetings', () => {
-  const greetings = Object.freeze({ greetings: false })
-  const start = { page: 'home' as const, completed: greetings }
-  const numbers = navigate(start, 'numbers')
-  expect(numbers.completed).toEqual({ greetings: false })
-  expect(checkNumber('listen', 'sino-3')).toBe('say')
-  const left = navigate(numbers, 'home')
-  expect(left.completed).toEqual({ greetings: false })
-  const guided = navigate(left, 'practice')
-  expect(navigate(guided, 'numbers-passed').completed).toEqual({ greetings: false })
-  expect(navigate(guided, 'numbers').completed).toEqual({ greetings: false })
-  expect(navigate(numbers, 'numbers-passed').completed).toEqual({ greetings: false, numbers: true })
+const start = { page: 'home' as const, completed: {} }
+const listen = (pick: string) => ({ step: 'listen' as const, pick })
+const say = (pick: string) => ({ step: 'say' as const, pick })
+
+it.each([
+  ['greetings', 'slowly-please', 'help-me-please'],
+  ['days', 'three-oclock', 'what-time-open'],
+  ['patterns', 'english-menu', 'bathroom-where'],
+] as const)('requires both checks for %s, retries just the missed question and remembers earlier passes', (id, heard, said) => {
+  const study = navigate(start, id)
+  expect(navigate(study, listen(heard))).toEqual(study)
+  const first = navigate(study, 'check')
+  expect(first.step).toBe('listen')
+  expect(navigate(first, say(said))).toEqual(first)
+  expect(navigate(first, listen(said))).toEqual(first)
+  const second = navigate(first, listen(heard))
+  expect(second.step).toBe('say')
+  expect(navigate(second, say(heard))).toEqual(second)
+  expect(navigate(navigate(second, 'home'), id)).toEqual(study)
+  const passed = navigate(second, say(said))
+  expect(passed.completed).toEqual({ [id]: true })
+  expect(recommend(passed.completed)?.id).toBe(id === 'greetings' ? 'numbers' : 'greetings')
+  expect(navigate(passed, id).completed).toEqual(passed.completed)
+})
+
+it('allows counting practice without credit for missing material and keeps dates reference only', () => {
+  const dates = navigate(start, 'dates')
+  expect(navigate(dates, 'check')).toEqual(dates)
+  const first = navigate(navigate(start, 'numbers'), 'check')
+  expect(navigate(first, listen('sino-4'))).toEqual(first)
+  const second = navigate(first, listen('sino-3'))
+  expect(second.step).toBe('say')
+  expect(navigate(second, say('sino-3'))).toEqual(second)
+  expect(navigate(second, say('sino-4'))).toMatchObject({ step: 'passed', completed: {} })
+  expect(navigate(navigate(second, 'practice'), say('sino-4')).completed).toEqual({})
 })
 
 it('makes the short guide and all three checkout modes available without a lesson gate', () => {
@@ -168,6 +226,6 @@ it('makes the short guide and all three checkout modes available without a lesso
   const session = { page: 'shop' as const, completed: { greetings: false, numbers: false } }
   for (const page of ['guide', 'watch', 'guided', 'free'] as const) {
     const practice = navigate(session, page)
-    expect(navigate(practice, 'numbers-passed').completed).toEqual({ greetings: false, numbers: false })
+    expect(navigate(practice, say('sino-4')).completed).toEqual({ greetings: false, numbers: false })
   }
 })

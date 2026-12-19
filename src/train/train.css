@@ -111,6 +111,11 @@ nav button, .repairs button { flex: 1 auto; background: #dcece6; color: #064e47 
 nav button:last-child { background: #ffe6a9; color: #613c0b }
 .checkout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
 .checkout button:first-child { background: var(--green); color: white }
+.start { display: grid; gap: .4rem; margin-top: 2rem }
+.start button, .start button:last-child { text-align: left; padding: 1rem; background: #dcece6; color: #064e47 }
+.gap { border-left: 4px solid var(--gold); padding-left: .7rem }
+main details { margin: 1rem 0 }
+main summary { cursor: pointer; font-weight: 650; padding: .6rem 0 }
 .shop-practice { margin-top: 1rem }
 .shop-practice .primary { width: 100%; background: var(--green); color: white }
 .shop-practice [aria-current=true] .example { outline: 3px solid var(--green) }

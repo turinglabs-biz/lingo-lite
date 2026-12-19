@@ -1,6 +1,7 @@
 import { VOICES } from '../audio/voices.ts'
 import { expressionsOf, type Conversation } from '../domain/conversation.ts'
 import { expressionById } from '../catalog/index.ts'
+import { lessons } from './foundations.ts'
 import { checkout } from './checkout.ts'
 
 export function phrase(id: string) {
@@ -87,7 +88,8 @@ export const repairs = { Repeat: 'pardon', Slower: 'slowly-please', English: 'sp
 
 const playable = new Set([
   ...Object.keys(lookup), ...Object.keys(shopLookup), ...requestParts,
-  ...board, ...numbers, ...Object.values(repairs), ...expressionsOf(train), ...expressionsOf(checkout),
+  ...lessons.flatMap(l => [...l.examples.map(e => e.id), ...l.reference.flatMap(group => group.ids)]),
+  ...board, ...Object.values(repairs), ...expressionsOf(train), ...expressionsOf(checkout),
 ])
 export const audioFiles = [...playable].flatMap((id) =>
   VOICES.flatMap((voice) => ['.mp3', '.slow.mp3'].map((suffix) => 'audio/' + voice + '/' + phrase(id).id + suffix)),

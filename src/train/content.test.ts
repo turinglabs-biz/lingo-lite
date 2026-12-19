@@ -2,7 +2,7 @@ import { readFileSync, statSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { expressionById } from '../catalog/index.ts'
 import { checkReply, expressionsOf, replyOptions, validateConversation, walkIntended } from '../domain/conversation.ts'
-import { audioFiles, board, numbers, repairs, search, shopSearch, train } from './content.ts'
+import { audioFiles, board, repairs, search, shopSearch, train } from './content.ts'
 
 const payment = ['how-much', 'card-ok', 'pay-cash', 'this-one-please', 'receipt', 'bag-please', 'no-bag', 'cash-only-heard']
 
@@ -47,11 +47,18 @@ it('guides a single station exchange with explicit speakable choices and one int
 })
 
 it('includes every playable Clip in the private build at both speeds for both Voices and nothing else', () => {
-  expect(numbers).toEqual(['sino-1', 'sino-2', 'sino-3', 'sino-4', 'sino-5'])
   expect(board).toEqual(['which-line', 'which-exit', 'thank-you'])
   expect(Object.values(repairs)).toEqual(['pardon', 'slowly-please', 'speak-english'])
   const ids = new Set([
-    ...search('').map((e) => e.id), ...expressionsOf(train), ...numbers,
+    ...search('').map((e) => e.id), ...expressionsOf(train),
+    ...Array.from({ length: 10 }, (_, i) => 'sino-' + (i + 1)),
+    ...Array.from({ length: 10 }, (_, i) => 'native-' + (i + 1)),
+    'zero', 'won', 'sino-100', 'sino-1000', 'sino-10000', 'price-1000', 'price-10000', 'price-50000',
+    'counter-one', 'counter-two', 'counter-three', 'counter-four', 'one-person', 'two-people', 'one-of-this',
+    'hello', 'excuse-me-attention', 'help-me-please', 'once-more', 'sorry',
+    'yesterday', 'today', 'tomorrow', 'now', 'morning', 'afternoon', 'evening', 'three-oclock', 'thirty-minutes',
+    'what-time-open', 'what-time-close', 'have-reservation', 'check-in', 'check-out',
+    'english-menu', 'bathroom-where', 'water-please',
     ...payment, 'give-me-please', 'this-one', 'price-4500-heard', 'insert-card-heard',
   ])
   const expected = [...ids].flatMap((id) =>
