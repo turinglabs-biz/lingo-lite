@@ -1,21 +1,41 @@
 import { useEffect, useState } from 'react'
 import { board, phrase } from './content.ts'
-import { spin } from './reels.ts'
+import { steps } from './reels.ts'
 import { Controls, stop } from './playback.tsx'
 
 const phrases = board.map(phrase)
 const korean = [...new Set(phrases.flatMap((e) => [...e.hangul]))].join('')
 const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ -?'
 
-function Cell({ target, reel }: { target: string; reel: string }) {
-  const [{ face, prior }, setFace] = useState<{ face: string; prior?: string }>({ face: target === ' ' ? ' ' : reel[0] })
-  // A new destination starts from the currently displayed face, even mid-flight.
-  useEffect(() => spin(face, target, reel, (next) => setFace((current) => ({ face: next, prior: current.face }))), [target, reel])
+function Half({ side, glyph }: { side: 'upper' | 'lower'; glyph: string }) {
   return (
-    <span className="cell">
-      <span key={face} data-prior={prior} data-face={face}>
-        {face}
-      </span>
+    <span className={`half ${side}`}>
+      <span>{glyph}</span>
+    </span>
+  )
+}
+
+function Cell({ target, reel }: { target: string; reel: string }) {
+  const [face, setFace] = useState(target === ' ' ? ' ' : reel[0])
+  // Only commit a stop when its panel lands. A new target can reuse the current
+  // forward step or remove it immediately if we're already at the destination.
+  const next = steps(face, target, reel)[0]
+  return (
+    <span className="cell" data-face={face}>
+      <Half side="upper" glyph={next ?? face} />
+      <Half side="lower" glyph={face} />
+      {next && (
+        <span
+          key={next}
+          className="flap"
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) setFace(next)
+          }}
+        >
+          <Half side="upper" glyph={face} />
+          <Half side="lower" glyph={next} />
+        </span>
+      )}
     </span>
   )
 }
@@ -67,13 +87,22 @@ export function Board({ enter }: { enter: () => void }) {
   const [media] = useState(() => matchMedia('(prefers-reduced-motion: reduce)'))
   const [reduced, setReduced] = useState(media.matches)
   useEffect(() => {
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!theme) return
+    const previous = theme.content
+    theme.content = '#eef0f3'
+    return () => {
+      theme.content = previous
+    }
+  }, [])
+  useEffect(() => {
     const update = () => setReduced(media.matches)
     media.addEventListener('change', update)
     return () => media.removeEventListener('change', update)
   }, [media])
   const e = phrases[index]
   return (
-    <main>
+    <main className="landing">
       <h1>Korean by train</h1>
       <section className="board" aria-label="Departures">
         <header>
@@ -90,7 +119,7 @@ export function Board({ enter }: { enter: () => void }) {
           className="next"
           onClick={() => {
             stop()
-            setIndex((index + 1) % phrases.length)
+            setIndex((current) => (current + 1) % phrases.length)
           }}
         >
           Next phrase <span aria-hidden="true">→</span>

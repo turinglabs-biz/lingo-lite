@@ -1,5 +1,5 @@
-import { expect, it, vi } from 'vitest'
-import { spin, steps } from './reels.ts'
+import { expect, it } from 'vitest'
+import { steps } from './reels.ts'
 
 it('takes each forward stop, including wrap, leaving stationary cells alone', () => {
   expect(steps('A', 'B')).toEqual(['B'])
@@ -17,28 +17,9 @@ it('stops short trips while longer reels are still moving, including Korean and 
   expect(frame(25)).toBe('BZ다 ')
 })
 
-it('stops each cell on its own tick and cancels pending steps when motion is disabled', () => {
-  vi.useFakeTimers()
-  try {
-    const short = vi.fn(),
-      long = vi.fn(),
-      canceled = vi.fn()
-    spin('A', 'B', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', short)
-    spin('A', 'Z', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', long)
-    const stop = spin('A', 'D', 'ABCD', canceled)
-    vi.advanceTimersToNextTimer()
-    expect(short).toHaveBeenLastCalledWith('B')
-    expect(long).toHaveBeenLastCalledWith('B')
-    stop()
-    vi.advanceTimersToNextTimer()
-    expect(long).toHaveBeenLastCalledWith('C')
-    vi.runAllTimers()
-    expect(short).toHaveBeenCalledOnce()
-    expect(canceled).toHaveBeenCalledOnce()
-    expect(long).toHaveBeenCalledTimes(25)
-    expect(long).toHaveBeenLastCalledWith('Z')
-    expect(vi.getTimerCount()).toBe(0)
-  } finally {
-    vi.useRealTimers()
-  }
+it('can retarget at any stop without replaying the old trip', () => {
+  const [first] = steps('A', 'Z')
+  expect(steps(first, 'D')).toEqual(['C', 'D'])
+  expect(steps(first, 'B')).toEqual([])
+  expect(steps(first, 'A').at(-1)).toBe('A')
 })

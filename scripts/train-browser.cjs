@@ -41,16 +41,99 @@ async function run() {
     assert.equal(await page.getByRole('listitem').count(), 3)
     const fixed = await position()
     assert.ok(fixed.every((rect) => rect && rect.height >= 44))
+    const rows = page.locator('.reels')
+    const dimensions = () => rows.evaluateAll((els) => els.map((row) => [row.childElementCount, row.clientHeight]))
+    assert.deepEqual(await dimensions(), [[24, 40], [25, 40], [9, 40]])
+    const settled = async (expected) => {
+      await page.locator('.flap').first().waitFor({ state: 'detached', timeout: 10000 })
+      assert.deepEqual(
+        await rows.evaluateAll((els) =>
+          els.map((row) => Array.from(row.children, (cell) => cell.dataset.face).join('').trimEnd()),
+        ),
+        expected,
+      )
+      assert.deepEqual(await position(), fixed)
+    }
+    const line = ['WHICH SUBWAY LINE IS IT?', 'MYEO-TO-SEO-NI-E-YO?', '몇 호선이에요?']
+    const exit = ['WHICH EXIT NUMBER?', 'MYEOT-PPEON CHUL-GU-E-YO?', '몇 번 출구예요?']
+    await settled(line)
+
+    // Record the whole transition, including cells that finish before the final stop.
+    await rows.evaluateAll((els) => {
+      for (const row of els) {
+        for (const cell of row.children) {
+          cell.addEventListener('animationstart', (event) => {
+            if (event.target.matches('.flap')) {
+              cell.dataset.turns = (cell.dataset.turns || '') + event.target.lastChild.textContent
+            }
+          })
+        }
+      }
+    })
     await click('Next phrase')
-    await page.waitForFunction(() => document.getAnimations().length > 0)
-    await page.waitForFunction(
-      () =>
-        [...document.querySelectorAll('li [aria-hidden=true]')].map((e) => e.textContent.trim()).join('|') ===
-        'WHICH EXIT NUMBER?|MYEOT-PPEON CHUL-GU-E-YO?|몇 번 출구예요?',
-    )
+    await page.locator('.flap').first().waitFor()
+    // Sample one physical panel at two points on its own timeline, independent of host frame rate.
+    const panel = await page.evaluate(() => {
+      const flap = document.querySelector('.flap')
+      const cell = flap.parentElement
+      const [turn] = flap.getAnimations()
+      const duration = turn.effect.getTiming().duration
+      turn.pause()
+      const samples = [0.25, 0.75].map((fraction) => {
+        turn.currentTime = duration * fraction
+        const matrix = new DOMMatrix(getComputedStyle(flap).transform)
+        return { cos: matrix.m22, sin: matrix.m23 }
+      })
+      turn.play()
+      return {
+        samples,
+        duration,
+        perspective: getComputedStyle(cell).perspective,
+        hinge: getComputedStyle(flap).transformOrigin.split(' ')[1],
+        height: flap.offsetHeight,
+        width: flap.offsetWidth,
+        cellWidth: cell.offsetWidth,
+        halves: Array.from(cell.querySelectorAll(':scope > .half'), (half) => [half.offsetTop, half.offsetHeight]),
+        faces: Array.from(flap.children, (face) => {
+          const style = getComputedStyle(face)
+          return [style.backgroundColor, style.backgroundImage, style.backfaceVisibility, style.overflow, face.firstChild.offsetHeight]
+        }),
+      }
+    })
+    const [front, back] = panel.samples
+    assert.ok(front.cos > 0 && back.cos < 0 && front.sin < 0 && back.sin < 0)
+    assert.ok(panel.duration >= 100)
+    assert.notEqual(panel.perspective, 'none')
+    assert.equal(panel.hinge, '20px')
+    assert.equal(panel.height, 20)
+    assert.equal(panel.width, panel.cellWidth)
+    assert.deepEqual(panel.halves, [[0, 20], [20, 20]])
+    assert.equal(panel.faces.length, 2)
+    for (const [color, paint, ...face] of panel.faces) {
+      assert.match(color, /^rgb\(/) // An opaque base under the lighting gradient.
+      assert.match(paint, /gradient/)
+      assert.deepEqual(face, ['hidden', 'hidden', 40])
+    }
     assert.deepEqual(await position(), fixed)
+    await settled(exit)
+    const turns = await rows.evaluateAll((els) => els.map((row) => Array.from(row.children, (cell) => cell.dataset.turns || '')))
+    for (const [r, row] of turns.entries()) {
+      for (const [i, path] of row.entries()) {
+        if ((line[r][i] ?? ' ') === (exit[r][i] ?? ' ')) assert.equal(path, '', `Unexpected motion at ${r},${i}`)
+        else assert.equal(path.at(-1), exit[r][i] ?? ' ')
+      }
+    }
+    assert.equal(turns[0][6], 'TUVWXYZ -?ABCDE') // S → E, including the wrap
+    await click('Next phrase')
+    await page.locator('.flap').first().waitFor()
+    await click('Next phrase')
+    await settled(line)
     assert.ok(requests.every((url) => url.startsWith(base) && !/mp3|sw\.js|onnx|wasm/.test(url)))
+    await click('Next phrase')
     await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.locator('.static').first().waitFor()
+    assert.equal(await page.locator('.cell').count(), 0)
+    await visible('몇 번 출구예요?')
     await page.reload()
     const reduced = await position()
     await click('Next phrase')

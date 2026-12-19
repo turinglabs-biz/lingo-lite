@@ -22,6 +22,34 @@ it.each([true, false])('renders three readable rows and a single pair of control
     expect(html.match(/Slow/g)).toHaveLength(1)
     expect(html.includes('class="reels" aria-hidden="true"')).toBe(!reduced)
     expect(html.includes('class="static"')).toBe(reduced)
+    if (reduced) {
+      expect(html).not.toMatch(/class="(cell|flap|half|sr)\b/)
+      expect(html.match(/aria-hidden="false"/g)).toHaveLength(3)
+    }
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('sizes each row to its longest phrase and gives only moving cells a two-sided flap', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  try {
+    const html = renderToStaticMarkup(createElement(Board, { enter() {} }))
+    const rows = html.split('<li>').slice(1).map((row) => row.split('class="cell"').slice(1))
+    expect(rows.map((row) => row.length)).toEqual([24, 25, 9])
+    // The W reel starts on A. The fixed halves expose B above A while the flap carries A over B.
+    const first = rows[0][0]
+    expect(first.match(/class="flap"/g)).toHaveLength(1)
+    expect([...first.matchAll(/class="half (upper|lower)"><span>(.)<\/span>/g)].map((m) => m.slice(1))).toEqual([
+      ['upper', 'B'],
+      ['lower', 'A'],
+      ['upper', 'A'],
+      ['lower', 'B'],
+    ])
+    for (const stationary of [rows[0][5], rows[2][0]]) {
+      expect(stationary).not.toContain('class="flap"')
+      expect(stationary.match(/class="half /g)).toHaveLength(2)
+    }
   } finally {
     vi.unstubAllGlobals()
   }
