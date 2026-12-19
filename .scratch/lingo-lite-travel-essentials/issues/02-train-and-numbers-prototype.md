@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: Approve the Korean content cut
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] The three landing rows use independent character reels with distance-based stops, fixed Listen/Slow, and a static reduced-motion presentation; the landing does not download a pack.
 - [ ] On an iPhone, a learner with zero completed lessons can find, show, and play a train or exit Expression at both speeds after installation, in airplane mode.
