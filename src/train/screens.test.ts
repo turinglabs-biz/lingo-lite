@@ -14,6 +14,12 @@ it.each([true, false])('renders three readable rows and a single pair of control
   try {
     const html = renderToStaticMarkup(createElement(Board, { enter() {} }))
     expect(html).toContain('role="list"')
+    expect(html).toContain('--step-time:80ms')
+    expect(html).toContain('A→Z test')
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1)
+    expect(html).toContain('aria-pressed="true">2s')
+    expect(html.match(/aria-pressed="(?:true|false)">[1-5]s/g)).toHaveLength(5)
+    expect(html.includes('disabled="">Replay')).toBe(reduced)
     expect(html.match(/<li>/g)).toHaveLength(3)
     expect(html).toContain('Which subway line is it?')
     expect(html).toContain('myeo-to-seo-ni-e-yo?')
@@ -35,7 +41,7 @@ it('sizes each row to its longest phrase and gives only moving cells a two-sided
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   try {
     const html = renderToStaticMarkup(createElement(Board, { enter() {} }))
-    const rows = html.split('<li>').slice(1).map((row) => row.split('class="cell"').slice(1))
+    const rows = html.split('</ol>')[0].split('<li>').slice(1).map((row) => row.split('class="cell"').slice(1))
     expect(rows.map((row) => row.length)).toEqual([24, 25, 9])
     // The W reel starts on A. The fixed halves expose B above A while the flap carries A over B.
     const first = rows[0][0]

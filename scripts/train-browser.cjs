@@ -102,7 +102,7 @@ async function run() {
     })
     const [front, back] = panel.samples
     assert.ok(front.cos > 0 && back.cos < 0 && front.sin < 0 && back.sin < 0)
-    assert.ok(panel.duration >= 100)
+    assert.equal(panel.duration, 80)
     assert.notEqual(panel.perspective, 'none')
     assert.equal(panel.hinge, '20px')
     assert.equal(panel.height, 20)
@@ -128,14 +128,72 @@ async function run() {
     await page.locator('.flap').first().waitFor()
     await click('Next phrase')
     await settled(line)
+    const pace = (seconds) => button(seconds + 's')
+    assert.equal(await pace(2).getAttribute('aria-pressed'), 'true')
+    const sample = page.locator('.sample')
+    async function journey(seconds, control) {
+      // Observe actual commits in the page so host-side polling can't miss short turns.
+      await sample.evaluate((el) => {
+        const stops = []
+        window.trip = new Promise((resolve) => {
+          const observer = new MutationObserver(() => {
+            const face = el.firstElementChild.dataset.face
+            const flap = el.querySelector('.flap')
+            const time = performance.now()
+            const style = flap && getComputedStyle(flap)
+            stops.push({ face, time, duration: parseFloat(style?.animationDuration), delay: parseFloat(style?.animationDelay) })
+            if (face === 'Z') {
+              observer.disconnect()
+              resolve(stops)
+            }
+          })
+          observer.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-face'] })
+        })
+      })
+      await control.press(seconds === 1 ? 'Space' : 'Enter')
+      assert.equal(await pace(seconds).getAttribute('aria-pressed'), 'true')
+      assert.ok(await control.evaluate((el) => el === document.activeElement && el.matches(':focus-visible')))
+      await sample.locator('[data-face="Z"]').waitFor({ timeout: 7500 })
+      const stops = await page.evaluate(() => window.trip)
+      assert.equal(stops.map((stop) => stop.face).join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+      const step = seconds * 40
+      for (const [i, stop] of stops.entries()) {
+        const elapsed = stop.time - stops[0].time
+        assert.ok(Math.abs(elapsed - i * step) < 100, `${seconds}s at ${stop.face}: ${elapsed}ms`)
+        if (i < 25) {
+          assert.equal(stop.duration, step / 1000)
+          assert.ok(stop.delay <= 0 && stop.delay >= -step / 2000)
+          assert.ok(Math.abs(elapsed + stop.delay * 1000 - i * step) < 65)
+        }
+      }
+      console.log(`${seconds}s A→Z: ${Math.round(stops[25].time - stops[0].time)}ms`)
+      assert.deepEqual(await position(), fixed)
+    }
+    for (const seconds of [2, 3, 4, 5, 1]) await journey(seconds, pace(seconds))
+    await journey(1, button('Replay'))
+    await click('Next phrase')
+    const starts = await page.locator('.reels .flap').evaluateAll((flaps) =>
+      flaps.map((flap) => [flap.getAnimations()[0].startTime, getComputedStyle(flap).animationDuration]),
+    )
+    assert.ok(starts.length > 1)
+    assert.ok(starts.every(([start, duration]) => start === starts[0][0] && duration === '0.04s'))
+    await settled(exit)
+    await click('Next phrase')
+    await click('Next phrase')
+    await settled(line)
     assert.ok(requests.every((url) => url.startsWith(base) && !/mp3|sw\.js|onnx|wasm/.test(url)))
     await click('Next phrase')
+    await click('Replay')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.locator('.static').first().waitFor()
     assert.equal(await page.locator('.cell').count(), 0)
     await visible('몇 번 출구예요?')
     await page.reload()
     const reduced = await position()
+    await pace(5).press('Space')
+    assert.equal(await pace(5).getAttribute('aria-pressed'), 'true')
+    assert.ok(await button('Replay').isDisabled())
+    assert.equal(await sample.textContent(), 'Z')
     await click('Next phrase')
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
     await visible('몇 번 출구예요?')

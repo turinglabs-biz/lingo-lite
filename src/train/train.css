@@ -63,19 +63,26 @@ button:active { filter: brightness(.9) }
 
 /* The old top falls towards the viewer. Its reverse lands over the old bottom. */
 .flap {
-  --step-time: 136ms;
   transform-origin: center bottom; transform-style: preserve-3d;
-  animation: turn var(--step-time) cubic-bezier(.38,.05,.67,.95) both;
+  animation: turn var(--step-time) var(--offset) cubic-bezier(.38,.05,.67,.95) both;
 }
 .flap .half { height: 100%; backface-visibility: hidden }
 .flap .lower { top: 0; transform: rotateX(180deg) }
 .flap .half::after {
   content: ''; position: absolute; inset: 0; background: #06070a;
-  animation: shade var(--step-time) linear both;
+  animation: shade var(--step-time) var(--offset) linear both;
 }
 @keyframes turn { from { transform: rotateX(0deg) } to { transform: rotateX(-180deg) } }
 @keyframes shade { 0%, 100% { opacity: 0 } 50% { opacity: .7 } }
 @media (prefers-reduced-motion: reduce) { .flap { display: none } }
+.pace { margin-top: 1rem }
+.pace header { gap: .75rem; justify-content: flex-start }
+.sample { display: flex; width: 2rem; height: 2.5rem; align-items: stretch; justify-content: center; line-height: 2.5rem }
+.sample .cell { font-size: 1.25rem; color: var(--ivory) }
+.pace [role=group] { display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: .35rem; margin-top: .5rem }
+.pace button { padding: .35rem }
+.pace [aria-pressed=true] { background: var(--ink); color: var(--amber) }
+.pace button:disabled { opacity: .65; cursor: default }
 .controls { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .6rem; color: var(--ink) }
 .controls button { background: #deebe8 }
 .controls button:first-child { background: var(--gold) }
