@@ -14,12 +14,12 @@ The product also has to stay open to a second language pack. Today Korean assump
 
 ## Solution
 
-Make Lingo Lite a pocket phrasebook first and a course second. Validate it privately with real Korean content before any rollout.
+Give Lingo Lite two complementary paths: a phrasebook grouped by situation for immediate lookup, and a guided course that teaches shared foundations first and builds toward travel situations. Validate both privately with real Korean content before rollout.
 
 - **Quick Phrases first.** Search and a small pinned set of high-value actions are the first thing on screen. That set covers repeat or slow down, restroom, paying, directions and help. Help is always one tap away.
 - **A 96-Expression Korean core.** These are existing stable IDs, listed below. The list is a candidate baseline and can change after native review and real task tests.
 - **Heard Expressions in context.** They appear in "You may hear" sections and are secondary in search. They never act as speaking answers.
-- **Start Here.** One obvious link leads to five ordered, optional mini-lessons. It is never a gate.
+- **Start Here.** The default learning path begins with essential greetings, thanks, politeness and counting, then builds toward restaurant, taxi and other situations. The five foundation mini-lessons support this path, without gating phrase lookup or independent practice.
 - **Six Essentials Conversations replace the 14-script default.** They are new Conversation identities that reuse stable Expressions.
 - **A clean relaunch.** One fresh experience for everyone. There is no migration of earlier Progress, no Full course, no original scripts made playable, no archive search, and no old-user shortcut, banner or cohort.
 - **A second pack later.** The language-pack boundary is extracted with per-pack storage and per-pack downloads. French is a separate proposed pilot with no public promise.
@@ -63,7 +63,7 @@ The app redesign, the landing treatment and the content cut form one cohesive pl
 
 ### Start Here
 
-24. As a new traveler, I want one obvious Start Here link near the top, so that I can choose to learn a little before my trip.
+24. As a new learner, I want Start Here to guide me from greetings and politeness to numbers, then to travel situations, so that I build on what I already learned.
 25. As a traveler, I want every Start Here lesson to be optional, so that I can use the phrasebook, Conversations and Help without completing anything.
 26. As a learner, I want lesson 1, "Say these first," to cover hello, thank you, excuse me, can you help, repeat and slow down, and to show me how to open a full-screen card.
 27. As a learner, I want a dedicated Numbers section in lesson 2, so that I can learn the number words directly, such as one, two, three, eleven and twenty, before applying them to prices, quantities and platforms.
@@ -86,7 +86,7 @@ The app redesign, the landing treatment and the content cut form one cohesive pl
 41. As a learner, I want distractors to be explicit approved choices, so that an omitted or reference Expression never shows up as a confusing wrong option.
 42. As a learner, I want one meaningful variation per Conversation rather than several arbitrary totals, so that replays teach something.
 43. As a learner, I want the pharmacy Conversation to teach communication and never medical advice, with any dosage line marked as fictional, so that I'm not misled.
-44. As a learner, I want new review queues to introduce core Expressions first, so that early practice matches what I'll use.
+44. As a learner, I want guided study to introduce shared foundation Expressions before scenario-specific Expressions and reuse them in later practice, so that I learn the basics once and apply them in different situations.
 45. As a learner with reviews due, I want to find standard reviews under Practice, so that Quick Phrases can stay focused on travel lookup.
 
 ### Fresh start
@@ -198,6 +198,13 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 - Watch, Guided play, Free play and ungraded replay, slow and English Repair are all kept.
 - Prototype finding the train/exit first, with the numbers mini-lesson; build paying as the second end-to-end slice.
 
+### Learning progression
+
+- Phrasebook Topics and search are lookup tools, not the course order. The default guided course for every language starts with greetings and everyday politeness (hello, thank you, please, excuse me, apologies and basic repair), then teaches counting directly in Numbers. These are required curriculum, not optional filler to cut during curation.
+- Teach the foundations in small steps with recall. Introduce days, months and basic sentence patterns in the remaining mini-lessons and bring them back where useful. Then recommend situation-specific study, starting with common tasks such as restaurant and paying, with taxi, hotel and other situations following as short units.
+- Each later unit teaches a few new Expressions while reusing relevant ones from the foundations. For example, order for two using a polite request and close with thanks at a restaurant; greet the driver and use a polite request for the destination in a taxi. Reference the same Expression IDs so reuse is reinforcement, not duplicate learning progress or inflated completion counts.
+- The sequence sets the default next lesson and the ordering for new guided study. It does not lock Quick Phrases, Help, or Practice when someone wants a particular situation immediately.
+
 ### Navigation and surfaces
 
 - The home screen is ordered:
@@ -258,6 +265,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 - **Top-level acceptance on a real iPhone,** in portrait Safari and the installed PWA, always from one fresh experience that doesn't rely on any populated previous state:
   - Five time-boxed tasks with unfamiliar users: restroom, card payment, station, repeat, allergy. The target is a useful first result in under ten seconds with no lesson prerequisite.
   - Help is one tap from the app home; a learner with due reviews can reach them within two taps.
+  - First guided study recommends greetings and politeness, then Numbers, before any scenario-specific material. Restaurant and taxi practice reuse foundation Expressions without creating duplicates. A traveler can still look up a taxi phrase before starting any lesson.
   - The show card works with VoiceOver and large text.
   - Normal and slow clips play in airplane mode.
   - Switching language changes the review queue, not the shared Stats or streak. The Numbers section is directly reachable, shows the current language’s number sequence and plays its audio offline.
