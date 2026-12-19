@@ -17,6 +17,8 @@ Jakub accepted the prototype as sufficient to proceed to Ticket 03. He waived th
 
 ## Comments
 
+**Scope clarification (December 19):** The completed Train slice remains a historical test artifact. Its board, shell and scoped offline cache are not production architecture. The production board belongs only on the signed-out landing page and leads with general phrases. The signed-in app retains its existing navigation, layout, saving and offline flow.
+
 ### December 19 · Prototype
 
 - The opt-in `npm run build:train` writes only to ignored `.cache/train-preview/`. The artifact expects `/train-preview/` with that trailing slash. The private preview was published with owner-only access. The default build has no preview entry. The URL itself provides no access control.

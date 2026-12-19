@@ -8,7 +8,7 @@ Source baseline: `origin/main` at `2d27f0d2c55451a2b2a44f14626980cd2034167c` (PR
 
 A traveler who opens Lingo Lite needs one thing quickly: the right phrase, shown large and played aloud, while someone waits in front of them. The app today is built like a course. It has 342 Expressions in 12 Topics and 14 long Conversation scripts. Phrasebook search covers the whole Catalog, so urgent results compete with fixed price lines, duplicate thank-you variants and one-off store policies. Nothing obvious separates what to say or show from what you might hear, so a newcomer can't tell which items matter at a counter, a station or a pharmacy.
 
-This is a complete relaunch. It offers one clean, fresh experience to every user and doesn't take earlier installations into account. The 14 Conversations depend on 206 Expression IDs, so the content cut must keep reference integrity for the six new Conversations and for the Expressions they reuse.
+This is a content and visual relaunch, not a rebuild of the signed-in app. All users get the same updated content, categories and learning order in the existing layout. There is no legacy progress migration. The 14 Conversations depend on 206 Expression IDs, so the content cut must keep reference integrity for the six new Conversations and for the Expressions they reuse.
 
 The product also has to stay open to a second language pack. Today Korean assumptions are built into storage keys, audio paths, search and Echo. The service worker also precaches every MP3, about 15 MB, which would not scale to several packs.
 
@@ -21,9 +21,9 @@ Give Lingo Lite two complementary paths: a phrasebook grouped by situation for i
 - **Heard Expressions in context.** They appear in "You may hear" sections and are secondary in search. They never act as speaking answers.
 - **Start Here.** Five foundation mini-lessons begin with essential greetings, thanks, politeness and counting. Six short guided travel units then reuse those basics, introduce a few new Expressions and lead into their matching Conversations. The sequence recommends what to learn next; it never gates lookup or independent practice.
 - **Six Essentials Conversations replace the 14-script default.** They are new Conversation identities that reuse stable Expressions.
-- **A clean relaunch.** One fresh experience for everyone. There is no migration of earlier Progress, no Full course, no original scripts made playable, no archive search, and no old-user shortcut, banner or cohort.
+- **A clean content relaunch in the existing app.** One content experience for everyone. There is no migration of earlier Progress, no Full course, no original scripts made playable, no archive search, and no old-user shortcut, banner or cohort.
 - **A second pack later.** The language-pack boundary is extracted with per-pack storage and per-pack downloads. French is a separate proposed pilot with no public promise.
-- **One visual identity in two modes.** The landing page uses the approved departures board: three real split-flap rows with fixed normal and slow controls. Inside the app the design is quiet and accessible, with no flap animation on search, Help, routes or navigation.
+- **One visual identity, two surfaces.** Only the public, signed-out landing page uses the departures board. After sign-in, keep the current layout, navigation, interaction patterns, saving and offline behavior. Refresh the app's colors and styling to match the landing; change the content categories and learning order inside the existing screens.
 
 The app redesign, the landing treatment and the content cut form one cohesive plan. Each can still be reviewed and reverted independently.
 
@@ -105,12 +105,12 @@ The app redesign, the landing treatment and the content cut form one cohesive pl
 
 ### Landing and visual design
 
-54. As a visitor, I want the landing page to show three independent split-flap rows demonstrating one real trip scenario with the selected language's own clips.
+54. As a signed-out visitor, I want the public landing page to show three independent split-flap rows demonstrating broadly useful phrases, such as Hello, Thank you and Could you help me?, with the selected language's own clips.
 55. As a visitor, I want fixed normal and slow controls on the board, so that I can hear the demo at either speed.
 56. As a visitor using reduced motion or assistive technology, I want static, readable text in place of flap animation.
 57. As a visitor, I want languages that aren't available to be non-selectable in production, so that I'm not promised fake content.
-58. As a user, I want search results, Help, routes and navigation to have no flap animation, so that urgent tasks are calm and fast.
-59. As a user, I want the airport visual style applied quietly to headings and highlights, so that the app feels coherent and stays accessible.
+58. As a signed-in user, I want the existing app to open without the board or any flap animation, whether I sign in, reopen an installed app or follow a direct app link.
+59. As a signed-in user, I want landing-aligned colors and styling for the controls I already know, with updated categories and guided study order but without relearning the layout, navigation or offline controls.
 60. As a user, I want every screen to work in portrait iPhone Safari and the installed PWA.
 
 ### Owner and content reviewer
@@ -200,7 +200,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 
 ### Learning progression
 
-- The 96-ID shortlist defines the Korean lookup core, not the curriculum inventory. Author missing foundation content, including 11–20, useful tens and months, with native-reviewed wording and normal/slow audio in a later content PR. Keep new foundation-only Expressions outside the lookup shortlist; prefer existing IDs and audio where they already fit.
+- The 96-ID list is the previous editorial baseline, not a fixed launch count or the curriculum inventory. The [essentials-first shortlist](./essentials-first-phrase-proposal.md) proposes general-purpose intents for the revised core; validate the final list by intent and reference integrity after native review. Author missing foundation content, including 11–20, useful tens and months, with native-reviewed wording and normal/slow audio in a later content PR. Keep new foundation-only Expressions outside the lookup shortlist; prefer existing IDs and audio where they already fit.
 
 - Phrasebook Topics and search are lookup tools, not the course order. The default guided course for every language starts with greetings and everyday politeness (hello, thank you, please, excuse me, apologies and basic repair), then teaches counting directly in Numbers. These are required curriculum, not optional filler to cut during curation.
 - Teach the foundations in small steps with recall. Introduce days, months and basic sentence patterns in the remaining mini-lessons and bring them back where useful. Then recommend situation-specific study, starting with common tasks such as restaurant and paying, with taxi, hotel and other situations following as short units.
@@ -210,13 +210,8 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 
 ### Navigation and surfaces
 
-- The home screen is ordered:
-  1. Search and pinned Quick Phrases
-  2. Help (always one tap)
-  3. the Start Here link
-  4. Practice
-- Standard reviews live under Practice; there is no separate home shortcut for relaunch compatibility.
-- Practice contains the Essentials Conversations and the review tools.
+- Keep the existing signed-in shell, screen layout, top-level navigation, routes, and established interactions. Update categories and ordering **within** the existing surfaces, rather than adopting the private prototype's layout or adding a new home/dashboard.
+- Keep existing entry points for lookup, study, practice and reviews. Give high-value Quick Phrases and Help priority in the existing lookup surface; Help remains one tap away. Start Here recommends courtesy and counting before situation-specific study without gating direct access. Surface the Essentials Conversations through the existing practice flow.
 - Search covers the Essentials core. Alias grouping, de-dup display and installed-pack audio apply to its results.
 - Heard Expressions appear in "You may hear" sections and as labelled, secondary results. They have no Show action, no Echo, and are never speaking answers.
 - Help holds show cards for asking for assistance, independent of the pharmacy content. Telephone numbers and destination-specific emergency directories are not part of the Numbers lesson or the relaunched core.
@@ -232,32 +227,32 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
   - Topics, scripts and lesson order
   - voice assets and capability flags
 - Target language, UI language, location and region are separate concepts. English UI stays for v1.
-- Korean-only assumptions move out of the shell: Hangul and romanization formatting, search normalisation, text direction, hard-coded audio paths and Echo.
+- Korean-only assumptions move to the pack boundary without replacing the existing UI shell: Hangul and romanization formatting, search normalisation, text direction, hard-coded audio paths and Echo.
 - Echo stays Korean-only and on-device until another pack's audio, reference and model pass validation.
 
 ### Fresh start, persistence and downloads
 
-- The relaunch is one clean experience for every user. There is no migration, no versioning of old mastery, no old-user shortcut, banner or cohort, and no fixture of prior stats.
+- The updated content and styling are the same for every user, on the existing app. There is no migration, no versioning of old mastery, no old-user shortcut, banner or cohort, and no fixture of prior stats.
 - Previously stored learning state does not affect the relaunched experience, and the app does not proactively delete old data on a device.
 - Phrase mastery, review schedules and Conversation state use language-qualified identities so that overlapping local IDs never mix. New learning state starts empty at relaunch.
 - One Stats view combines active practice time, **Phrases learned** and one streak across all installed languages. Count each language-qualified Expression once, when it first meets the existing Learned threshold (Speak for ordinary Expressions, Listen for Heard Expressions; expected retention of at least seven days). Lapses, relearning and repeated reviews do not increment the lifetime count. Keep the existing active-practice-time and finished-session streak rules: qualifying sessions in any language count, and a mixed-language day counts once. Switching languages never filters or resets the totals.
 - Omit derived legacy totals by default. Existing aggregates may carry forward only if already directly available with no extra work. No migration, new UI, or release dependency; new shared Stats and streak are required.
-- Korean works fully offline once installed.
+- Preserve the current Korean install, caching, saving and offline playback flow. New Korean assets must work through it. The preview’s scoped cache is for the isolated prototype only, not a replacement or a reason to require reinstallation.
 - New packs use a per-pack download and cache boundary with versioned assets. A pack is reported ready offline only after a successful download and its checks. Failure states are useful and offer a retry.
 - Nothing optional is downloaded from the landing page.
 - Compatible existing assets (recordings and Expression and Conversation source) are reused where they fit the new core and Conversations.
 
 ### Visual direction
 
-- **Landing page:** the approved departures board, with three split-flap rows on real independent reels and fixed normal and slow controls. It demonstrates one real trip with the selected language's own clips. The brand is language-neutral, and unavailable languages are not selectable. Static text covers reduced motion and assistive technology. The board is an invitation, not the navigation.
-- **In-app:** quiet and accessible, with the thematic style on headings and highlights only. There is no flap animation on search, Help, routes, navigation, urgent phrases or playback.
-- Low-risk screen details follow the prototype and the approved visual direction. The product tradeoffs above are settled.
+- **Signed-out public landing only:** the approved departures board, with three split-flap rows on real independent reels and fixed normal and slow controls. Lead with broadly useful courtesy and help examples, not train-specific phrases, using the selected language's own clips. The brand is language-neutral, and unavailable languages are not selectable. Static text covers reduced motion and assistive technology. The board is an invitation, not the navigation.
+- **Signed-in app:** retain the shipped layout, navigation and UX. Align colors and styling with the landing page while changing content categories and the learning order inside the current screens. The board and flap animation are never rendered in the signed-in or installed app.
+- Use the prototype to validate interactions and content, not as the production shell or offline implementation. The product tradeoffs above are settled.
 
 ### Sequence and gates
 
 1. **Content review (this spec, then a content-only PR).** A source-generated review table, the 96-ID list, the 14-row historical mapping and the intent requirements. Counts and reference integrity are validated. No redesign, file removal or audio regeneration. Owner sign-off is required, especially on the six Conversations.
 2. **Prototype.** A private vertical slice with real Korean: landing → find a train/exit phrase → show it and play audio → a short Conversation → the numbers lesson. Measure how quickly unfamiliar users find what they need.
-3. **Korean Essentials pilot.** Views for core, reference and Conversation-only content, built from the existing Catalog. Omitted content is not shown. Validate the train/exit slice with the numbers mini-lesson first, then add the paying slice. Before making the pilot the default, ship all five foundation mini-lessons and all six guided situation units with their matching Conversations. New foundation text and normal/slow clips must pass native review first. Landing and app shell are separately reviewable changes. The shell merges only after the quick-lookup and offline gates pass.
+3. **Korean Essentials pilot.** Views for core, reference and Conversation-only content, built from the existing Catalog. Omitted content is not shown. Validate the train/exit slice with the numbers mini-lesson first, then add the paying slice. Before making the pilot the default, ship all five foundation mini-lessons and all six guided situation units with their matching Conversations. New foundation text and normal/slow clips must pass native review first. Review the public landing, signed-in styling and content changes separately. Verify quick lookup and offline playback on the existing app before rollout; do not ship the private prototype as the app.
 4. **Pack boundary extraction.**
 5. **French pilot (separate, proposed).** Core repair, payment and navigation, one Conversation and one mini-lesson. France French is a proposed baseline, with the regional decision to come later. Native review covers register, real staff phrasing, clinical wording and text-to-audio agreement. No public promise. No Arabic variant or RTL commitment until a locale is confirmed.
 6. **Release.** Korean ships first and French separately. Each ships and can be reverted independently.
@@ -272,10 +267,10 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
   - The show card works with VoiceOver and large text.
   - Normal and slow clips play in airplane mode.
   - Switching language changes the review queue, not the shared Stats or streak. The Numbers section is directly reachable, shows the current language’s number sequence and plays its audio offline.
-  - Reduced motion shows static landing text.
+  - Signed-out landing shows the board (static under reduced motion); signing in, following an app deep link or opening the installed PWA bypasses it. Verify familiar navigation and existing offline controls after the restyle.
 - **Catalog and domain suites** (extending the existing Catalog and Conversation validation tests as prior art), run for each pack:
   - IDs are stable and unique.
-  - The Korean core resolves to exactly the 96 IDs above, 10 of them Heard. Other packs validate their own lists.
+  - The Korean core resolves to the approved essentials-first inventory, with say/show and Heard roles validated. The previous 96-ID/10-Heard audit remains a reference, not a release quota. Other packs validate their own inventories.
   - Every graph node is reachable.
   - Say/hear roles are respected: a Heard Expression is never an accepted speaking answer or a Show target.
   - Guided acceptance excludes opposite-meaning replies, and Free play accepts the approved alternatives.
@@ -292,14 +287,14 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
   - Start from empty storage: one fresh experience, with every Conversation and review queue starting without history. No test relies on a populated previous installation.
   - A second pack with overlapping local IDs keeps phrase mastery and reviews separate. Korean-only, French-only and mixed study all feed one Stats view; a mixed day counts once toward the streak. Verify additive active practice time and count a phrase once on first reaching Learned, even after a lapse or repeated review.
   - A per-pack download reports ready only after its checks pass. Interrupted downloads show a failure state and recover on retry.
-  - Korean works fully offline once installed.
+  - The existing installed Korean flow still saves, restores and plays both audio speeds offline after the update, without replacing the installer or requiring reinstallation.
   - Loading the landing page triggers no optional download.
 - No migration deliverable and no test for one.
 - No extra architectural test seam unless implementation proves one necessary.
 
 ## Out of Scope
 
-- Any production code, design implementation, ticket, ADR or glossary change in this PR.
+- Replacing the signed-in shell, navigation, save mechanism or offline installation flow; moving the board into the app; shipping the prototype as production layout. This spec revision does not change application code or deploy anything.
 - Migration of earlier Progress, mastery, schedules or stats, and any versioning of old mastery.
 - A Full course, any original script made playable, archive search or any other expanded legacy scope.
 - Old-user shortcuts, banners, cohorts or notices.
@@ -319,7 +314,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 ## Further Notes
 
 - The existing ADRs constrain this work and are respected: pronunciation conventions, the flashcard model, checked answers, on-device Echo, and Heard Expressions/Conversations.
-- The 96-ID core is a precise candidate baseline. It can be edited after native review and real task tests, as long as reference integrity holds.
+- The 96-ID core was the previous candidate baseline. Prefer broadly useful general expressions even if they need new native-reviewed text or audio; preserve reference integrity when approving the revised inventory.
 - Before release, native review covers receipt and bag staff phrasing, date captions and `where-from-heard` usage.
 - The redesign, the landing treatment and the content cut are one cohesive spec, delivered as separately reviewable and independently reversible changes.
 - Success means a traveler gets a useful phrase in under ten seconds, from one fresh experience that is the same for everyone.
