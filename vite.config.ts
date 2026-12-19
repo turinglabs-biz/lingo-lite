@@ -1,3 +1,4 @@
+import { publishedFoundations } from './scripts/foundation-review.ts'
 import { statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
@@ -5,6 +6,7 @@ import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  envDir: false,
   build: {
     rollupOptions: {
       // The app, and the landing page new visitors see first (src/welcome/).
@@ -12,6 +14,7 @@ export default defineConfig({
     },
   },
   define: {
+    __FOUNDATION_TERMS__: JSON.stringify(publishedFoundations()),
     // The Echo lab shows the speech engine's size before it downloads it (src/echo/store.ts).
     __ECHO_ENGINE_BYTES__: statSync('node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm').size,
   },

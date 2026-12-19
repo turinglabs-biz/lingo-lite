@@ -44,3 +44,35 @@ Recheck existing recordings used for “Hello,” “Excuse me,” “Could you 
 - Normal and slow clips approved together for each new expression. No model-only review is labeled native.
 - Ready sections pass both checks offline. The learner can retry, jump ahead, or reach travel lookup without credit for any skipped step.
 - New labels, audio and dates stay in foundations/reference unless independently approved for the lookup core.
+
+## Ticket 04 recording handoff · December 19
+
+[Download the recording worksheet](./foundation-recordings.csv). All 48 rows are unreviewed drafts. The worksheet gives the proposed display and spoken Hangul, English, pronunciation-first romanization, role, context and four destination paths for each ID. No new audio exists in this change. Return corrections, reviewer and date per line. Review normal and slow audio separately in both voices.
+
+| Material | New lines | Missing MP3s |
+| --- | ---: | ---: |
+| Sino-Korean zero, 11–20, 30–90 by tens, 21, 34, 58 | 21 | 84 |
+| Native Korean 11, 20 and 20 people | 3 | 12 |
+| Seven weekdays and the listen-only Saturday opening reply | 8 | 32 |
+| Twelve months and four booking lines | 16 | 64 |
+| Total | 48 | 192 |
+
+The fourth booking line is a draft departure confirmation, `체크아웃이 칠월 십팔일 맞아요?` (“Is July 18 the check-out date?”). Check it alongside the arrival question. Check the date captions `2027. 7. 15.` and `2027. 7. 18.` against the utterances. Check each listening contrast, especially the Saturday/Sunday and 9/10 a.m. options. Confirm sound changes in 16, 70, 80 and the month and date readings. Recheck the existing phrases and hints in `src/foundations/course.ts`, including the English menu availability question, the two-person example and the exit 6 staff instruction. Reuse of Catalog recordings does not document new native sign-off.
+
+### Recording and verification
+
+1. Reconcile reviewed wording in `catalog/foundation-drafts.ts` and lesson notes in `src/foundations/course.ts`. Preserve the returned review separately as evidence. Regenerate the blank worksheet from the repo root only when the source changes.
+
+   ```sh
+   node --input-type=module -e "import {handoff} from './scripts/foundation-review.ts'; process.stdout.write(handoff())" > .scratch/lingo-lite-travel-essentials/foundation-recordings.csv
+   ```
+
+2. After text approval, prepare the 96 normal files for the two existing voices, Korean_CalmLady and Korean_CalmGentleman. Derive the 96 matching slow files at 0.75× without changing pitch. Check text agreement, naturalness and clipping in the reviewed files. Keep work in progress outside `public/` because Vite copies that directory wholesale.
+3. Stage the reviewed files at the exact worksheet paths. From the root, compute the packet revision with the following local command.
+
+   ```sh
+   node --input-type=module -e "import {recordings, revision} from './scripts/foundation-review.ts'; const files = recordings(); console.log(files.length, revision(files))"
+   ```
+
+4. Only after native approval of the packet, record the reviewer, ISO date and revision in `review` in `scripts/foundation-review.ts`. The build rejects partial or changed audio and mismatched course text. The digest identifies a revision. It cannot certify what a person heard.
+5. Run `npm test`, `npm run catalog:check`, `npm run audio:check` and `npm run test:foundations:browser`. Smoke the changed labels and new normal/slow Clips offline on the installed app before release.

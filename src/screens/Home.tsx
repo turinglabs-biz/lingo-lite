@@ -1,14 +1,19 @@
+import { recommend } from '../foundations/checks.ts'
+import { lessons } from '../foundations/Foundations.tsx'
+import type { Lesson } from '../foundations/course.ts'
 import { BACKLOG_WARNING, BATCH_SIZE } from '../domain/progress.ts'
 import type { Progress } from '../progress/useProgress.ts'
 
 export function Home({
   progress,
+  openLesson,
   onReview,
   onLearn,
   onFocus,
   onConversations,
 }: {
   progress: Progress
+  openLesson: (lesson: Lesson) => void
   onReview: () => void
   onLearn: () => void
   onFocus: () => void
@@ -18,6 +23,7 @@ export function Home({
   // Ignored Expressions are left out of every count.
   const introducedCount = [...introduced].filter((id) => !ignored.has(id)).length
   const learnedCount = [...learned].filter((id) => !ignored.has(id)).length
+  const next = recommend(lessons, progress.foundations)
   const allIntroduced = nextBatchSize === 0
   const continueAction = dueCount > 0 ? onReview : allIntroduced ? null : onLearn
   const batchesDone = Math.ceil(introducedCount / BATCH_SIZE)
@@ -47,7 +53,13 @@ export function Home({
         </div>
       </div>
 
-      <button type="button" className="primary-action" onClick={continueAction ?? undefined} disabled={!continueAction}>
+      {next && (
+        <button type="button" className={dueCount ? 'secondary-action' : 'primary-action'} onClick={() => openLesson(next)}>
+          Start Here · {next.title}
+        </button>
+      )}
+
+      <button type="button" className={next && !dueCount ? 'secondary-action' : 'primary-action'} onClick={continueAction ?? undefined} disabled={!continueAction}>
         {dueCount > 0 ? `Continue · review ${Math.min(dueCount, 20)}` : allIntroduced ? 'All caught up' : `Continue · learn ${nextBatchSize} new`}
       </button>
 

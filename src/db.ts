@@ -15,6 +15,7 @@ export const defaultSettings: Settings = { id: 'settings', hangulFirst: false, e
 
 /** Everything the app remembers about the learner (Progress). Device-only; losing it is accepted. */
 export const db = new Dexie('lingo-lite') as Dexie & {
+  foundations: EntityTable<{ id: string }, 'id'>
   settings: EntityTable<Settings, 'id'>
   introductions: EntityTable<Introduction, 'expressionId'>
   cards: EntityTable<DirectionCard, 'key'>
@@ -84,3 +85,6 @@ db.version(7).stores({
   conversationCards: 'conversationId, due',
   conversationRuns: '++id, conversationId, endedAt',
 })
+
+// Independent lesson completions. No session, Expression card or Stats writes.
+db.version(8).stores({ foundations: 'id' })

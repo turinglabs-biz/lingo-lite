@@ -1,3 +1,5 @@
+import { Foundations } from './foundations/Foundations.tsx'
+import type { Lesson } from './foundations/course.ts'
 import { useState } from 'react'
 import { stopClip } from './audio/player.ts'
 import type { TopicId } from './catalog/index.ts'
@@ -38,6 +40,7 @@ type Active =
 export function App() {
   const progress = useProgress()
   const [tab, setTab] = useState<TabId>('home')
+  const [lesson, openLesson] = useState<Lesson>()
   const [phrasebookTopic, setPhrasebookTopic] = useState<TopicId | null>(null)
   const [active, setActive] = useState<Active>(null)
   const [echoLab, setEchoLab] = useState(false)
@@ -109,9 +112,14 @@ export function App() {
         </span>
       </header>
       <main>
-        {tab === 'home' && <Home progress={progress} onReview={startReview} onLearn={startLearn} onFocus={() => setFocusPage(true)} onConversations={() => setConversationsPage(true)} />}
-        {tab === 'topics' && (
+        {lesson && (
+          <Foundations key={lesson.id} lesson={lesson} completed={progress.foundations}
+            open={openLesson} close={() => openLesson(undefined)} />
+        )}
+        {!lesson && tab === 'home' && <Home openLesson={openLesson} progress={progress} onReview={startReview} onLearn={startLearn} onFocus={() => setFocusPage(true)} onConversations={() => setConversationsPage(true)} />}
+        {!lesson && tab === 'topics' && (
           <Topics
+            openLesson={openLesson}
             progress={progress}
             onOpen={(t) => {
               setPhrasebookTopic(t)
@@ -126,7 +134,7 @@ export function App() {
       </main>
       <nav className="tabs">
         {TABS.map((t) => (
-          <button key={t.id} type="button" className={t.id === tab ? 'active' : ''} onClick={() => setTab(t.id)}>
+          <button key={t.id} type="button" className={t.id === tab ? 'active' : ''} onClick={() => { openLesson(undefined); setTab(t.id) }}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={t.icon} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

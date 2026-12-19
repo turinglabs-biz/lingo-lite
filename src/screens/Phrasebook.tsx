@@ -1,3 +1,4 @@
+import { ShowCard } from '../components/ShowCard.tsx'
 import { useMemo, useState } from 'react'
 import { catalog, expressionById, topics, type TopicId } from '../catalog/index.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
@@ -35,20 +36,7 @@ export function Phrasebook({ topic, onTopicChange }: { topic: TopicId | null; on
 
   if (showing) {
     const e = expressionById.get(showing)!
-    return (
-      <section className="show" onClick={() => setShowing(null)}>
-        <Illustration expressionId={e.id} size="large" />
-        <p className="show-hangul" lang="ko">
-          {e.hangul}
-        </p>
-        <p className="show-rom">{e.romanization}</p>
-        <p className="show-en">{e.english}</p>
-        <div onClick={(ev) => ev.stopPropagation()}>
-          <PlayButtons expressionId={e.id} size="large" />
-        </div>
-        <p className="muted small">Tap anywhere to close</p>
-      </section>
-    )
+    return <ShowCard expression={e} onClose={() => setShowing(null)} />
   }
 
   return (

@@ -1220,3 +1220,71 @@ h2 {
   color: var(--gold);
   border-color: var(--gold);
 }
+
+/* Start Here uses the same rows, playback controls and tabs as Topics and Phrasebook. */
+.foundation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.foundation h1, .foundation p {
+  margin: 0;
+}
+.foundation > .row-main, .foundation summary {
+  color: var(--accent);
+  font-weight: 600;
+  min-height: 44px;
+}
+.foundation-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.foundation-copy .small {
+  margin-bottom: 5px;
+}
+.foundation details {
+  border-top: 1px solid var(--line);
+}
+.foundation summary {
+  cursor: pointer;
+  padding: 14px 0;
+}
+.foundation details .list {
+  margin: 12px 0;
+}
+.foundation-show {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  overscroll-behavior: contain;
+  background: var(--surface);
+}
+.foundation-show .show {
+  min-height: calc(100dvh - 76px);
+}
+.foundation-show .secondary-action {
+  display: block;
+  width: min(90%, 420px);
+  margin: 0 auto;
+}
+.number-sections, .number-navigation {
+  display: flex;
+  gap: 6px;
+}
+.number-sections {
+  flex-wrap: wrap;
+}
+.number-sections .chip {
+  min-height: 44px;
+}
+.number-navigation .secondary-action {
+  padding: 12px 6px;
+  font-size: 1rem;
+}
+.number-navigation button:disabled {
+  opacity: 0.5;
+}

@@ -1,3 +1,5 @@
+import { LessonList } from '../foundations/Foundations.tsx'
+import type { Lesson } from '../foundations/course.ts'
 import { catalog, topics, type TopicId } from '../catalog/index.ts'
 import { topicBatch } from '../domain/progress.ts'
 import type { Progress } from '../progress/useProgress.ts'
@@ -16,16 +18,20 @@ export function Stars({ count }: { count: number }) {
 
 export function Topics({
   progress,
+  openLesson,
   onOpen,
   onLearn,
 }: {
   progress: Progress
+  openLesson: (lesson: Lesson) => void
   onOpen: (topic: TopicId) => void
   onLearn: (topic: TopicId) => void
 }) {
   return (
     <section className="screen">
       <h1>Topics</h1>
+      <LessonList completed={progress.foundations} open={openLesson} />
+      <h2>All topics</h2>
       <ul className="list">
         {topics.map((t) => {
           // Ignored Expressions are left out of the Topic's counts, as they are of its Stars.

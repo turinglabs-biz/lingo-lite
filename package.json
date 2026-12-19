@@ -8,6 +8,8 @@
     "build": "tsc -p . && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:foundations": "npm run build && node scripts/foundation-offline.mjs",
+    "test:foundations:browser": "npm run test:foundations && node scripts/foundation-browser.mjs",
     "catalog:check": "node scripts/catalog-check.ts",
     "catalog:review": "node scripts/catalog-review.ts",
     "audio": "node --env-file=.env scripts/audio.ts",

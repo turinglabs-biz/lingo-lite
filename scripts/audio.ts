@@ -32,12 +32,14 @@ const paths = (voice: Voice, id: string) => ({ normal: join(AUDIO, voice, `${id}
 const nonEmpty = (p: string) => existsSync(p) && statSync(p).size > 1000
 
 if (process.argv.includes('--check')) {
-  const missing = catalog.flatMap((e) => VOICES.flatMap((v) => Object.values(paths(v, e.id)).filter((p) => !nonEmpty(p))))
-  const known = new Set(catalog.map((e) => e.id))
+  const { publishedFoundations } = await import('./foundation-review.ts')
+  const playable = [...catalog, ...publishedFoundations()]
+  const missing = playable.flatMap((e) => VOICES.flatMap((v) => Object.values(paths(v, e.id)).filter((p) => !nonEmpty(p))))
+  const known = new Set(playable.map((e) => e.id))
   const orphans = VOICES.flatMap((v) =>
     existsSync(join(AUDIO, v)) ? readdirSync(join(AUDIO, v)).filter((f) => !known.has(f.replace(/(\.slow)?\.mp3$/, ''))) : [],
   )
-  console.log(`${catalog.length} Expressions × ${VOICES.length} Voices × 2 speeds: ${missing.length} missing, ${orphans.length} orphaned`)
+  console.log(`${playable.length} Expressions × ${VOICES.length} Voices × 2 speeds: ${missing.length} missing, ${orphans.length} orphaned`)
   for (const m of missing) console.log(`  missing ${m}`)
   for (const o of orphans) console.log(`  orphan ${o}`)
   process.exit(missing.length ? 1 : 0)

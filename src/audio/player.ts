@@ -11,16 +11,23 @@ const lastHeard = new Map<string, Voice>()
  * Never rejects; autoplay that the browser blocks is silently skipped (the play buttons still work).
  */
 export async function playClip(expressionId: string, speed: Speed, fixedVoice?: Voice): Promise<void> {
+  await startRecording(expressionId, speed, fixedVoice, true)
+}
+
+// Listen checks unlock only after the actual recording starts. The usual player keeps its device fallback.
+export async function startRecording(expressionId: string, speed: Speed, fixedVoice?: Voice, fallback = false): Promise<boolean> {
   const voice = fixedVoice ?? pickVoice(speed, lastHeard.get(expressionId))
   lastHeard.set(expressionId, voice)
-  if (!audio) return
+  if (!audio) return false
   audio.src = clipUrl(expressionId, voice, speed)
   try {
     await audio.play()
+    return true
   } catch (err) {
-    if ((err as DOMException).name === 'NotAllowedError' || (err as DOMException).name === 'AbortError') return
+    if ((err as DOMException).name === 'NotAllowedError' || (err as DOMException).name === 'AbortError') return false
     // Clip missing: fall back to the device's Korean voice.
-    speakWithDevice(expressionId, speed)
+    if (fallback) speakWithDevice(expressionId, speed)
+    return false
   }
 }
 

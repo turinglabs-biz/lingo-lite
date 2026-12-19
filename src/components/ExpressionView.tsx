@@ -7,7 +7,7 @@ export function ExpressionView({
   showEnglish = true,
   size = 'large',
 }: {
-  expression: Expression
+  expression: Pick<Expression, 'english' | 'hangul' | 'romanization' | 'usageNote' | 'heard'>
   showEnglish?: boolean
   size?: 'large' | 'medium' | 'compact'
 }) {

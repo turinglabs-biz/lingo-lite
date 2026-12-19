@@ -161,8 +161,9 @@ export async function setIgnored(expressionId: string, on: boolean) {
 }
 
 export async function resetProgress() {
-  await db.transaction('rw', [db.introductions, db.cards, db.answers, db.sessions, db.stars, db.focus, db.ignored, db.conversationCards, db.conversationRuns], async () => {
+  await db.transaction('rw', [db.introductions, db.cards, db.answers, db.sessions, db.stars, db.focus, db.ignored, db.conversationCards, db.conversationRuns, db.foundations], async () => {
     await Promise.all([
+      db.foundations.clear(),
       db.conversationCards.clear(),
       db.conversationRuns.clear(),
       db.introductions.clear(),

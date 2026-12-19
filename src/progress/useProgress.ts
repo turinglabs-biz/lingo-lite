@@ -8,6 +8,7 @@ import { isLearned } from '../domain/scheduler.ts'
 import type { Answer, ConversationCard, DirectionCard, Session } from '../domain/types.ts'
 
 export interface Progress {
+  foundations: Set<string>
   introduced: Set<string>
   /** Focus Expressions, in the order they were put in Focus. */
   focus: Set<string>
@@ -54,7 +55,7 @@ function useNow(intervalMs = 60_000) {
 export function useProgress(): Progress | undefined {
   const now = useNow()
   const raw = useLiveQuery(async () => {
-    const [introductions, cards, answers, sessions, stars, focus, ignored, conversationCards] = await Promise.all([
+    const [introductions, cards, answers, sessions, stars, focus, ignored, conversationCards, foundations] = await Promise.all([
       db.introductions.toArray(),
       db.cards.toArray(),
       db.answers.toArray(),
@@ -63,8 +64,9 @@ export function useProgress(): Progress | undefined {
       db.focus.orderBy('at').toArray(),
       db.ignored.toArray(),
       db.conversationCards.toArray(),
+      db.foundations.toArray(),
     ])
-    return { introductions, cards, answers, sessions, stars, focus, ignored, conversationCards }
+    return { introductions, cards, answers, sessions, stars, focus, ignored, conversationCards, foundations }
   }, [])
   if (!raw) return undefined
 
@@ -86,6 +88,7 @@ export function useProgress(): Progress | undefined {
     cards.filter((c) => c.direction === learnedDirection({ heard: heard.has(c.expressionId) })).map((c) => [c.expressionId, c]),
   )
   return {
+    foundations: new Set(raw.foundations.map(l => l.id)),
     introduced,
     focus,
     ignored,
