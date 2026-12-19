@@ -19,7 +19,7 @@ Give Lingo Lite two complementary paths: a phrasebook grouped by situation for i
 - **Quick Phrases first.** Search and a small pinned set of high-value actions are the first thing on screen. That set covers repeat or slow down, restroom, paying, directions and help. Help is always one tap away.
 - **A 96-Expression Korean core.** These are existing stable IDs, listed below. The list is a candidate baseline and can change after native review and real task tests.
 - **Heard Expressions in context.** They appear in "You may hear" sections and are secondary in search. They never act as speaking answers.
-- **Start Here.** The default learning path begins with essential greetings, thanks, politeness and counting, then builds toward restaurant, taxi and other situations. The five foundation mini-lessons support this path, without gating phrase lookup or independent practice.
+- **Start Here.** Five foundation mini-lessons begin with essential greetings, thanks, politeness and counting. Six short guided travel units then reuse those basics, introduce a few new Expressions and lead into their matching Conversations. The sequence recommends what to learn next; it never gates lookup or independent practice.
 - **Six Essentials Conversations replace the 14-script default.** They are new Conversation identities that reuse stable Expressions.
 - **A clean relaunch.** One fresh experience for everyone. There is no migration of earlier Progress, no Full course, no original scripts made playable, no archive search, and no old-user shortcut, banner or cohort.
 - **A second pack later.** The language-pack boundary is extracted with per-pack storage and per-pack downloads. French is a separate proposed pilot with no public promise.
@@ -131,7 +131,7 @@ The app redesign, the landing treatment and the content cut form one cohesive pl
 - Classification runs in this order: Core → merged in the UI → Foundations/reference → Conversation-only → Omitted. A single ID may appear on several surfaces (core and reference, for example). No ID or reference has to live in exactly one place.
 - UI merges use aliases and grouping. They never deduplicate Progress automatically, and they keep every ID and recording that a script needs.
   - The "This one, please" result teaches `this-one`, `this-one-please` and `give-me-please`.
-  - The "For here / To go" cluster groups `eat-here`, `for-here`, `to-go` and `take-away`, with register notes.
+  - The "For here / To go" cluster groups `eat-here`, `for-here`, `to-go` and `take-away`, with register notes and the recording for each form. The two non-core variants, `for-here` and `take-away`, are accessible inside the cluster. Their aliases may resolve to the cluster but never generate standalone search hits or merge progress.
 - The dedicated Numbers section is directly reachable from Start Here. Teach the active language’s number words in sequence (0–20, then useful tens through 100 and how to build intermediate numbers), with readable text, normal/slow audio and short recall practice. Use the existing Korean `numbers` Topic (32 entries) as source material, not as the required sequence. Teach Korean number systems by usage, then apply numbers to prices, quantities and time; each future pack owns its own number patterns and examples. It adds `three-oclock`, `thirty-minutes`, `morning`, `afternoon`, `evening` and `yesterday` as time/date reference, plus compact place-noun lists. `today` and `tomorrow` stay in the core and are also referenced from these lists.
 - Conversation-only items are the non-core IDs that the six new graphs need as lines, answers or approved distractors. Examples include `checkin-from-three-heard`, `size-heard`, `insert-card-heard` and one or two reviewed sample totals such as `price-4500-heard`.
 - Omitted covers everything else. Source and assets stay in the repository for possible reuse, but omitted items are not shown, searched or introduced in the product. The first cuts are:
@@ -200,10 +200,13 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 
 ### Learning progression
 
+- The 96-ID shortlist defines the Korean lookup core, not the curriculum inventory. Author missing foundation content, including 11–20, useful tens and months, with native-reviewed wording and normal/slow audio in a later content PR. Keep new foundation-only Expressions outside the lookup shortlist; prefer existing IDs and audio where they already fit.
+
 - Phrasebook Topics and search are lookup tools, not the course order. The default guided course for every language starts with greetings and everyday politeness (hello, thank you, please, excuse me, apologies and basic repair), then teaches counting directly in Numbers. These are required curriculum, not optional filler to cut during curation.
 - Teach the foundations in small steps with recall. Introduce days, months and basic sentence patterns in the remaining mini-lessons and bring them back where useful. Then recommend situation-specific study, starting with common tasks such as restaurant and paying, with taxi, hotel and other situations following as short units.
 - Each later unit teaches a few new Expressions while reusing relevant ones from the foundations. For example, order for two using a polite request and close with thanks at a restaurant; greet the driver and use a polite request for the destination in a taxi. Reference the same Expression IDs so reuse is reinforcement, not duplicate learning progress or inflated completion counts.
-- The sequence sets the default next lesson and the ordering for new guided study. It does not lock Quick Phrases, Help, or Practice when someone wants a particular situation immediately.
+- Passing both lesson checks completes the step and advances the recommendation to the earliest unfinished step. All lessons and Conversations remain directly accessible, and jumping ahead never completes earlier lessons. Allow retries without locking Quick Phrases, Help or Practice.
+- Reuse the existing Learn session behavior to introduce and grade Expressions in guided study. Introductory listening checks are separate from graded attempts. Browsing, reference-only content and Conversation plays never create or change Expression review schedules; Conversations keep their own schedules.
 
 ### Navigation and surfaces
 
@@ -237,8 +240,8 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 - The relaunch is one clean experience for every user. There is no migration, no versioning of old mastery, no old-user shortcut, banner or cohort, and no fixture of prior stats.
 - Previously stored learning state does not affect the relaunched experience, and the app does not proactively delete old data on a device.
 - Phrase mastery, review schedules and Conversation state use language-qualified identities so that overlapping local IDs never mix. New learning state starts empty at relaunch.
-- The user sees one language-agnostic Stats view: total time studied, total phrases completed, and one streak. Any qualifying study in any installed language counts. A mixed-language day counts as one streak day; distinct completed Expressions in different languages count separately, and reviewing the same Expression again does not increase the completion count. The current language never filters or resets these totals.
-- Carrying forward the old app’s hours and phrase totals remains optional only if they are already available without extra work. This does not make the relaunch’s shared Stats or streak optional.
+- One Stats view combines active practice time, **Phrases learned** and one streak across all installed languages. Count each language-qualified Expression once, when it first meets the existing Learned threshold (Speak for ordinary Expressions, Listen for Heard Expressions; expected retention of at least seven days). Lapses, relearning and repeated reviews do not increment the lifetime count. Keep the existing active-practice-time and finished-session streak rules: qualifying sessions in any language count, and a mixed-language day counts once. Switching languages never filters or resets the totals.
+- Omit derived legacy totals by default. Existing aggregates may carry forward only if already directly available with no extra work. No migration, new UI, or release dependency; new shared Stats and streak are required.
 - Korean works fully offline once installed.
 - New packs use a per-pack download and cache boundary with versioned assets. A pack is reported ready offline only after a successful download and its checks. Failure states are useful and offer a retry.
 - Nothing optional is downloaded from the landing page.
@@ -254,7 +257,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 
 1. **Content review (this spec, then a content-only PR).** A source-generated review table, the 96-ID list, the 14-row historical mapping and the intent requirements. Counts and reference integrity are validated. No redesign, file removal or audio regeneration. Owner sign-off is required, especially on the six Conversations.
 2. **Prototype.** A private vertical slice with real Korean: landing → find a train/exit phrase → show it and play audio → a short Conversation → the numbers lesson. Measure how quickly unfamiliar users find what they need.
-3. **Korean Essentials pilot.** Views for core, reference and Conversation-only content, built from the existing Catalog. Omitted content is not shown. Validate the train/exit slice with the numbers mini-lesson first, then add the paying slice. Complete the other four Essentials Conversations and the five mini-lessons before core becomes the default. Landing and app shell are separately reviewable changes. The shell merges only after the quick-lookup and offline gates pass.
+3. **Korean Essentials pilot.** Views for core, reference and Conversation-only content, built from the existing Catalog. Omitted content is not shown. Validate the train/exit slice with the numbers mini-lesson first, then add the paying slice. Before making the pilot the default, ship all five foundation mini-lessons and all six guided situation units with their matching Conversations. New foundation text and normal/slow clips must pass native review first. Landing and app shell are separately reviewable changes. The shell merges only after the quick-lookup and offline gates pass.
 4. **Pack boundary extraction.**
 5. **French pilot (separate, proposed).** Core repair, payment and navigation, one Conversation and one mini-lesson. France French is a proposed baseline, with the regional decision to come later. Native review covers register, real staff phrasing, clinical wording and text-to-audio agreement. No public promise. No Arabic variant or RTL commitment until a locale is confirmed.
 6. **Release.** Korean ships first and French separately. Each ships and can be reverted independently.
@@ -263,9 +266,9 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 
 - Good tests check external behavior: what a user sees and hears. They don't check internal structure. Assertions name Expression IDs and visible labels, not internal shapes.
 - **Top-level acceptance on a real iPhone,** in portrait Safari and the installed PWA, always from one fresh experience that doesn't rely on any populated previous state:
-  - Five time-boxed tasks with unfamiliar users: restroom, card payment, station, repeat, allergy. The target is a useful first result in under ten seconds with no lesson prerequisite.
-  - Help is one tap from the app home; a learner with due reviews can reach them within two taps.
-  - First guided study recommends greetings and politeness, then Numbers, before any scenario-specific material. Restaurant and taxi practice reuse foundation Expressions without creating duplicates. A traveler can still look up a taxi phrase before starting any lesson.
+  - Run the five quick-lookup tasks (restroom, card payment, station, repeat, allergy) with five unfamiliar participants. For each task, at least four of five must reach the correct, usable show card in under ten seconds from the ready home screen. Any unsafe allergy result blocks release. Cover both portrait Safari and the installed PWA.
+  - Help is one tap from every app screen, including active lessons and Conversations. A learner with due reviews can reach them within two taps.
+  - First guided study recommends greetings and politeness, then Numbers, before any scenario-specific material. Passing both lesson checks advances the recommendation. Restaurant and taxi units reuse foundation Expressions without creating duplicates. With zero foundation completion, directly open a later lesson, start its Conversation and look up a taxi phrase; none of those actions completes an earlier lesson. Verify that only graded learning affects Expression schedules.
   - The show card works with VoiceOver and large text.
   - Normal and slow clips play in airplane mode.
   - Switching language changes the review queue, not the shared Stats or streak. The Numbers section is directly reachable, shows the current language’s number sequence and plays its audio offline.
@@ -287,7 +290,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
   - Heard Expressions rank below say/show results.
 - **Relaunch and download fixtures** (Dexie and service-worker tests):
   - Start from empty storage: one fresh experience, with every Conversation and review queue starting without history. No test relies on a populated previous installation.
-  - A second pack with overlapping local IDs keeps phrase mastery and reviews separate. Korean-only, French-only and mixed study all feed one Stats view; a mixed day counts once toward the streak. Verify additive study time and that reviewing an already completed phrase does not inflate completion counts.
+  - A second pack with overlapping local IDs keeps phrase mastery and reviews separate. Korean-only, French-only and mixed study all feed one Stats view; a mixed day counts once toward the streak. Verify additive active practice time and count a phrase once on first reaching Learned, even after a lapse or repeated review.
   - A per-pack download reports ready only after its checks pass. Interrupted downloads show a failure state and recover on retry.
   - Korean works fully offline once installed.
   - Loading the landing page triggers no optional download.
@@ -304,8 +307,8 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 - A feature to proactively delete old data on a device.
 - Any UI, schema change or rollout work for the optional hours and phrases totals.
 - Deleting Expressions, audio or scripts from the repository.
-- Regenerating audio, or rewriting Korean IDs or spoken text.
-- Authoring target-language text for the new intents.
+- Regenerating existing audio or rewriting existing Korean IDs or spoken text.
+- Authoring new target-language text or recording its clips in this spec-only PR. Native-reviewed content production is a later release dependency.
 - Shipping French publicly or choosing its final region; choosing an Arabic variant or committing to RTL.
 - Echo for any pack other than Korean.
 - Non-English UI languages in v1.
