@@ -130,7 +130,7 @@ export function Board({ enter }: { enter: () => void }) {
     media.addEventListener('change', update)
     return () => media.removeEventListener('change', update)
   }, [media])
-  const [seconds, setSeconds] = useState(2)
+  const [seconds, setSeconds] = useState(1)
   const [run, setRun] = useState(0)
   const stepMs = (seconds * 1000) / 25
   const boardClock = useClock(index, stepMs, reduced)

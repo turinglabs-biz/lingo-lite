@@ -14,10 +14,10 @@ it.each([true, false])('renders three readable rows and a single pair of control
   try {
     const html = renderToStaticMarkup(createElement(Board, { enter() {} }))
     expect(html).toContain('role="list"')
-    expect(html).toContain('--step-time:80ms')
+    expect(html).toContain('--step-time:40ms')
     expect(html).toContain('A→Z test')
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1)
-    expect(html).toContain('aria-pressed="true">2s')
+    expect(html).toContain('aria-pressed="true">1s')
     expect(html.match(/aria-pressed="(?:true|false)">[1-5]s/g)).toHaveLength(5)
     expect(html.includes('disabled="">Replay')).toBe(reduced)
     expect(html.match(/<li>/g)).toHaveLength(3)

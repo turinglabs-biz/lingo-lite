@@ -62,11 +62,11 @@ async function run() {
     await rows.evaluateAll((els) => {
       for (const row of els) {
         for (const cell of row.children) {
-          cell.addEventListener('animationstart', (event) => {
-            if (event.target.matches('.flap')) {
-              cell.dataset.turns = (cell.dataset.turns || '') + event.target.lastChild.textContent
-            }
-          })
+          // Record the committed stops, not CSS events: at 40ms a flap can be
+          // replaced before its queued animationstart event is dispatched.
+          new MutationObserver(() => {
+            cell.dataset.turns = (cell.dataset.turns || '') + cell.dataset.face
+          }).observe(cell, { attributes: true, attributeFilter: ['data-face'] })
         }
       }
     })
@@ -102,7 +102,7 @@ async function run() {
     })
     const [front, back] = panel.samples
     assert.ok(front.cos > 0 && back.cos < 0 && front.sin < 0 && back.sin < 0)
-    assert.equal(panel.duration, 80)
+    assert.equal(panel.duration, 40)
     assert.notEqual(panel.perspective, 'none')
     assert.equal(panel.hinge, '20px')
     assert.equal(panel.height, 20)
@@ -129,7 +129,7 @@ async function run() {
     await click('Next phrase')
     await settled(line)
     const pace = (seconds) => button(seconds + 's')
-    assert.equal(await pace(2).getAttribute('aria-pressed'), 'true')
+    assert.equal(await pace(1).getAttribute('aria-pressed'), 'true')
     const sample = page.locator('.sample')
     async function journey(seconds, control) {
       // Observe actual commits in the page so host-side polling can't miss short turns.
