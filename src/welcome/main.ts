@@ -4,7 +4,9 @@ import '@fontsource-variable/onest'
 import '@fontsource-variable/unbounded'
 import { illustrationSvg } from '../../catalog/illustrations.ts'
 import { clipUrl, pickVoice, type Speed, type Voice } from '../audio/voices.ts'
-import { catalog, expressionById, topics } from '../catalog/index.ts'
+import { expressionById, topics } from '../catalog/index.ts'
+// Only the public Catalog: withheld safety content (src/catalog/withheld.ts) is never shown, counted or played here.
+import { publicCatalog as catalog } from '../catalog/withheld.ts'
 import './welcome.css'
 
 const BASE = import.meta.env.BASE_URL

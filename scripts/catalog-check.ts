@@ -6,6 +6,8 @@ import { allConversations, essentials } from '../catalog/conversations.ts'
 import { expressionById } from '../src/catalog/index.ts'
 import { validateCatalog } from '../src/catalog/validate.ts'
 import { validateConversation } from '../src/domain/conversation.ts'
+import { withheld } from '../src/catalog/withheld.ts'
+import { publicConversations, withheldConversations } from '../src/catalog/publicConversations.ts'
 
 const problems = [...validateCatalog(topics, catalog), ...allConversations.flatMap((c) => validateConversation(c, expressionById))]
 for (let i = 0; i < catalog.length; i += BATCH_SIZE) {
@@ -15,6 +17,12 @@ for (let i = 0; i < catalog.length; i += BATCH_SIZE) {
 console.log(
   `\n${catalog.length} Expressions in ${topics.length} Topics, ${Math.ceil(catalog.length / BATCH_SIZE)} Batches, ` +
     `${allConversations.length} Conversations (${essentials.length} Essentials).`,
+)
+// Kept in the source, but not reachable in the app or on the landing page until a native review is recorded.
+console.log(
+  `Withheld pending native review: ${withheld.size} Expressions (${[...withheld].join(', ')}); ` +
+    `${withheldConversations.size} Conversation(s) (${[...withheldConversations].join(', ')}). ` +
+    `${publicConversations.length} Conversations are listed.`,
 )
 if (problems.length) {
   console.error(`\n${problems.length} problem(s):\n${problems.join('\n')}`)

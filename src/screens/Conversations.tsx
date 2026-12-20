@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { allConversations, conversations, essentials } from '../../catalog/conversations.ts'
+import { publicConversations, publicEssentials, publicMoreConversations } from '../catalog/publicConversations.ts'
 import { playClip, playClipToEnd, stopClip } from '../audio/player.ts'
 import { VOICES } from '../audio/voices.ts'
 import { expressionById } from '../catalog/index.ts'
@@ -17,7 +17,7 @@ import type { PlayMode } from '../domain/types.ts'
 import type { Progress } from '../progress/useProgress.ts'
 
 /**
- * Every Conversation, in curated order (most frequent situations first), with whether it's ready to play, and the way
+ * Every public Conversation, in curated order (most frequent situations first), with whether it's ready to play, and the way
  * into one. Opened from Home.
  */
 export function ConversationsPage({
@@ -35,7 +35,8 @@ export function ConversationsPage({
   onPrepare: (batch: string[]) => void
   onClose: () => void
 }) {
-  const open = allConversations.find((c) => c.id === openId)
+  // A withheld Conversation (src/catalog/publicConversations.ts) is not listed and cannot be opened, even by id.
+  const open = publicConversations.find((c) => c.id === openId)
   if (open)
     return (
       <ConversationPage
@@ -56,9 +57,9 @@ export function ConversationsPage({
       </div>
       <p className="muted small">Short exchanges from everyday travel. You play yourself; listen first, then reply.</p>
       <h2>Essentials</h2>
-      <ConversationList conversations={essentials} progress={progress} onOpen={onOpen} />
+      <ConversationList conversations={publicEssentials} progress={progress} onOpen={onOpen} />
       <h2>More conversations</h2>
-      <ConversationList conversations={conversations} progress={progress} onOpen={onOpen} />
+      <ConversationList conversations={publicMoreConversations} progress={progress} onOpen={onOpen} />
     </div>
   )
 }

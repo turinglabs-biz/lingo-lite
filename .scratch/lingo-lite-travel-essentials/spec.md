@@ -159,6 +159,8 @@ The labels below are user-facing groupings. Existing Catalog Topics are not rena
 
 The ten Heard Expressions are `cash-only-heard`, `hot-or-iced-heard`, `for-here-heard`, `go-straight-right-heard`, `where-to-heard`, `passport-heard`, `luggage-tag-heard`, `room-heard`, `checkout-heard` and `allergy-heard`. The existing first tier holds only 60 entries and misses `slowly-please`, `call-ambulance` and `which-line`, so the core is a new curated list rather than a reuse of that tier.
 
+In this release, six Health and safety IDs are withheld and deferred: `help`, `allergy`, `peanut-allergy`, `call-ambulance`, `call-police` and `allergy-heard`. See the pharmacy scope under Essentials Conversations and withheld safety content under Navigation and surfaces.
+
 ### Intents to author later (requirements only)
 
 No target-language examples are invented in this PR. Each item below is a requirement for native-reviewed authoring later:
@@ -187,7 +189,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 | `taxi` | Reuse as base, with chatter cut: show address, confirm destination, understand ETA, ask to stop. | Take a taxi |
 | `hotel-check-in` | Reuse as base: reservation, ID, room or check-out time. | Check in at a hotel |
 | `hotel-check-out` | Omit as a script. Luggage storage is reused as an optional branch or show card. | Check in at a hotel |
-| `pharmacy` | Reuse as base: one symptom, an allergy check, one instruction to understand. Any dosage line is marked fictional. | Ask for help at a pharmacy |
+| `pharmacy` | Reuse as base, narrowed to basic communication (owner decision, December 20): find a pharmacy, ask for help, describe one symptom and ask staff to repeat. The allergy check, allergy cards, dosage examples and staff medicine instructions are deferred until native text and audio review. The original script stays in the source but is withheld from every list and session. | Ask for help at a pharmacy |
 | `small-talk` | Omit. Politeness stays in the phrasebook. | None (phrasebook Courtesy) |
 
 ### Essentials Conversations
@@ -197,6 +199,10 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 - Distractors come from an explicit approved list for each pack.
 - Watch, Guided play, Free play and ungraded replay, slow and English Repair are all kept.
 - Prototype finding the train/exit first, with the numbers mini-lesson; build paying as the second end-to-end slice.
+- **Pharmacy scope (owner decision, December 20: keep basic pharmacy only).** In this release, the pharmacy unit and Conversation cover finding a pharmacy, asking for help, describing one symptom (and since when) and asking the pharmacist to repeat. They give no advice. The owner accepts this basic slice without a native reviewer. No native review is claimed or recorded for it.
+  - **Deferred outside this release:** allergy statements, the allergy check, named-allergen cards, urgent and emergency calls, medicine requests, staff medicine, dosage and side-effect lines, the original `pharmacy` script with its old dosage Catch, and the allergy quick-lookup task under Testing Decisions.
+  - Deferred items are not cut, and they cannot block this release. They return in a later release, and only after a native reviewer approves the exact Hangul and has heard both speeds in both Voices.
+  - Until then, Help holds everyday assistance cards only. User story 11's emergency phrases and any dosage line under user story 43 wait for that later release.
 
 ### Learning progression
 
@@ -215,6 +221,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 - Search covers the Essentials core. Alias grouping, de-dup display and installed-pack audio apply to its results.
 - Heard Expressions appear in "You may hear" sections and as labelled, secondary results. They have no Show action, no Echo, and are never speaking answers.
 - Help holds show cards for asking for assistance, independent of the pharmacy content. Telephone numbers and destination-specific emergency directories are not part of the Numbers lesson or the relaunched core.
+- **Withheld safety content.** Allergy, emergency, medicine and dosage Expressions without a recorded native approval (`src/catalog/withheld.ts`), and any Conversation that uses one (today only the original `pharmacy` script, `src/catalog/publicConversations.ts`), are withheld. No release surface shows them: search, browse, Topic counts and Stars, Batches and Topic Batches, choice and Free-play options, reviews, Focus, the Conversations list and its due count, and the landing page. They stay in the source with their Clips. Stored Progress for them is kept untouched, so a recorded approval restores it as it was.
 - The language switcher stays visible. While Korean is the only ready pack there is no mandatory picker. Install/readiness state is shown separately from language choice.
 
 ### Language-pack boundary
@@ -261,7 +268,7 @@ The 14 original scripts are not part of the relaunched product. This 14-row mapp
 
 - Good tests check external behavior: what a user sees and hears. They don't check internal structure. Assertions name Expression IDs and visible labels, not internal shapes.
 - **Top-level acceptance on a real iPhone,** in portrait Safari and the installed PWA, always from one fresh experience that doesn't rely on any populated previous state:
-  - Run the five quick-lookup tasks (restroom, card payment, station, repeat, allergy) with five unfamiliar participants. For each task, at least four of five must reach the correct, usable show card in under ten seconds from the ready home screen. Any unsafe allergy result blocks release. Cover both portrait Safari and the installed PWA.
+  - Run the four quick-lookup tasks (restroom, card payment, station, repeat) with five unfamiliar participants. For each task, at least four of five must reach the correct, usable show card in under ten seconds from the ready home screen. Cover both portrait Safari and the installed PWA. The allergy task is deferred outside this release, together with the allergy content (see the pharmacy scope), and it does not block this release. It returns with reviewed allergy content, and with it the rule that any unsafe allergy result blocks release.
   - Help is one tap from every app screen, including active lessons and Conversations. A learner with due reviews can reach them within two taps.
   - First guided study recommends greetings and politeness, then Numbers, before any scenario-specific material. Passing both lesson checks advances the recommendation. Restaurant and taxi units reuse foundation Expressions without creating duplicates. With zero foundation completion, directly open a later lesson, start its Conversation and look up a taxi phrase; none of those actions completes an earlier lesson. Verify that only graded learning affects Expression schedules.
   - The show card works with VoiceOver and large text.

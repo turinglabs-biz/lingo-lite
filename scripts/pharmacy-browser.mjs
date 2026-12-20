@@ -3,20 +3,30 @@
 // line among them, opens the pharmacy unit, Watches its Conversation (asking the pharmacist to repeat), plays it Free
 // (getting attention, a vague 아파요, a bare 어제) and Guided (every Repair, a vague 아파요 marked wrong), passes the
 // unit's checks and confirms that no Expression was introduced, scheduled or Learned.
+// Deferred content (src/catalog/withheld.ts): the landing page, Phrasebook search and browse, Topic counts and the
+// Conversations list never show an allergy, emergency, medicine or dosage line, or the original `pharmacy` script. A
+// returning learner whose storage already holds Progress for that content keeps every stored row, but none of it is
+// reviewed, Learned, in Focus or due.
 // Run after npm run build (npm run test:pharmacy:browser does both). Local only: no network beyond loopback. Set
 // PHARMACY_REAL_OFFLINE=1 to run it all offline on a browser whose service worker controls the page.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
-import { essentials } from '../catalog/conversations.ts'
+import { allConversations, essentials } from '../catalog/conversations.ts'
 import { expressionById } from '../src/catalog/index.ts'
+import { publicCatalog, withheld } from '../src/catalog/withheld.ts'
+import { newDirectionCard } from '../src/domain/scheduler.ts'
 import { heldForNativeReview } from '../src/foundations/safety.ts'
 
 const counter = essentials.find(c => c.id === 'ko-pharmacy-help')
+const original = allConversations.find(c => c.id === 'pharmacy')
 const hangul = id => expressionById.get(id).hangul
 const english = id => expressionById.get(id).english
 const show = id => `Show ${english(id)} full screen`
 const held = new Set(heldForNativeReview)
+assert.deepEqual([...withheld].sort(), [...held].sort(), 'every held line is withheld: no native approval is recorded')
+const heldHangul = new Set([...held].map(hangul))
+const heldShows = new Set([...held].map(show))
 const ALT = Symbol('alternative')
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 0, open: false } })
@@ -118,12 +128,27 @@ try {
     await noBoard()
   }
   const hitsOnScreen = () => page.locator('.row-main[aria-label^="Show "]').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
+  /** Fails if the screen renders any withheld Expression: its Hangul (matched exactly, so 약 never matches 약국) or its Show action. */
+  async function noWithheldOnScreen(where, scope = page) {
+    const korean = await scope.locator('[lang="ko"]').allTextContents()
+    for (const text of korean) assert.ok(!heldHangul.has(text.trim()), `${where}: shows withheld ${text}`)
+    for (const label of await hitsOnScreen()) assert.ok(!heldShows.has(label), `${where}: offers withheld ${label}`)
+  }
 
   // 1. A fresh account enters through the landing page. As in foundation-browser.mjs, real offline is opt-in: it needs a
   // browser whose service worker controls the page (Playwright's Chromium activates it but never hands it the page).
   // npm run test:foundations checks the production worker serves every pharmacy Clip with the network off.
   await page.goto(base)
   await page.waitForURL(base + 'welcome/')
+  // The landing page counts, floats and plays only the public Catalog: no withheld line, by text or by Clip.
+  await page.locator('.rows .chip').first().waitFor()
+  for (const count of await page.locator('[data-count="phrases"]').allTextContents()) assert.equal(count, String(publicCatalog.length))
+  const landingChips = await page.locator('.rows .chip').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
+  assert.equal(landingChips.length, publicCatalog.length, 'one chip per public Expression')
+  const heldRomanization = new Set([...held].map(id => expressionById.get(id).romanization))
+  for (const id of held) assert.ok(!landingChips.includes(`Play ${english(id)}: ${expressionById.get(id).romanization}`), 'landing offers withheld ' + id)
+  for (const text of await page.locator('.sky span').allTextContents()) assert.ok(!heldRomanization.has(text), 'landing sky shows withheld ' + text)
+  await noWithheldOnScreen('landing')
   await page.getByRole('link', { name: 'Start learning', exact: true }).click()
   await home()
   if (realOffline) {
@@ -153,6 +178,30 @@ try {
   }
   await search.fill('repeat')
   await bothSpeeds(row('once-more'), 'once-more')
+  // Deferred content: searches aimed straight at the withheld allergy, emergency, medicine and dosage lines find
+  // nothing of them, in English, romanization or Hangul.
+  for (const q of ['allergy', 'peanut', 'ambulance', 'police', 'emergency', 'urgent', 'medicine', 'cold medicine', 'dosage',
+    'three times a day', 'drowsy', '119', '112', '알레르기', '구급차', '감기약', 'al-le-reu-gi', 'gu-geup-cha']) {
+    await search.fill(q)
+    await page.waitForFunction(v => document.querySelector('#phrasebook-search')?.value === v, q)
+    await noWithheldOnScreen('search ' + q)
+  }
+  for (const q of ['allergy', 'ambulance', 'dosage', '알레르기']) {
+    await search.fill(q)
+    await visible(`Nothing matches “${q}”.`)
+  }
+  // "help" still finds the everyday request, not the emergency shout.
+  await search.fill('help')
+  await button(show('help-me-please')).waitFor()
+  await noWithheldOnScreen('search help')
+  // Browsing everything, and the Health Topic on its own, shows none of it either.
+  await search.clear()
+  await button(show('pharmacy-where')).waitFor()
+  await noWithheldOnScreen('browse all')
+  await click('Health & emergencies')
+  await button(show('headache')).waitFor()
+  await noWithheldOnScreen('browse Health & emergencies')
+  await click('All')
 
   // 3. Show cards: the phrase large with both speeds, no address field; tapping anywhere closes.
   const card = page.locator('section.show')
@@ -172,6 +221,10 @@ try {
   // 4. The pharmacy unit is directly open, last of the travel situations, and reuses Start Here phrases by id.
   await click('Topics')
   await page.getByRole('heading', { name: 'Travel situations', exact: true }).waitFor()
+  // Topic counts and Learn buttons cover the public Catalog only.
+  const publicHealth = publicCatalog.filter(e => e.topic === 'health').length
+  await page.locator('li.row.topic', { hasText: 'Health & emergencies' }).getByText(`0/${publicHealth} introduced · 0 Learned`).waitFor()
+  await page.locator('li.row.topic', { hasText: 'Health & emergencies' }).getByRole('button', { name: `Learn ${Math.min(publicHealth, 15)} new` }).waitFor()
   await page.locator('button.row', { hasText: '9. Ask for help at a pharmacy' }).getByText('Start', { exact: true }).waitFor()
   await click(/^9\. Ask for help at a pharmacy/)
   await page.getByRole('heading', { name: 'Ask for help at a pharmacy', level: 1 }).waitFor()
@@ -321,7 +374,12 @@ try {
   for (const title of ['Order food or drinks', 'Take a taxi', 'Check in at a hotel', 'Ask for help at a pharmacy']) {
     await essentialList.getByText(title, { exact: true }).waitFor()
   }
-  await moreList.getByText('Pharmacy', { exact: true }).waitFor()
+  // The original `pharmacy` script, with its allergy reply and dosage line, is withheld: not listed anywhere. The other
+  // original scripts are still there.
+  await moreList.getByText('Hotel check-in', { exact: true }).waitFor()
+  assert.equal(await page.locator('.conversations-page').getByText(original.title, { exact: true }).count(), 0, 'the original pharmacy script is not listed')
+  assert.equal(await page.locator('.conversations-page').getByText(original.setting, { exact: true }).count(), 0)
+  await noWithheldOnScreen('conversations list')
   await click('Back to Home')
   await page.getByRole('heading', { name: 'Ask for help at a pharmacy', level: 1 }).waitFor()
 
@@ -362,9 +420,83 @@ try {
   await installed.getByRole('button', { name: 'Start Here · Say these first', exact: true }).waitFor()
   assert.equal(installed.url(), base)
 
+  // 12. A returning learner whose storage already holds Progress for withheld content (from before Ticket 08): an
+  // introduced allergy line due for review, a Learned peanut-allergy card, the medicine line in Focus and the original
+  // pharmacy script due. One ordinary due card (thank-you) shows the filter is selective. Nothing stored is deleted or
+  // changed, but none of the withheld Progress is reviewed, Learned, in Focus, due or listed.
+  const returning = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  if (!realOffline) await returning.route(url => !url.href.startsWith(base), route => { outside.push(route.request().url()); return route.abort() })
+  const back = await returning.newPage()
+  back.on('pageerror', err => errors.push(err.message))
+  back.setDefaultTimeout(10000)
+  await back.goto(base + '?start')
+  await back.getByRole('button', { name: 'Start Here · Say these first', exact: true }).waitFor()
+  const past = Date.now() - 86_400_000
+  const due = (id, direction, extra = {}) => ({ ...newDirectionCard(id, direction, past), due: past, ...extra })
+  const { key: _k, expressionId: _e, direction: _d, ...schedule } = due('thank-you', 'speak')
+  const seeded = {
+    introductions: ['allergy', 'peanut-allergy', 'medicine', 'thank-you'].map(expressionId => ({ expressionId, at: past })),
+    cards: [due('allergy', 'speak'), due('peanut-allergy', 'speak', { stability: 1000, due: past + 400 * 86_400_000 }), due('medicine', 'listen'), due('thank-you', 'speak')],
+    focus: [{ expressionId: 'medicine', at: past }],
+    conversationCards: [{ ...schedule, conversationId: 'pharmacy' }],
+  }
+  const backStored = () => back.evaluate(async names => {
+    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('lingo-lite'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
+    const out = {}
+    for (const name of names) out[name] = await new Promise(resolve => { const r = db.transaction(name).objectStore(name).getAll(); r.onsuccess = () => resolve(r.result) })
+    db.close()
+    return out
+  }, Object.keys(seeded))
+  await back.evaluate(async rows => {
+    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('lingo-lite'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
+    const tx = db.transaction(Object.keys(rows), 'readwrite')
+    for (const [name, list] of Object.entries(rows)) for (const row of list) tx.objectStore(name).put(row)
+    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error) })
+    db.close()
+  }, seeded)
+  const sorted = db => Object.fromEntries(Object.entries(db).map(([k, v]) => [k, [...v].sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)]))
+  const before = sorted(await backStored())
+  await back.reload()
+  const stat = label => back.locator('.home-stats div', { hasText: label }).locator('b').textContent()
+  await back.getByRole('button', { name: 'Continue · review 1', exact: true }).waitFor()
+  assert.equal(await stat('reviews due'), '1', 'only the ordinary card is due')
+  assert.equal(await stat('Learned'), '0', 'the withheld Learned card does not count')
+  await back.getByRole('button', { name: 'Focus · 0 Expressions', exact: true }).waitFor()
+  await back.getByRole('button', { name: 'Conversations', exact: true }).waitFor()
+  // Focus: the withheld medicine line is not listed and gives no Focus session.
+  await back.getByRole('button', { name: 'Focus · 0 Expressions', exact: true }).click()
+  await back.getByText('Nothing in Focus yet.', { exact: true }).waitFor()
+  assert.ok(await back.getByRole('button', { name: 'Start Focus session', exact: true }).isDisabled())
+  await back.getByRole('button', { name: 'Back to Home', exact: true }).click()
+  // Conversations: the due original script is neither listed nor counted.
+  await back.getByRole('button', { name: 'Conversations', exact: true }).click()
+  await back.locator('.conversations-page').getByText('Ask for help at a pharmacy', { exact: true }).waitFor()
+  assert.equal(await back.locator('.conversations-page').getByText(original.title, { exact: true }).count(), 0)
+  assert.equal(await back.locator('.conversations-page .status-label.due').count(), 0, 'nothing is due')
+  await back.getByRole('button', { name: 'Back to Home', exact: true }).click()
+  // Phrasebook: the introduced allergy line is still not found.
+  await back.getByRole('button', { name: 'Phrasebook', exact: true }).click()
+  await back.getByRole('searchbox').fill('allergy')
+  await back.getByText('Nothing matches “allergy”.', { exact: true }).waitFor()
+  await back.getByRole('button', { name: 'Home', exact: true }).click()
+  // Storage is exactly as seeded: nothing was deleted, rewritten or re-dated.
+  assert.deepEqual(sorted(await backStored()), before, 'withheld Progress is kept untouched in storage')
+  for (const [name, rows] of Object.entries(seeded)) assert.equal(before[name].length, rows.length, name)
+  // The review session is the ordinary card alone, and offers no withheld line as a Korean option.
+  await back.getByRole('button', { name: 'Continue · review 1', exact: true }).click()
+  // Position counts from 0: one question in all.
+  await back.locator('.session-progress[aria-label="0 of 1"]').waitFor({ state: 'attached' })
+  const said = back.getByRole('button', { name: 'I said it, show options', exact: true })
+  if (await said.count()) await said.click()
+  await back.locator('.options button').first().waitFor()
+  for (const text of await back.locator('.options [lang="ko"], .session [lang="ko"]').allTextContents()) {
+    assert.ok(!heldHangul.has(text.trim()), 'review offers withheld ' + text)
+  }
+  await returning.close()
+
   assert.deepEqual(errors, [])
   assert.deepEqual(outside, [])
-  console.log('Pharmacy unit browser checks passed (' + (realOffline ? 'offline' : 'online, loopback only') + '): fresh entry, pharmacy/help/symptom/repeat lookup and show cards at both speeds with no held safety line, unit with listen-only staff lines, Watch, Free, Guided, Repair, unit checks, reload, installed entry; no Expression introduced, scheduled or Learned; no departure board in the app')
+  console.log('Pharmacy unit browser checks passed (' + (realOffline ? 'offline' : 'online, loopback only') + '): fresh entry, pharmacy/help/symptom/repeat lookup and show cards at both speeds with no held safety line, unit with listen-only staff lines, Watch, Free, Guided, Repair, unit checks, reload, installed entry; no Expression introduced, scheduled or Learned; no departure board in the app; deferred safety content absent from the landing page, search, browse, Topic counts and the Conversations list; a returning learner\'s stored withheld Progress kept untouched but never reviewed, Learned, in Focus or due')
 } finally {
   await browser?.close()
   await server.close()

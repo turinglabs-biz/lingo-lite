@@ -1,6 +1,7 @@
 import { ShowCard } from '../components/ShowCard.tsx'
 import { useMemo, useState } from 'react'
-import { catalog, expressionById, topics, type Expression, type TopicId } from '../catalog/index.ts'
+import { expressionById, topics, type Expression, type TopicId } from '../catalog/index.ts'
+import { publicCatalog, withheld } from '../catalog/withheld.ts'
 import { clustered, clusterForm, clusterMembers, clusters, type Cluster } from '../catalog/clusters.ts'
 import { aliasesOf } from '../catalog/lookup.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
@@ -27,16 +28,17 @@ export function lookup(query: string, topic: TopicId | null) {
   // A cluster sits under the first Topic, in Catalog order, of the forms the filter shows.
   const grouped = new Map<TopicId, Cluster[]>()
   for (const c of clusters) {
-    const members = clusterMembers(c).filter(inTopic)
+    const members = clusterMembers(c).filter((e) => inTopic(e) && !withheld.has(e.id))
     const hit = members.some(matches) || [c.title, ...c.aliases].some((a) => q && normalize(a).includes(q))
     const home = topics.find((t) => members.some((e) => e.topic === t.id))
     if (home && hit) grouped.set(home.id, [...(grouped.get(home.id) ?? []), c])
   }
-  return { results: catalog.filter((e) => !clustered.has(e.id) && inTopic(e) && matches(e)), grouped }
+  // Withheld Expressions (src/catalog/withheld.ts) are never found, browsed or shown.
+  return { results: publicCatalog.filter((e) => !clustered.has(e.id) && inTopic(e) && matches(e)), grouped }
 }
 
 /**
- * The whole Catalog for use on the street. Never changes Progress, except putting Expressions in Focus or marking them
+ * The whole public Catalog for use on the street: withheld safety content is left out until native review. Never changes Progress, except putting Expressions in Focus or marking them
  * Ignored. Ignored Expressions stay listed, only dimmed: the learner may still need to show one. Near-identical forms
  * (For here / To go) are one grouped result; their forms never show up on their own.
  */

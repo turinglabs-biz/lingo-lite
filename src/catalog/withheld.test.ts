@@ -1,0 +1,89 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { expect, it } from 'vitest'
+import { allConversations, conversations, essentials } from '../../catalog/conversations.ts'
+import { choiceOptions } from '../domain/choices.ts'
+import { expressionsOf, replyOptions, type Turn } from '../domain/conversation.ts'
+import { nextBatch, topicBatch } from '../domain/progress.ts'
+import type { Progress } from '../progress/useProgress.ts'
+import { lookup } from '../screens/Phrasebook.tsx'
+import { Topics } from '../screens/Topics.tsx'
+import { search, shopSearch } from '../train/content.ts'
+import { catalog, expressionById, topics } from './index.ts'
+import { clusterMembers, clusters } from './clusters.ts'
+import { publicConversations, publicEssentials, publicMoreConversations, withheldConversations } from './publicConversations.ts'
+import { heldForNativeReview, nativeApprovals, publicCatalog, withheld } from './withheld.ts'
+
+const heldText = [...withheld].flatMap(id => [expressionById.get(id)!.hangul, expressionById.get(id)!.english])
+
+it('withholds every held safety Expression while nothing is approved, and keeps it in the source Catalog', () => {
+  expect(nativeApprovals).toEqual([])
+  expect([...withheld].sort()).toEqual([...heldForNativeReview].sort())
+  for (const id of withheld) expect(expressionById.has(id), id).toBe(true)
+  expect(publicCatalog.length).toBe(catalog.length - withheld.size)
+  expect(publicCatalog.some(e => withheld.has(e.id))).toBe(false)
+  // The everyday help and symptom lines are not held.
+  for (const id of ['pharmacy-where', 'help-me-please', 'headache', 'since-yesterday', 'once-more']) expect(withheld.has(id), id).toBe(false)
+})
+
+it('withholds only the original pharmacy script, kept in the source, and lists every other Conversation', () => {
+  expect([...withheldConversations]).toEqual(['pharmacy'])
+  expect(allConversations.some(c => c.id === 'pharmacy')).toBe(true)
+  expect(publicEssentials.map(c => c.id)).toEqual(essentials.map(c => c.id))
+  expect(publicMoreConversations.map(c => c.id)).toEqual(conversations.map(c => c.id).filter(id => id !== 'pharmacy'))
+  expect(publicConversations.length).toBe(allConversations.length - 1)
+  for (const c of publicConversations) {
+    const distractors = Object.values(c.turns).flatMap((t: Turn) => t.kind === 'reply' ? t.distractors ?? [] : [])
+    for (const id of [...expressionsOf(c), ...distractors]) expect(withheld.has(id), `${c.id}: ${id}`).toBe(false)
+  }
+})
+
+it('never finds, browses or groups a withheld Expression in the Phrasebook or the train lookup', () => {
+  const found = (q: string) => [...lookup(q, null).results.map(e => e.id), ...[...lookup(q, null).grouped.values()].flat().flatMap(c => clusterMembers(c).map(e => e.id))]
+  // Browsing everything, every Topic, and searches aimed straight at the held lines.
+  const queries = ['', 'allergy', 'allergic', 'peanut', 'ambulance', 'police', 'emergency', 'urgent', 'help', 'medicine',
+    'cold', 'dosage', 'three times', 'drowsy', '119', '112', '알레르기', '구급차', '약', 'yak', 'il-il-gu', 'gyeong-chal']
+  for (const q of queries) for (const id of found(q)) expect(withheld.has(id), `${q || '(browse)'}: ${id}`).toBe(false)
+  for (const t of topics) for (const e of lookup('', t.id).results) expect(withheld.has(e.id), `${t.id}: ${e.id}`).toBe(false)
+  for (const c of clusters) for (const e of clusterMembers(c)) expect(withheld.has(e.id), c.id).toBe(false)
+  // The safe basics are still found.
+  expect(found('pharmacy')).toEqual(expect.arrayContaining(['pharmacy-where', 'help-me-please', 'headache']))
+  expect(found('help')).toContain('help-me-please')
+  expect(found('repeat')).toContain('once-more')
+  for (const q of queries) for (const e of [...search(q), ...shopSearch(q)]) expect(withheld.has(e.id), `train ${q}: ${e.id}`).toBe(false)
+})
+
+it('never introduces, offers or counts a withheld Expression in practice', () => {
+  const introduced = new Set<string>()
+  // Every Batch, until the public Catalog is used up.
+  for (let batch = nextBatch(publicCatalog, introduced); batch.length; batch = nextBatch(publicCatalog, introduced)) {
+    for (const e of batch) {
+      expect(withheld.has(e.id), e.id).toBe(false)
+      introduced.add(e.id)
+    }
+  }
+  expect(introduced.size).toBe(publicCatalog.length)
+  // Focus on a withheld Expression cannot pull it into a Batch built from the public Catalog.
+  const focus = new Set(withheld)
+  for (const t of topics) for (const e of topicBatch(publicCatalog, t.id, new Set(), focus)) expect(withheld.has(e.id), e.id).toBe(false)
+  // No withheld Expression is a choice option or a Free-play option.
+  for (const e of publicCatalog) for (const id of choiceOptions(e, publicCatalog, new Set(), new Set())) expect(withheld.has(id), `${e.id}: ${id}`).toBe(false)
+  for (const c of publicMoreConversations) {
+    for (const t of Object.values(c.turns)) {
+      if (t.kind !== 'reply') continue
+      for (const id of replyOptions(t, c.topic, publicCatalog, new Set(), Math.random, 4, 'free')) expect(withheld.has(id), `${c.id}: ${id}`).toBe(false)
+    }
+  }
+})
+
+it('leaves withheld Expressions out of the Topic counts and the Learn buttons', () => {
+  const progress = {
+    practiceCatalog: publicCatalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
+    stars: new Map(), foundations: new Set<string>(),
+  } as unknown as Progress
+  const html = renderToStaticMarkup(createElement(Topics, { progress, openLesson() {}, onOpen() {}, onLearn() {} }))
+  const health = publicCatalog.filter(e => e.topic === 'health').length
+  expect(health).toBeLessThan(catalog.filter(e => e.topic === 'health').length)
+  expect(html).toContain(`0/${health} introduced`)
+  for (const text of heldText) expect(html, text).not.toContain(text)
+})

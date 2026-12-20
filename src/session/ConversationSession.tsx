@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { playClip, playClipToEnd } from '../audio/player.ts'
 import { VOICES, type Voice } from '../audio/voices.ts'
-import { catalog, expressionById } from '../catalog/index.ts'
+import { expressionById } from '../catalog/index.ts'
+import { publicCatalog } from '../catalog/withheld.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
 import { shuffle } from '../domain/choices.ts'
 import {
@@ -106,8 +107,8 @@ export function ConversationSession({
 
   const [options, setOptions] = useState<string[]>([])
   useEffect(() => {
-    // Essentials offer only their authored choices, never other Expressions of the Topic.
-    const candidates = conversation.essentials ? [] : catalog
+    // Essentials offer only their authored choices, never other Expressions of the Topic. Withheld ones are never offered.
+    const candidates = conversation.essentials ? [] : publicCatalog
     if (turn.kind === 'reply') setOptions(replyOptions(turn, conversation.topic, candidates, ignored, Math.random, 4, mode, progress?.introduced))
     if (turn.kind === 'catch') setOptions(shuffle([turn.answer, ...turn.wrong], Math.random))
     // Options are drawn once per Reply, so they don't reshuffle while Progress updates.

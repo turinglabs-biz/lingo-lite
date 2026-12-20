@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { drafts } from '../../catalog/foundation-drafts.ts'
 import { allConversations, essentials } from '../../catalog/conversations.ts'
 import { clipPaths } from '../../scripts/foundation-review.ts'
-import { catalog, expressionById } from '../catalog/index.ts'
+import { expressionById } from '../catalog/index.ts'
 import { aliases } from '../catalog/lookup.ts'
 import { ShowCard } from '../components/ShowCard.tsx'
 import {
@@ -19,7 +19,9 @@ import { lookup } from '../screens/Phrasebook.tsx'
 import { advance, canCheck, choices, recommend, type Step } from './checks.ts'
 import { course, type Lesson } from './course.ts'
 import { Foundations, lessons } from './Foundations.tsx'
-import { heldForNativeReview, isApproved, nativeApprovals, preexisting, unapprovedSafetyUses } from './safety.ts'
+import { publicConversations, publicEssentials, withheldConversations } from '../catalog/publicConversations.ts'
+import { publicCatalog } from '../catalog/withheld.ts'
+import { heldForNativeReview, isApproved, nativeApprovals, unapprovedSafetyUses } from './safety.ts'
 import { units } from './units.ts'
 
 const pharmacy = units.find(u => u.id === 'pharmacy')!
@@ -42,7 +44,7 @@ const prose = [pharmacy.title, pharmacy.goal, pharmacy.prompt, ...pharmacy.examp
 
 function fresh(): Progress {
   return {
-    practiceCatalog: catalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
+    practiceCatalog: publicCatalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
     nextBatchSize: 15, dueCount: 0, stars: new Map(), foundations: new Set<string>(), conversationCards: new Map(),
     dueConversations: 0, now: 0,
   } as unknown as Progress
@@ -159,8 +161,10 @@ it('plays with nothing learned and leaves Expression schedules alone; only Guide
   expect(list.indexOf('Check in at a hotel')).toBeLessThan(list.indexOf('Ask for help at a pharmacy'))
   expect(list.indexOf('Ask for help at a pharmacy')).toBeLessThan(list.indexOf('More conversations'))
   expect(list).toMatch(/Ask for help at a pharmacy.*?Ready/)
-  // The original script keeps its own identity under More conversations; Ticket 08 does not change it.
-  expect(list.indexOf('>Pharmacy<')).toBeGreaterThan(list.indexOf('More conversations'))
+  // The original script, with its allergy and dosage lines, is withheld: not listed, and its id opens nothing.
+  expect(list).not.toContain('>Pharmacy<')
+  expect(page('pharmacy')).toBe(list)
+  for (const id of held) expect(list, id).not.toContain(expressionById.get(id)!.hangul)
   const open = page(counter.id)
   for (const label of ['Play with hints', 'Play without hints', 'Watch']) expect(open).toContain('>' + label + '<')
   expect(open).not.toContain('Prepare')
@@ -218,9 +222,12 @@ it('publishes no allergy, emergency, medicine or dosage line on a new surface wi
   // The gate is live: a lesson that offered a held line, or a new script using one, would fail it.
   const allergyCard = { ...pharmacy, examples: [...pharmacy.examples, { label: 'x', term: expressionById.get('allergy')! }] }
   expect(unapprovedSafetyUses([allergyCard])).toEqual(['lesson pharmacy: allergy'])
-  // Only the original pharmacy script, unchanged and not an Essentials Conversation, still uses held lines.
-  expect([...preexisting]).toEqual(['pharmacy'])
-  expect(essentials.some(c => preexisting.has(c.id))).toBe(false)
+  // Only the original pharmacy script uses held lines. It stays in the source, unchanged, but is withheld as a whole.
+  expect([...withheldConversations]).toEqual(['pharmacy'])
+  expect(publicConversations.some(c => c.id === 'pharmacy')).toBe(false)
+  expect(publicEssentials.map(c => c.id)).toContain(counter.id)
   const original = allConversations.find(c => c.id === 'pharmacy')!
   expect(expressionsOf(original)).toEqual(expect.arrayContaining(['allergy-heard', 'peanut-allergy', 'dosage-heard']))
+  // A listed script that used a held line would be withheld with it, so the gate cannot be bypassed by listing.
+  expect(essentials.every(c => !withheldConversations.has(c.id))).toBe(true)
 })

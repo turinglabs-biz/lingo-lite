@@ -1,6 +1,8 @@
 # Ticket 08: pharmacy and Help wording for native review
 
-**Status (December 20): not reviewed and not approved.** No native Korean speaker has checked any line below. Nobody has listened to the audio for this review. This is an editorial checklist. It does not record a review. No approval is recorded anywhere: `nativeApprovals` in `src/foundations/safety.ts` is empty, and a unit test fails if an entry appears without a matching change to the test. ADR 0006 covers only the 48 Start Here lines. It does not cover this content.
+**Status (December 20): not reviewed and not approved.** No native Korean speaker has checked any line below. Nobody has listened to the audio for this review. This is an editorial checklist. It does not record a review. No approval is recorded anywhere: `nativeApprovals` in `src/catalog/withheld.ts` (re-exported by `src/foundations/safety.ts`) is empty, and a unit test fails if an entry appears without a matching change to the test.
+
+**Owner decision (December 20): keep basic pharmacy only.** Section A ships in the unit and Conversation, still pending its own review. Everything in section B is withheld from every release surface, and so is the original `pharmacy` script (section C). ADR 0006 covers only the 48 Start Here lines. It does not cover this content.
 
 Everything here is an existing Catalog Expression with existing Clips. The Clips were made by the project's TTS Voices through `npm run audio`. Ticket 08 made no new Korean text, no new audio and no TTS call.
 
@@ -42,9 +44,9 @@ These are everyday communication lines. They are in Start Here 9 (*Ask for help 
 
 The distractors are `sorry`, `goodbye-staying`, `its-okay`, `no`, `today`, `tomorrow` and `hello`. The unit's direction words are `left`, `right` and `go-straight`. Check these in their original contexts. Here they are used only as wrong options or as reference.
 
-## B. Held back: not published, linked or enabled on any new surface
+## B. Withheld: not shown, searched, offered or scheduled anywhere
 
-`src/foundations/safety.ts` lists these IDs. The gate test fails if a Start Here unit, an Essentials Conversation or a lookup alias uses one before an approval is recorded. Each needs a conservative fact check as well as a native review.
+`src/catalog/withheld.ts` lists these IDs. Without a recorded approval, each is withheld from search and browse, Topic counts and Stars, Batches, choice and Free-play options, reviews, Focus and the landing page. Its Catalog entry, Clips and any stored Progress are kept. The gate test in `src/foundations/safety.ts` also fails if a Start Here unit, a listed Conversation or a lookup alias uses one. Each needs a conservative fact check as well as a native review.
 
 | id | Hangul | English | Questions for the reviewer |
 | --- | --- | --- | --- |
@@ -65,11 +67,11 @@ The distractors are `sorry`, `goodbye-staying`, `its-okay`, `no`, `today`, `tomo
 
 Intents still to be written with native review. They are requirements only, and no Korean has been written for them: "I need medical help" / "Please take me to a hospital", and an "I am allergic to [allergen]" card for named, reviewed allergens.
 
-## C. Already reachable before Ticket 08 (reported, not changed)
+## C. Reachable before Ticket 08, now withheld
 
-- **Phrasebook.** Search and browse still cover the whole Catalog. Every line in section B can already be found and shown, for example by searching "allergy" or "ambulance". Ticket 08 adds no alias or link to them. Limiting search to the approved core is Ticket 09.
-- **The original `pharmacy` script.** It is under *More conversations* and is unchanged. It uses `allergy-heard`, `peanut-allergy`, `medicine-ok-heard`, `dosage-heard` and `drowsy-heard`. Its dosage Catch is not marked as fictional. The owner must decide about this script before release (Ticket 10). `preexisting` in `safety.ts` names this script, so the gate reports it without failing.
+- **Phrasebook.** Search and browse used to cover the whole Catalog, so every line in section B could be found and shown, for example by searching "allergy" or "ambulance". They are now withheld from search and browse. Limiting search to the approved core in general is still Ticket 09.
+- **The original `pharmacy` script.** It used to be listed under *More conversations*. It uses `allergy-heard`, `peanut-allergy`, `medicine-ok-heard`, `dosage-heard` and `drowsy-heard`, and its dosage Catch is not marked as fictional. Its source is unchanged, but it is withheld as a whole (`src/catalog/publicConversations.ts`), both for its withheld lines and by owner decision. It is not listed, cannot be opened, and its stored schedule is never shown as due. Any Conversation that uses a withheld line is withheld the same way.
 
 ## D. Recording an approval (only after a real review)
 
-Do not add an approval for an AI check, a TTS file or an owner decision. For each approved item, add an entry to `nativeApprovals` in `src/foundations/safety.ts` with `id`, the exact approved `hangul`, the `reviewer`, the ISO `date` and `audioApproved: true`. Add it only after the reviewer has heard all four Clips. If the Catalog Hangul differs from the approved text, the approval does not apply. Then update the gate test that expects no approvals. Only after that can an allergy card or a Help card use the line.
+Do not add an approval for an AI check, a TTS file or an owner decision. For each approved item, add an entry to `nativeApprovals` in `src/catalog/withheld.ts` with `id`, the exact approved `hangul`, the `reviewer`, the ISO `date` and `audioApproved: true`. Add it only after the reviewer has heard all four Clips. If the Catalog Hangul differs from the approved text, the approval does not apply. Then update the gate test that expects no approvals. Only after that is the line released to search, practice and the landing page, and only then can an allergy card or a Help card use it. Approvals alone never list the original `pharmacy` script again. It is also held by owner decision (`heldByOwner` in `src/catalog/publicConversations.ts`) because its dosage Catch is not marked as fictional.

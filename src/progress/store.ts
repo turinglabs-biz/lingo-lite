@@ -1,4 +1,5 @@
-import { catalog, expressionById, topics } from '../catalog/index.ts'
+import { expressionById, topics } from '../catalog/index.ts'
+import { publicCatalog } from '../catalog/withheld.ts'
 import { db } from '../db.ts'
 import { computeStars, earnedStars, withInput, withoutIgnored } from '../domain/progress.ts'
 import { scheduleAfterRun } from '../domain/conversation.ts'
@@ -107,12 +108,12 @@ export async function grade(sessionId: string, expressionId: string, direction: 
   return { becameLearned }
 }
 
-/** A Topic's Stars are earned over its Expressions that aren't Ignored. Stars never drop. */
+/** A Topic's Stars are earned over its public Expressions that aren't Ignored. Stars never drop. */
 async function updateStars(topic: string | undefined) {
   if (!topic) return
   const ignored = new Set((await db.ignored.toArray()).map((m) => m.expressionId))
   const ids = withoutIgnored(
-    catalog.filter((e) => e.topic === topic),
+    publicCatalog.filter((e) => e.topic === topic),
     ignored,
   ).map((e) => e.id)
   const introduced = new Set((await db.introductions.where('expressionId').anyOf(ids).toArray()).map((i) => i.expressionId))
