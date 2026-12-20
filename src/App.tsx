@@ -114,7 +114,9 @@ export function App() {
       <main>
         {lesson && (
           <Foundations key={lesson.id} lesson={lesson} completed={progress.foundations}
-            open={openLesson} close={() => openLesson(undefined)} />
+            open={openLesson} close={() => openLesson(undefined)}
+            // The Conversation opens over the unit; leaving it comes back here.
+            practise={(id) => { setOpenConversation(id); setConversationsPage(true) }} />
         )}
         {!lesson && tab === 'home' && <Home openLesson={openLesson} progress={progress} onReview={startReview} onLearn={startLearn} onFocus={() => setFocusPage(true)} onConversations={() => setConversationsPage(true)} />}
         {!lesson && tab === 'topics' && (

@@ -1288,3 +1288,18 @@ h2 {
 .number-navigation button:disabled {
   opacity: 0.5;
 }
+
+/* A grouped lookup result (For here / To go): one card holding each form and what you may hear. */
+.cluster {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.cluster h3, .cluster p {
+  margin: 0;
+}
+.cluster h3 {
+  font-size: 1rem;
+}

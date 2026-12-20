@@ -10,28 +10,33 @@ import { Counting } from './Counting.tsx'
 import { advance, canCheck, choices, recommend, type Step } from './checks.ts'
 import { course, type Lesson, type Term } from './course.ts'
 
+import { units } from './units.ts'
+
 declare const __FOUNDATION_TERMS__: Term[]
-export const lessons = course(__FOUNDATION_TERMS__)
+/** Start Here in order: the five foundations, then the travel units. */
+export const lessons = [...course(__FOUNDATION_TERMS__), ...units]
 
 type Navigation = { completed: Set<string>; open: (lesson: Lesson) => void }
 
 export function LessonList({ completed, open }: Navigation) {
   const next = recommend(lessons, completed)
+  const item = (lesson: Lesson) => (
+    <li key={lesson.id}>
+      <button type="button" className="row" onClick={() => open(lesson)}>
+        <span>{lessons.indexOf(lesson) + 1}. {lesson.title}</span>
+        <span className="small muted">
+          {completed.has(lesson.id) ? 'Done' : lesson === next ? 'Up next' : lesson.gap ? 'Practice only' : 'Start'}
+        </span>
+      </button>
+    </li>
+  )
+  const situations = lessons.filter(l => l.conversation)
   return (
     <>
       <h2>Start Here</h2>
-      <ol className="list">
-        {lessons.map((lesson, i) => (
-          <li key={lesson.id}>
-            <button type="button" className="row" onClick={() => open(lesson)}>
-              <span>{i + 1}. {lesson.title}</span>
-              <span className="small muted">
-                {completed.has(lesson.id) ? 'Done' : lesson === next ? 'Up next' : lesson.gap ? 'Practice only' : 'Start'}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
+      <ol className="list">{lessons.filter(l => !l.conversation).map(item)}</ol>
+      <h3>Travel situations</h3>
+      <ol className="list" start={lessons.indexOf(situations[0]) + 1}>{situations.map(item)}</ol>
     </>
   )
 }
@@ -167,7 +172,12 @@ function Check({ lesson, finish }: { lesson: Lesson; finish: (passed: boolean) =
   )
 }
 
-export function Foundations({ lesson, completed, open, close }: Navigation & { lesson: Lesson; close: () => void }) {
+export function Foundations({ lesson, completed, open, close, practise }: Navigation & {
+  lesson: Lesson
+  close: () => void
+  /** Opens a travel unit's Conversation, whether or not any lesson is done. */
+  practise?: (conversationId: string) => void
+}) {
   const ignored = useIgnored()
   const [showing, show] = useState<Term>()
   const [stage, setStage] = useState<'study' | 'check' | 'passed' | 'practised'>('study')
@@ -179,6 +189,11 @@ export function Foundations({ lesson, completed, open, close }: Navigation & { l
   }, [stage])
   useEffect(() => stopClip, [])
   const next = recommend(lessons, new Set([...completed, ...(stage === 'passed' ? [lesson.id] : [])]))
+  const conversation = lesson.conversation && practise && (
+    <button className="secondary-action" onClick={() => { stopClip(); practise(lesson.conversation!) }}>
+      Practise the conversation
+    </button>
+  )
   return (
     <section className="screen foundation">
       <button className="row-main" onClick={close}>‹ Back</button>
@@ -196,6 +211,7 @@ export function Foundations({ lesson, completed, open, close }: Navigation & { l
           {canCheck(lesson, ignored) ? (
             <button className="primary-action" onClick={() => { stopClip(); setStage('check') }}>Try both checks</button>
           ) : <p>Some phrases are marked Ignored. Restore them in Phrasebook to try both checks.</p>}
+          {conversation}
           {lesson.groups.map(group => (
             <details key={group.title}>
               <summary>{group.title}</summary>
@@ -220,6 +236,7 @@ export function Foundations({ lesson, completed, open, close }: Navigation & { l
           <p role="status">{stage === 'passed' ? 'Lesson complete.' : 'Practice finished. This lesson is still in progress.'}</p>
           <ExpressionView expression={lesson.say} size="medium" />
           <PlayButtons expressionId={lesson.say.id} />
+          {conversation}
           {next && next.id !== lesson.id && <button className="primary-action" onClick={() => open(next)}>Next · {next.title}</button>}
           <button className="secondary-action" onClick={() => { stopClip(); setStage('study') }}>Practise again</button>
         </>

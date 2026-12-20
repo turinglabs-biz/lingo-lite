@@ -1,4 +1,4 @@
-import type { Conversation, Turn } from '../domain/conversation.ts'
+import type { Conversation } from '../domain/conversation.ts'
 import type { PlayMode } from '../domain/types.ts'
 
 export type ShopMode = 'guide' | 'watch' | PlayMode
@@ -61,15 +61,5 @@ export const checkout: Conversation = {
   },
 }
 
-type Reply = Extract<Turn, { kind: 'reply' }>
-
 // Narrow acceptance before building choices AND grading. Cash is a useful contrast to the card prompt.
-export function forMode(turn: Reply, mode: PlayMode): Reply {
-  if (mode === 'free') return turn
-  const [intended, ...alternatives] = turn.accepted
-  return {
-    ...turn,
-    accepted: [intended],
-    distractors: [...alternatives.map((a) => a.expressionId), ...(turn.distractors ?? [])],
-  }
-}
+export { forMode } from '../domain/conversation.ts'

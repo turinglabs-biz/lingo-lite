@@ -1,9 +1,11 @@
 import { expressionById, type Expression } from '../catalog/index.ts'
 
 export type Term = Pick<Expression, 'id' | 'hangul' | 'romanization' | 'english' | 'heard' | 'usageNote'>
-export type LessonId = 'greetings' | 'numbers' | 'days' | 'dates' | 'patterns'
+export type LessonId = 'greetings' | 'numbers' | 'days' | 'dates' | 'patterns' | 'meal'
 export type Lesson = {
   id: LessonId
+  /** A travel unit: it reuses the foundations and leads into this Conversation. Foundations have none. */
+  conversation?: string
   title: string
   goal: string
   gap?: string

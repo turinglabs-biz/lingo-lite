@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { playClip, playClipToEnd } from '../audio/player.ts'
 import { VOICES, type Voice } from '../audio/voices.ts'
 import { catalog, expressionById } from '../catalog/index.ts'
@@ -6,6 +6,7 @@ import { ExpressionView } from '../components/ExpressionView.tsx'
 import { shuffle } from '../domain/choices.ts'
 import {
   checkReply,
+  forMode,
   longestIntendedPath,
   replyOptions,
   resolveVariants,
@@ -74,7 +75,11 @@ export function ConversationSession({
   const repairs = useRef(0)
   const entered = useRef<TurnId | null>(null)
   const chatEnd = useRef<HTMLDivElement>(null)
-  const turn = conversation.turns[turnId]
+  // Essentials check each Reply as the mode asks: Guided accepts only the intended Reply.
+  const turn = useMemo(() => {
+    const t = conversation.turns[turnId]
+    return t.kind === 'reply' ? forMode(t, mode, !!conversation.essentials) : t
+  }, [conversation, turnId, mode])
 
   // Entering a Line: it joins the chat and plays. Unless another Line follows, the Conversation moves straight on.
   useEffect(() => {
@@ -101,7 +106,9 @@ export function ConversationSession({
 
   const [options, setOptions] = useState<string[]>([])
   useEffect(() => {
-    if (turn.kind === 'reply') setOptions(replyOptions(turn, conversation.topic, catalog, ignored, Math.random, 4, mode, progress?.introduced))
+    // Essentials offer only their authored choices, never other Expressions of the Topic.
+    const candidates = conversation.essentials ? [] : catalog
+    if (turn.kind === 'reply') setOptions(replyOptions(turn, conversation.topic, candidates, ignored, Math.random, 4, mode, progress?.introduced))
     if (turn.kind === 'catch') setOptions(shuffle([turn.answer, ...turn.wrong], Math.random))
     // Options are drawn once per Reply, so they don't reshuffle while Progress updates.
     // eslint-disable-next-line react-hooks/exhaustive-deps

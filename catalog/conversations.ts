@@ -1115,6 +1115,120 @@ const hotelCheckOut: Conversation = {
   },
 }
 
+// Essentials Conversations (.scratch/lingo-lite-travel-essentials/spec.md): new identities that start with no history
+// and reuse existing Expressions and recordings. Each Reply authors all four choices, so Guided play accepts only what
+// the intent asks and no wrong option comes from outside the approved list.
+
+// Order food or drinks: restaurant-ordering's party size and pointing order, the café's for here / to go, one
+// payment beat with a sample total, and the greeting and thanks from Start Here. The one Variant is where you are:
+// seated at a restaurant (how many?) or at a café counter (for here?). Either way you pay when you order.
+const orderFoodOrDrinks: Conversation = {
+  id: 'ko-order-food',
+  essentials: true,
+  topic: 'food',
+  title: 'Order food or drinks',
+  setting: 'Lunch with a friend somewhere casual. You pay when you order.',
+  role: 'the server',
+  start: 'welcome',
+  turns: {
+    welcome: { kind: 'line', expressionId: 'welcome-heard', next: 'greet' },
+    greet: {
+      kind: 'reply',
+      intent: 'Greet the server.',
+      accepted: [{ expressionId: 'hello', next: 'where' }],
+      // The two goodbyes are the classic mix-up; an apology isn't a greeting.
+      distractors: ['goodbye-leaving', 'goodbye-staying', 'sorry'],
+    },
+    where: {
+      kind: 'variant',
+      options: [
+        { weight: 1, next: 'how-many' },
+        { weight: 1, next: 'counter-order' },
+      ],
+    },
+
+    // A restaurant seats you first.
+    'how-many': { kind: 'line', expressionId: 'how-many-heard', next: 'party' },
+    party: {
+      kind: 'reply',
+      intent: 'Say there are two of you.',
+      accepted: [
+        { expressionId: 'two-people', next: 'table-order' },
+        { expressionId: 'one-person', next: 'table-order' },
+      ],
+      // 개 counts things, not people.
+      distractors: ['two-of-them', 'one-of-this'],
+    },
+    'table-order': { kind: 'line', expressionId: 'order-heard', next: 'table-order-reply' },
+    'table-order-reply': {
+      kind: 'reply',
+      intent: 'Point at a dish and order one of it.',
+      accepted: [
+        { expressionId: 'one-of-this', next: 'total' },
+        { expressionId: 'this-one-please', next: 'total' },
+      ],
+      // 이거 alone isn't a request; 하나 더 asks for another.
+      distractors: ['this-one', 'one-more'],
+    },
+
+    // A café counter asks whether you're staying.
+    'counter-order': { kind: 'line', expressionId: 'order-heard', next: 'counter-order-reply' },
+    'counter-order-reply': {
+      kind: 'reply',
+      intent: 'Point at the menu and order one of it.',
+      accepted: [
+        { expressionId: 'one-of-this', next: 'for-here' },
+        { expressionId: 'this-one-please', next: 'for-here' },
+      ],
+      distractors: ['this-one', 'one-more'],
+    },
+    'for-here': { kind: 'line', expressionId: 'for-here-heard', next: 'for-here-reply' },
+    'for-here-reply': {
+      kind: 'reply',
+      intent: "Say you'll eat here.",
+      accepted: [
+        { expressionId: 'eat-here', next: 'total' },
+        { expressionId: 'to-go', next: 'total' },
+        { expressionId: 'take-away', next: 'total' },
+      ],
+      // 괜찮아요 ("it's okay / no thanks") doesn't answer which.
+      distractors: ['its-okay', 'one-more'],
+    },
+
+    total: { kind: 'line', expressionId: 'price-12000-heard', next: 'total-catch' },
+    'total-catch': {
+      kind: 'catch',
+      expressionId: 'price-12000-heard',
+      question: 'How much is it?',
+      answer: '12,000 won',
+      wrong: ['2,000 won', '20,000 won', '1,200 won'],
+      next: 'pay',
+    },
+    pay: {
+      kind: 'reply',
+      intent: 'Ask if you can pay by card.',
+      accepted: [
+        { expressionId: 'card-ok', next: 'insert-card' },
+        { expressionId: 'pay-cash', next: 'enjoy' },
+      ],
+      distractors: ['how-much', 'receipt'],
+    },
+    'insert-card': { kind: 'line', expressionId: 'insert-card-heard', next: 'enjoy' },
+    enjoy: { kind: 'line', expressionId: 'enjoy-heard', next: 'thanks' },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank them.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      // 잘 먹었습니다 is said after the meal, not before it.
+      distractors: ['after-meal', 'sorry', 'goodbye-leaving'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
+/** The Essentials Conversations, listed first in Practice. */
+export const essentials: Conversation[] = [orderFoodOrDrinks]
+
 export const conversations: Conversation[] = [
   convenienceStore,
   cafe,
@@ -1131,3 +1245,6 @@ export const conversations: Conversation[] = [
   pharmacy,
   hotelCheckOut,
 ]
+
+/** Every Conversation the app can open: Essentials, then the original scripts until the relaunch retires them. */
+export const allConversations: Conversation[] = [...essentials, ...conversations]

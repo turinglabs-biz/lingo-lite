@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { conversations } from '../../catalog/conversations.ts'
+import { allConversations, conversations } from '../../catalog/conversations.ts'
 import { catalog, expressionById } from '../catalog/index.ts'
 import { isFluent } from './scheduler.ts'
 import { canPlay, checkReply, conversationStatus, isClean, longestIntendedPath, scheduleAfterRun, pickVariant, prepareBatch, replyOptions, resolveVariants, validateConversation, walkIntended, type Conversation, type Turn } from './conversation.ts'
@@ -33,7 +33,7 @@ const fixture = (): Conversation => ({
 
 describe('validateConversation', () => {
   it('accepts every authored Conversation', () => {
-    for (const c of conversations) expect(validateConversation(c, expressionById), c.id).toEqual([])
+    for (const c of allConversations) expect(validateConversation(c, expressionById), c.id).toEqual([])
   })
 
   it('accepts the fixture as written', () => {
