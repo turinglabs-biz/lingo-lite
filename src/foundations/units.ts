@@ -93,4 +93,44 @@ export const units: Lesson[] = [
     say: term('to-this-address'),
     prompt: 'Show the driver the address and ask them to take you there.',
   },
+  {
+    id: 'hotel',
+    title: 'Check in at a hotel',
+    conversation: 'ko-hotel-check-in',
+    goal: 'Greet the desk, say you have a reservation, hand over your passport and catch your room number and the check-out time.',
+    examples: [
+      { label: 'Greet the receptionist · from Say these first', term: term('hello') },
+      { label: 'Say you have a reservation · new', term: term('have-reservation') },
+      { label: 'Hand over your passport · new', term: term('here-you-are') },
+      { label: 'Ask the check-out time · new', term: term('checkout-time') },
+      { label: 'Thank them · from Say these first', term: term('thank-you') },
+      { label: 'You may hear · your room', term: term('room-heard') },
+    ],
+    groups: [
+      {
+        title: 'Checking in',
+        hint: 'Say either at the desk. If you arrive early, ask them to keep your bags until check-in.',
+        items: ['check-in', 'yes', 'keep-luggage'].map(term),
+      },
+      {
+        title: 'Rooms and hours',
+        hint: 'Rooms and floors use Sino-Korean, as in 칠 층 (chil cheung), the 7th floor. Hours use native Korean, as in 세 시 and 열한 시 (11 o’clock).',
+        items: ['sino-7', 'three-oclock'].map(term),
+      },
+      {
+        title: 'If you don’t catch it',
+        hint: 'The repair phrases from Say these first. Ask them to write a room number or time down if you need to.',
+        items: ['once-more', 'slowly-please', 'write-it-please'].map(term),
+      },
+      {
+        title: 'You may hear',
+        hint: 'Receptionist lines: listen for them, you never say them.',
+        items: ['hello-formal-heard', 'reservation-heard', 'passport-heard', 'checkin-from-three-heard', 'luggage-tag-heard', 'checkout-heard']
+          .map(term),
+      },
+    ],
+    listen: term('room-heard'),
+    say: term('have-reservation'),
+    prompt: 'Tell the receptionist you have a reservation.',
+  },
 ]

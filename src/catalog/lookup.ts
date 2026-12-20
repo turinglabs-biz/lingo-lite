@@ -6,6 +6,12 @@ export const aliases: Record<string, string[]> = {
   'to-this-address': ['taxi', 'destination', 'take me to', 'driver'],
   'stop-here': ['taxi', 'drop me off', 'pull over', 'let me out'],
   'how-long': ['taxi', 'eta', 'how many minutes'],
+  // Hotel: search drops hyphens, so "check in" and "check out" need saying as two words too.
+  'have-reservation': ['hotel', 'booking', 'booked', 'front desk', 'check in'],
+  'check-in': ['hotel', 'check in', 'front desk', 'arrive'],
+  'checkout-time': ['hotel', 'check out', 'checkout time', 'leave'],
+  'check-out': ['hotel', 'check out'],
+  'keep-luggage': ['hotel', 'bags', 'baggage', 'suitcase', 'left luggage', 'luggage storage'],
 }
 
 export const aliasesOf = (id: string) => aliases[id] ?? []

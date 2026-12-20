@@ -1317,8 +1317,135 @@ const takeATaxi: Conversation = {
   },
 }
 
+// Check in at a hotel: the original hotel-check-in script, cut to the reservation, the passport, the room and the
+// check-out time (no breakfast or elevator). The one Variant is whether the room is ready. If you arrive early, you
+// hear check-in starts at three and ask them to keep your luggage; that is the one beat taken from hotel-check-out.
+// Times are native hours (세 시, 열한 시) and the room is Sino-Korean (칠 층, 칠백삼 호), as in Numbers. Every staff
+// line is a Heard Expression, so it is never a Reply. The greeting and thanks are the same Start Here ids.
+const checkInAtAHotel: Conversation = {
+  id: 'ko-hotel-check-in',
+  essentials: true,
+  topic: 'hotel',
+  title: 'Check in at a hotel',
+  setting: 'You reach the front desk with your booking and passport.',
+  role: 'the receptionist',
+  start: 'welcome',
+  turns: {
+    welcome: { kind: 'line', expressionId: 'hello-formal-heard', next: 'greet' },
+    greet: {
+      kind: 'reply',
+      intent: 'Greet the receptionist.',
+      accepted: [{ expressionId: 'hello', next: 'check-in' }],
+      distractors: ['goodbye-leaving', 'goodbye-staying', 'sorry'],
+    },
+    'check-in': {
+      kind: 'reply',
+      intent: 'Say you’d like to check in.',
+      accepted: [
+        { expressionId: 'check-in', next: 'reservation' },
+        // Leading with the booking works too: the receptionist goes straight to your passport.
+        { expressionId: 'have-reservation', next: 'passport' },
+      ],
+      // 체크아웃할게요 is the opposite; 체크아웃 몇 시예요? only asks a time.
+      distractors: ['check-out', 'checkout-time'],
+    },
+    reservation: { kind: 'line', expressionId: 'reservation-heard', next: 'booked' },
+    booked: {
+      kind: 'reply',
+      intent: 'Say you have a reservation.',
+      accepted: [
+        { expressionId: 'have-reservation', next: 'passport' },
+        { expressionId: 'yes', next: 'passport' },
+      ],
+      // 아니요 and 괜찮아요 both say no.
+      distractors: ['no', 'its-okay'],
+    },
+    passport: { kind: 'line', expressionId: 'passport-heard', next: 'passport-catch' },
+    'passport-catch': {
+      kind: 'catch',
+      expressionId: 'passport-heard',
+      question: 'What does the receptionist ask for?',
+      answer: 'Your passport',
+      wrong: ['Your booking', 'Your credit card', 'Your room number'],
+      next: 'hand-over',
+    },
+    'hand-over': {
+      kind: 'reply',
+      intent: 'Hand over your passport.',
+      accepted: [
+        { expressionId: 'here-you-are', next: 'ready' },
+        // 네 also means "here you go".
+        { expressionId: 'yes', next: 'ready' },
+      ],
+      // 주세요 asks for something rather than giving it.
+      distractors: ['give-me-please', 'no'],
+    },
+    ready: {
+      kind: 'variant',
+      options: [
+        { weight: 1, next: 'room' },
+        { weight: 1, next: 'from-three' },
+      ],
+    },
+
+    // The room is ready.
+    room: { kind: 'line', expressionId: 'room-heard', next: 'room-catch' },
+    'room-catch': {
+      kind: 'catch',
+      expressionId: 'room-heard',
+      question: 'Which room?',
+      answer: 'Room 703, 7th floor',
+      wrong: ['Room 307, 3rd floor', 'Room 730, 7th floor', 'Room 1703, 17th floor'],
+      next: 'checkout',
+    },
+
+    // You're early: leave your luggage until check-in.
+    'from-three': { kind: 'line', expressionId: 'checkin-from-three-heard', next: 'from-three-catch' },
+    'from-three-catch': {
+      kind: 'catch',
+      expressionId: 'checkin-from-three-heard',
+      question: 'When can you check in?',
+      answer: 'From 3 o’clock',
+      wrong: ['From 4 o’clock', 'From 10 o’clock', 'In 30 minutes'],
+      next: 'luggage',
+    },
+    luggage: {
+      kind: 'reply',
+      intent: 'Ask them to keep your luggage.',
+      accepted: [{ expressionId: 'keep-luggage', next: 'tag' }],
+      distractors: ['check-out', 'checkout-time', 'have-reservation'],
+    },
+    tag: { kind: 'line', expressionId: 'luggage-tag-heard', next: 'checkout' },
+
+    // Either way, ask when you have to leave.
+    checkout: {
+      kind: 'reply',
+      intent: 'Ask what time check-out is.',
+      accepted: [{ expressionId: 'checkout-time', next: 'checkout-answer' }],
+      // 체크아웃할게요 checks you out now; 얼마나 걸려요? and 얼마예요? ask how long and how much.
+      distractors: ['check-out', 'how-long', 'how-much'],
+    },
+    'checkout-answer': { kind: 'line', expressionId: 'checkout-heard', next: 'checkout-catch' },
+    'checkout-catch': {
+      kind: 'catch',
+      expressionId: 'checkout-heard',
+      question: 'Check-out is at…',
+      answer: '11 o’clock',
+      wrong: ['1 o’clock', '10 o’clock', '12 o’clock'],
+      next: 'thanks',
+    },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank the receptionist.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      distractors: ['sorry', 'hello', 'its-okay'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
 /** The Essentials Conversations, listed first in Practice. */
-export const essentials: Conversation[] = [orderFoodOrDrinks, takeATaxi]
+export const essentials: Conversation[] = [orderFoodOrDrinks, takeATaxi, checkInAtAHotel]
 
 export const conversations: Conversation[] = [
   convenienceStore,

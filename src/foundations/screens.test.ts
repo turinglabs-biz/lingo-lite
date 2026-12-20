@@ -19,7 +19,7 @@ it('opens each foundation independently with playback, leaving incomplete lesson
   expect(html).toContain('Start Here')
   expect(lessons.map(l => l.title)).toEqual([
     'Say these first', 'Numbers', 'Days and relative time', 'Months and dates', 'Build a useful sentence',
-    'Order food or drinks', 'Take a taxi',
+    'Order food or drinks', 'Take a taxi', 'Check in at a hotel',
   ])
   expect(html).toContain('Travel situations')
   for (const lesson of lessons) {
