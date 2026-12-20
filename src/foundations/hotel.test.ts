@@ -50,7 +50,7 @@ it('recommends the hotel unit last, after the foundations, meal and taxi units, 
   done.add('meal').add('taxi')
   done.delete('hotel')
   expect(recommend(lessons, done)?.id).toBe('hotel')
-  expect(lessons.map(l => l.id).slice(-3)).toEqual(['meal', 'taxi', 'hotel'])
+  expect(lessons.map(l => l.id).slice(5, 8)).toEqual(['meal', 'taxi', 'hotel'])
   const home = renderToStaticMarkup(createElement(Home, {
     progress: { ...fresh(), foundations: done }, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
   }))

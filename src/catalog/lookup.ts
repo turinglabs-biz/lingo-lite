@@ -12,6 +12,14 @@ export const aliases: Record<string, string[]> = {
   'checkout-time': ['hotel', 'check out', 'checkout time', 'leave'],
   'check-out': ['hotel', 'check out'],
   'keep-luggage': ['hotel', 'bags', 'baggage', 'suitcase', 'left luggage', 'luggage storage'],
+  // Pharmacy: communication only. No alias names an allergy, emergency or medicine Expression (src/foundations/safety.ts).
+  'pharmacy-where': ['chemist', 'drugstore', 'drug store'],
+  'help-me-please': ['pharmacy', 'assistance', 'assist'],
+  headache: ['pharmacy', 'symptom', 'head hurts', 'my head'],
+  'stomach-ache': ['pharmacy', 'symptom', 'stomachache', 'tummy', 'stomach hurts'],
+  fever: ['pharmacy', 'symptom', 'temperature'],
+  'it-hurts': ['pharmacy', 'symptom', 'pain', 'unwell'],
+  'once-more': ['repeat', 'say again', 'again please'],
 }
 
 export const aliasesOf = (id: string) => aliases[id] ?? []

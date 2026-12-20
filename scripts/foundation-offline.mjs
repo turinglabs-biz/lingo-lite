@@ -88,6 +88,7 @@ for (const c of essentials) {
 for (const id of ['pardon', 'slowly-please', 'speak-english']) ids.add(id)
 for (const id of ['to-this-address', 'stop-here', 'how-long', 'where-to-heard']) assert.ok(ids.has(id), id)
 for (const id of ['have-reservation', 'checkout-time', 'keep-luggage', 'passport-heard', 'room-heard', 'checkout-heard']) assert.ok(ids.has(id), id)
+for (const id of ['pharmacy-where', 'help-me-please', 'headache', 'since-yesterday', 'once-more', 'problem-heard', 'since-when-heard']) assert.ok(ids.has(id), id)
 const paths = [...ids].flatMap(clipPaths)
 for (const path of paths) {
   const response = await dispatch('fetch', new Request(url(path)))

@@ -133,4 +133,45 @@ export const units: Lesson[] = [
     say: term('have-reservation'),
     prompt: 'Tell the receptionist you have a reservation.',
   },
+  // Communication only: find a pharmacy, ask for help, say one simple symptom and since when, and ask the pharmacist
+  // to repeat. No allergy, emergency, medicine or dosage line: those wait for native review (see safety.ts).
+  {
+    id: 'pharmacy',
+    title: 'Ask for help at a pharmacy',
+    conversation: 'ko-pharmacy-help',
+    goal: 'Find a pharmacy, ask for help, say one symptom and since when, and ask the pharmacist to repeat. These phrases help you explain; they are not medical advice.',
+    examples: [
+      { label: 'Find a pharmacy · new, the Where is X? pattern', term: term('pharmacy-where') },
+      { label: 'Ask for help · from Say these first', term: term('help-me-please') },
+      { label: 'Say a symptom · new', term: term('headache') },
+      { label: 'Say since when · new', term: term('since-yesterday') },
+      { label: 'Ask them to repeat · from Say these first', term: term('once-more') },
+      { label: 'You may hear · since when', term: term('since-when-heard') },
+    ],
+    groups: [
+      {
+        title: 'Other simple symptoms',
+        hint: 'Say the one you have. 아파요 on its own is vague, so expect “Where does it hurt?”',
+        items: ['stomach-ache', 'fever', 'it-hurts'].map(term),
+      },
+      {
+        title: 'Getting there',
+        hint: 'Get someone’s attention first, then ask where the pharmacy (약국) is. Listen for left, right and straight on.',
+        items: ['excuse-me-attention', 'left', 'right', 'go-straight'].map(term),
+      },
+      {
+        title: 'If you don’t catch it',
+        hint: 'The repair phrases from Say these first. Ask the pharmacist to write it down if you need to.',
+        items: ['slowly-please', 'write-it-please', 'speak-english'].map(term),
+      },
+      {
+        title: 'You may hear',
+        hint: 'Pharmacist lines: listen for them, you never say them.',
+        items: ['welcome-heard', 'problem-heard', 'where-hurts-heard', 'certainly-heard'].map(term),
+      },
+    ],
+    listen: term('since-when-heard'),
+    say: term('headache'),
+    prompt: 'Tell the pharmacist you have a headache.',
+  },
 ]

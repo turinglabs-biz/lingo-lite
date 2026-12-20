@@ -1444,8 +1444,106 @@ const checkInAtAHotel: Conversation = {
   },
 }
 
+// Ask for help at a pharmacy: communication only, never medical advice. Built from the original pharmacy script, cut
+// to asking for help, one symptom, how long and asking the pharmacist to repeat. It has no allergy line, dosage line,
+// drug name or price: the allergy check and any safety wording wait for a recorded native review (see
+// .scratch/lingo-lite-travel-essentials/pharmacy-safety-review.md and src/foundations/safety.ts). The one Variant is
+// whether you catch "Since when?" the first time; if not, you ask the pharmacist to say it again. Every staff line is a
+// Heard Expression, so it is never a Reply. The thanks and the repair phrases are the same Start Here ids.
+const askForHelpAtAPharmacy: Conversation = {
+  id: 'ko-pharmacy-help',
+  essentials: true,
+  topic: 'health',
+  title: 'Ask for help at a pharmacy',
+  setting: 'You’ve had a headache since yesterday and walk into a pharmacy. Practise explaining it; the pharmacist takes it from there.',
+  role: 'the pharmacist',
+  start: 'welcome',
+  turns: {
+    welcome: { kind: 'line', expressionId: 'welcome-heard', next: 'ask' },
+    ask: {
+      kind: 'reply',
+      intent: 'Ask the pharmacist for help.',
+      accepted: [
+        { expressionId: 'help-me-please', next: 'problem' },
+        // Getting their attention works too: they ask what the problem is.
+        { expressionId: 'excuse-me-attention', next: 'problem' },
+      ],
+      // An apology, a goodbye and 괜찮아요 ("I'm fine") don't ask for anything.
+      distractors: ['sorry', 'goodbye-staying', 'its-okay'],
+    },
+    problem: { kind: 'line', expressionId: 'problem-heard', next: 'symptom' },
+    symptom: {
+      kind: 'reply',
+      intent: 'Say you have a headache.',
+      accepted: [
+        { expressionId: 'headache', next: 'since-when' },
+        // 아파요 alone is vague: the pharmacist asks where.
+        { expressionId: 'it-hurts', next: 'where-hurts' },
+      ],
+      // The other symptoms are near misses: not what you have.
+      distractors: ['stomach-ache', 'fever'],
+    },
+    'where-hurts': { kind: 'line', expressionId: 'where-hurts-heard', next: 'head' },
+    head: {
+      kind: 'reply',
+      intent: 'Say your head hurts.',
+      accepted: [{ expressionId: 'headache', next: 'since-when' }],
+      // A second 아파요 still doesn't say where.
+      distractors: ['stomach-ache', 'fever', 'it-hurts'],
+    },
+    'since-when': { kind: 'line', expressionId: 'since-when-heard', next: 'caught' },
+    caught: {
+      kind: 'variant',
+      options: [
+        { weight: 1, next: 'since-catch' },
+        { weight: 1, next: 'repeat' },
+      ],
+    },
+
+    // You didn't catch it: ask them to say it again.
+    repeat: {
+      kind: 'reply',
+      intent: 'You didn’t catch that. Ask the pharmacist to say it again.',
+      accepted: [
+        { expressionId: 'once-more', next: 'again' },
+        { expressionId: 'slowly-please', next: 'again' },
+      ],
+      // Thanks, 괜찮아요 and 아니요 don't ask for anything again.
+      distractors: ['thank-you', 'its-okay', 'no'],
+    },
+    again: { kind: 'line', expressionId: 'since-when-heard', next: 'since-catch' },
+
+    'since-catch': {
+      kind: 'catch',
+      expressionId: 'since-when-heard',
+      question: 'What does the pharmacist ask?',
+      answer: 'Since when you’ve been unwell',
+      wrong: ['Where it hurts', 'What the problem is', 'Whether you need a bag'],
+      next: 'since',
+    },
+    since: {
+      kind: 'reply',
+      intent: 'Say since yesterday.',
+      accepted: [
+        { expressionId: 'since-yesterday', next: 'noted' },
+        // 어제 alone answers "since when?" too.
+        { expressionId: 'yesterday', next: 'noted' },
+      ],
+      distractors: ['today', 'tomorrow'],
+    },
+    noted: { kind: 'line', expressionId: 'certainly-heard', next: 'thanks' },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank the pharmacist.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      distractors: ['sorry', 'hello', 'its-okay'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
 /** The Essentials Conversations, listed first in Practice. */
-export const essentials: Conversation[] = [orderFoodOrDrinks, takeATaxi, checkInAtAHotel]
+export const essentials: Conversation[] = [orderFoodOrDrinks, takeATaxi, checkInAtAHotel, askForHelpAtAPharmacy]
 
 export const conversations: Conversation[] = [
   convenienceStore,
