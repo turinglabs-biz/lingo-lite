@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { onHelpOpen } from '../help/Help.tsx'
 import { publicConversations, publicEssentials, publicMoreConversations } from '../catalog/publicConversations.ts'
 import { playClip, playClipToEnd, stopClip } from '../audio/player.ts'
 import { VOICES } from '../audio/voices.ts'
@@ -192,6 +193,8 @@ function ConversationWatch({ conversation, onClose }: { conversation: Conversati
   )
   const [playing, setPlaying] = useState<number | null>(null)
   const stop = useRef(false)
+  // Opening Help stops Play all after the current Clip, so Watch doesn't talk over Help. Play all starts it again.
+  useEffect(() => onHelpOpen(() => { stop.current = true }), [])
 
   async function playAll() {
     stop.current = false

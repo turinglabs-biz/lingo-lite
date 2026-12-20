@@ -194,13 +194,14 @@ try {
   await search.fill('help')
   await button(show('help-me-please')).waitFor()
   await noWithheldOnScreen('search help')
-  // Browsing everything, and the Health Topic on its own, shows none of it either.
+  // Browsing everything, and the Pharmacy and help situation on its own, shows none of it either. (Ticket 09 replaced
+  // the Topic chips with situations.)
   await search.clear()
   await button(show('pharmacy-where')).waitFor()
   await noWithheldOnScreen('browse all')
-  await click('Health & emergencies')
+  await click('Pharmacy and help')
   await button(show('headache')).waitFor()
-  await noWithheldOnScreen('browse Health & emergencies')
+  await noWithheldOnScreen('browse Pharmacy and help')
   await click('All')
 
   // 3. Show cards: the phrase large with both speeds, no address field; tapping anywhere closes.

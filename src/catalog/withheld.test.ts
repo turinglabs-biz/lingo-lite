@@ -6,7 +6,8 @@ import { choiceOptions } from '../domain/choices.ts'
 import { expressionsOf, replyOptions, type Turn } from '../domain/conversation.ts'
 import { nextBatch, topicBatch } from '../domain/progress.ts'
 import type { Progress } from '../progress/useProgress.ts'
-import { lookup } from '../screens/Phrasebook.tsx'
+import { findPhrases, shownIds } from './search.ts'
+import { situations } from './essentials.ts'
 import { Topics } from '../screens/Topics.tsx'
 import { search, shopSearch } from '../train/content.ts'
 import { catalog, expressionById, topics } from './index.ts'
@@ -39,12 +40,13 @@ it('withholds only the original pharmacy script, kept in the source, and lists e
 })
 
 it('never finds, browses or groups a withheld Expression in the Phrasebook or the train lookup', () => {
-  const found = (q: string) => [...lookup(q, null).results.map(e => e.id), ...[...lookup(q, null).grouped.values()].flat().flatMap(c => clusterMembers(c).map(e => e.id))]
+  const found = (q: string) => shownIds(findPhrases(q))
   // Browsing everything, every Topic, and searches aimed straight at the held lines.
   const queries = ['', 'allergy', 'allergic', 'peanut', 'ambulance', 'police', 'emergency', 'urgent', 'help', 'medicine',
     'cold', 'dosage', 'three times', 'drowsy', '119', '112', '알레르기', '구급차', '약', 'yak', 'il-il-gu', 'gyeong-chal']
   for (const q of queries) for (const id of found(q)) expect(withheld.has(id), `${q || '(browse)'}: ${id}`).toBe(false)
-  for (const t of topics) for (const e of lookup('', t.id).results) expect(withheld.has(e.id), `${t.id}: ${e.id}`).toBe(false)
+  for (const t of topics) for (const id of shownIds(findPhrases('', { topic: t.id }))) expect(withheld.has(id), `${t.id}: ${id}`).toBe(false)
+  for (const s of situations) for (const id of shownIds(findPhrases('', { situation: s.id }))) expect(withheld.has(id), `${s.id}: ${id}`).toBe(false)
   for (const c of clusters) for (const e of clusterMembers(c)) expect(withheld.has(e.id), c.id).toBe(false)
   // The safe basics are still found.
   expect(found('pharmacy')).toEqual(expect.arrayContaining(['pharmacy-where', 'help-me-please', 'headache']))

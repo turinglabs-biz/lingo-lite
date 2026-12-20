@@ -11,11 +11,23 @@ export interface Cluster {
   aliases: string[]
   /** Forms to say, most useful first, each with a note on where it fits. */
   forms: { id: string; note: string }[]
-  /** What staff say that the forms answer: listen only. */
+  /** What staff say that the forms answer: listen only. May be empty. */
   heard: string[]
 }
 
 export const clusters: Cluster[] = [
+  {
+    // One result for pointing and asking, not three near-identical cards (spec: this-one, this-one-please, give-me-please).
+    id: 'this-one-please-group',
+    title: 'This one, please',
+    aliases: ['point', 'i want this', 'i’ll have this', 'that one', 'give me', 'want'],
+    forms: [
+      { id: 'this-one-please', note: 'Point and say the whole line. Works at a menu, a counter or a ticket desk.' },
+      { id: 'this-one', note: 'Just 이거 while pointing, or as the answer to “Which one?”' },
+      { id: 'give-me-please', note: 'Put 주세요 after any item to ask for it politely, as in 물 주세요, water please.' },
+    ],
+    heard: [],
+  },
   {
     id: 'for-here-to-go',
     title: 'For here / To go',

@@ -13,7 +13,9 @@ import {
 import type { Progress } from '../progress/useProgress.ts'
 import { ConversationsPage } from '../screens/Conversations.tsx'
 import { Home } from '../screens/Home.tsx'
-import { lookup, Phrasebook } from '../screens/Phrasebook.tsx'
+import { Phrasebook } from '../screens/Phrasebook.tsx'
+import { clusterIds, findPhrases, phraseIds } from '../catalog/search.ts'
+import type { TopicId } from '../catalog/index.ts'
 import { advance, canCheck, choices, recommend, type Step } from './checks.ts'
 import { course } from './course.ts'
 import { Foundations, lessons } from './Foundations.tsx'
@@ -142,14 +144,17 @@ it('opens the unit with its Conversation and the grouped For here / To go forms,
 })
 
 it('finds For here / To go as one grouped result whose forms never appear on their own', () => {
-  const ids = (q: string, topic: Parameters<typeof lookup>[1] = null) => lookup(q, topic).results.map(e => e.id)
-  const grouped = (q: string, topic: Parameters<typeof lookup>[1] = null) => [...lookup(q, topic).grouped].map(([t, cs]) => t + ':' + cs.map(c => c.id))
+  const ids = (q: string, topic: TopicId | null = null) => phraseIds(findPhrases(q, { topic }))
+  const grouped = (q: string, topic: TopicId | null = null) => clusterIds(findPhrases(q, { topic }))
   for (const q of ['to go', 'for here', 'takeaway', 'take out', '가져갈게요', 'meokkko', 'po-jang', '']) {
-    expect(grouped(q), q).toEqual(['food:for-here-to-go'])
+    // Browsing also shows the other grouped result, This one, please (Pay and buy).
+    expect(grouped(q), q).toEqual(q ? ['food:for-here-to-go'] : ['pay:this-one-please-group', 'food:for-here-to-go'])
     for (const id of ['to-go', 'eat-here', 'for-here', 'take-away', 'for-here-heard']) expect(ids(q), q).not.toContain(id)
   }
-  expect(grouped('', 'cafe')).toEqual(['cafe:for-here-to-go'])
-  expect(grouped('', 'shopping')).toEqual([])
+  // Grouped results sit under their situation; a Topic opened from Topics narrows them to the forms in that Topic.
+  expect(grouped('', 'cafe')).toEqual(['food:for-here-to-go'])
+  expect(grouped('', 'shopping')).toEqual(['pay:this-one-please-group'])
+  expect(grouped('', 'transport')).toEqual([])
   expect(grouped('bill')).toEqual([])
   expect(ids('bill')).toContain('bill-please')
   // Restaurant phrases stay reachable with no lesson done.
@@ -159,7 +164,7 @@ it('finds For here / To go as one grouped result whose forms never appear on the
   for (const topic of ['food', null] as const) {
     const page = renderToStaticMarkup(createElement(Phrasebook, { topic, onTopicChange() {} }))
     // One grouped result, named by its one visible heading (not a second copy of the title in an attribute).
-    const groups = [...page.matchAll(/role="group" aria-labelledby="([^"]+)"/g)]
+    const groups = [...page.matchAll(/role="group" aria-labelledby="(cluster-for-here-to-go)"/g)]
     expect(groups, String(topic)).toHaveLength(1)
     expect(page).toContain(`<h3 id="${groups[0][1]}">For here / To go</h3>`)
     expect(page.match(/>For here \/ To go</g), String(topic)).toHaveLength(1)

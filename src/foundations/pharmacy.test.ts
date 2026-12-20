@@ -15,7 +15,7 @@ import {
 import type { Progress } from '../progress/useProgress.ts'
 import { ConversationsPage } from '../screens/Conversations.tsx'
 import { Home } from '../screens/Home.tsx'
-import { lookup } from '../screens/Phrasebook.tsx'
+import { findPhrases, phraseIds } from '../catalog/search.ts'
 import { advance, canCheck, choices, recommend, type Step } from './checks.ts'
 import { course, type Lesson } from './course.ts'
 import { Foundations, lessons } from './Foundations.tsx'
@@ -188,8 +188,9 @@ it('opens the unit with its Conversation and listen-only pharmacist lines', () =
 })
 
 it('finds the pharmacy phrases with zero lessons done and shows them with both speeds', () => {
-  const ids = (q: string) => lookup(q, null).results.map(e => e.id)
-  expect(ids('pharmacy')).toEqual(['it-hurts', 'pharmacy-where', 'headache', 'stomach-ache', 'fever', 'help-me-please'])
+  const ids = (q: string) => phraseIds(findPhrases(q))
+  // Basics first (Get unstuck), then the Pharmacy and help situation.
+  expect(ids('pharmacy')).toEqual(['help-me-please', 'pharmacy-where', 'headache', 'stomach-ache', 'fever', 'it-hurts'])
   for (const [q, id] of [
     ['pharmacy', 'pharmacy-where'], ['chemist', 'pharmacy-where'], ['drugstore', 'pharmacy-where'], ['약국', 'pharmacy-where'],
     ['yak kkuk', 'pharmacy-where'], ['help me', 'help-me-please'], ['symptom', 'headache'], ['headache', 'headache'],

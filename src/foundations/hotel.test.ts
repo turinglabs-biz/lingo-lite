@@ -15,7 +15,7 @@ import {
 import type { Progress } from '../progress/useProgress.ts'
 import { ConversationsPage } from '../screens/Conversations.tsx'
 import { Home } from '../screens/Home.tsx'
-import { lookup } from '../screens/Phrasebook.tsx'
+import { findPhrases, phraseIds } from '../catalog/search.ts'
 import { advance, canCheck, choices, recommend, type Step } from './checks.ts'
 import { course } from './course.ts'
 import { Foundations, lessons } from './Foundations.tsx'
@@ -179,7 +179,7 @@ it('opens the unit with its Conversation and listen-only receptionist lines', ()
 })
 
 it('finds the hotel phrases with zero lessons done and shows them with both speeds', () => {
-  const ids = (q: string) => lookup(q, null).results.map(e => e.id)
+  const ids = (q: string) => phraseIds(findPhrases(q))
   expect(ids('hotel')).toEqual(['have-reservation', 'check-in', 'check-out', 'checkout-time', 'keep-luggage'])
   for (const [q, id] of [
     ['reservation', 'have-reservation'], ['booking', 'have-reservation'], ['예약', 'have-reservation'], ['yeyak', 'have-reservation'],

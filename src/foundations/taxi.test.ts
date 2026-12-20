@@ -15,7 +15,7 @@ import {
 import type { Progress } from '../progress/useProgress.ts'
 import { ConversationsPage } from '../screens/Conversations.tsx'
 import { Home } from '../screens/Home.tsx'
-import { lookup } from '../screens/Phrasebook.tsx'
+import { findPhrases, phraseIds } from '../catalog/search.ts'
 import { advance, canCheck, choices, recommend, type Step } from './checks.ts'
 import { course } from './course.ts'
 import { Foundations, lessons } from './Foundations.tsx'
@@ -159,7 +159,7 @@ it('opens the unit with its Conversation, an address card and listen-only driver
 })
 
 it('finds the taxi phrases with zero lessons done, and only the address card carries an address', () => {
-  const ids = (q: string) => lookup(q, null).results.map(e => e.id)
+  const ids = (q: string) => phraseIds(findPhrases(q))
   expect(ids('taxi')).toEqual(expect.arrayContaining(['to-this-address', 'stop-here', 'how-long', 'taxi']))
   expect(ids('taxi')[0]).toBe('to-this-address')
   for (const q of ['address', 'destination', 'take me to', 'drop me off', 'pull over', 'eta', '이 주소로', 'ju-so']) {
@@ -167,7 +167,7 @@ it('finds the taxi phrases with zero lessons done, and only the address card car
   }
   // Aliases only name existing say Expressions and never pull in a Heard one.
   for (const id of Object.keys(aliases)) expect(expressionById.get(id)?.heard, id).toBeUndefined()
-  expect(lookup('bill', null).results.map(e => e.id)).not.toContain('to-this-address')
+  expect(ids('bill')).not.toContain('to-this-address')
   const card = (id: string) => renderToStaticMarkup(createElement(ShowCard, { expression: expressionById.get(id)!, onClose() {} }))
   expect(card('to-this-address')).toContain('>Add the address<')
   expect(card('to-this-address')).toContain('aria-label="Play slowly"')

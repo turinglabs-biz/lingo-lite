@@ -6,6 +6,7 @@ import type { TopicId } from './catalog/index.ts'
 import { dueCards, focusQueue, nextBatch, REVIEW_SESSION_SIZE, topicBatch } from './domain/progress.ts'
 import type { DirectionCard } from './domain/types.ts'
 import { EchoLab } from './echo/lab/EchoLab.tsx'
+import { HelpProvider } from './help/Help.tsx'
 import { FocusPage } from './screens/FocusPage.tsx'
 import { useProgress } from './progress/useProgress.ts'
 import { Home } from './screens/Home.tsx'
@@ -37,7 +38,16 @@ type Active =
   | { kind: 'summary'; data: SummaryData }
   | null
 
+/** Help wraps every screen, so it is one tap away everywhere and never unmounts the screen it opens over. */
 export function App() {
+  return (
+    <HelpProvider>
+      <Screens />
+    </HelpProvider>
+  )
+}
+
+function Screens() {
   const progress = useProgress()
   const [tab, setTab] = useState<TabId>('home')
   const [lesson, openLesson] = useState<Lesson>()

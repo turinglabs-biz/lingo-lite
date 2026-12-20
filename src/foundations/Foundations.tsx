@@ -4,6 +4,7 @@ import { ExpressionView } from '../components/ExpressionView.tsx'
 import { PlayButtons } from '../components/PlayButtons.tsx'
 import { ShowCard } from '../components/ShowCard.tsx'
 import { db } from '../db.ts'
+import { HelpButton } from '../help/Help.tsx'
 import { shuffle } from '../domain/choices.ts'
 import { useIgnored } from '../progress/ignored.tsx'
 import { Counting } from './Counting.tsx'
@@ -106,6 +107,8 @@ function FullScreen({ term, close }: { term: Term; close: () => void }) {
     <dialog ref={dialog} className="foundation-show" aria-label={term.english} onCancel={close}>
       <ShowCard expression={term} onClose={close} />
       <button className="secondary-action" onClick={close}>Close</button>
+      {/* The card is modal, so it carries its own Help button; Help opens over it. */}
+      <HelpButton />
     </dialog>
   )
 }
