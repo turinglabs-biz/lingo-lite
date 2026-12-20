@@ -54,4 +54,43 @@ export const units: Lesson[] = [
     say: term('two-people'),
     prompt: 'Tell the server there are two of you.',
   },
+  {
+    id: 'taxi',
+    title: 'Take a taxi',
+    conversation: 'ko-take-taxi',
+    goal: 'Greet the driver, show the address, ask how long it takes and ask to stop. Open the address card and add your destination to show it with the phrase.',
+    examples: [
+      { label: 'Greet the driver · from Say these first', term: term('hello') },
+      { label: 'Show the address · new', term: term('to-this-address') },
+      { label: 'Ask how long · new', term: term('how-long') },
+      { label: 'Ask to stop · new', term: term('stop-here') },
+      { label: 'Thank them · from Say these first', term: term('thank-you') },
+      { label: 'You may hear · how long it takes', term: term('twenty-minutes-heard') },
+    ],
+    groups: [
+      {
+        title: 'Name the place instead',
+        hint: 'Put any place before 까지 (kka-ji), as in 서울역까지. Or show a place word with the address card.',
+        items: ['to-seoul-station', 'airport', 'train-station'].map(term),
+      },
+      {
+        title: 'If you don’t catch it',
+        hint: 'The repair phrases from Say these first. Ask the driver to write a time or place down if you need to.',
+        items: ['once-more', 'slowly-please', 'write-it-please'].map(term),
+      },
+      {
+        title: 'Paying',
+        hint: 'Most taxis take cards: tap the reader when the driver asks.',
+        items: ['card-ok', 'pay-cash'].map(term),
+      },
+      {
+        title: 'You may hear',
+        hint: 'Driver lines: listen for them, you never say them.',
+        items: ['where-to-heard', 'certainly-heard', 'drop-off-heard', 'tap-card-heard'].map(term),
+      },
+    ],
+    listen: term('twenty-minutes-heard'),
+    say: term('to-this-address'),
+    prompt: 'Show the driver the address and ask them to take you there.',
+  },
 ]

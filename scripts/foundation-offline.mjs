@@ -3,7 +3,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createContext, runInContext } from 'node:vm'
+import { essentials } from '../catalog/conversations.ts'
+import { expressionsOf } from '../src/domain/conversation.ts'
 import { course } from '../src/foundations/course.ts'
+import { units } from '../src/foundations/units.ts'
 import { clipPaths, publishedFoundations } from './foundation-review.ts'
 
 const scope = 'https://lingo.invalid/'
@@ -73,13 +76,20 @@ assert.doesNotMatch(js, /train-preview/)
 const additions = publishedFoundations()
 if (!additions.length) assert.doesNotMatch(js, /칠월 십오일|토요일 오전 열 시/)
 const ids = new Set()
-for (const lesson of course(additions)) {
+for (const lesson of [...course(additions), ...units]) {
   for (const { term } of lesson.examples) ids.add(term.id)
   for (const group of lesson.groups) for (const term of group.items) ids.add(term.id)
 }
+// Every Essentials Conversation line, Reply, distractor and Repair, playable with no lesson done.
+for (const c of essentials) {
+  for (const id of expressionsOf(c)) ids.add(id)
+  for (const t of Object.values(c.turns)) if (t.kind === 'reply') for (const id of t.distractors ?? []) ids.add(id)
+}
+for (const id of ['pardon', 'slowly-please', 'speak-english']) ids.add(id)
+for (const id of ['to-this-address', 'stop-here', 'how-long', 'where-to-heard']) assert.ok(ids.has(id), id)
 const paths = [...ids].flatMap(clipPaths)
 for (const path of paths) {
   const response = await dispatch('fetch', new Request(url(path)))
   assert.deepEqual(Buffer.from(await response.arrayBuffer()), readFileSync('public/' + path), path)
 }
-console.log(`Offline app entry, ${entries.size} cached files and ${paths.length} foundation Clips passed`)
+console.log(`Offline app entry, ${entries.size} cached files and ${paths.length} Start Here and Essentials Clips passed`)

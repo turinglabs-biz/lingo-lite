@@ -2,6 +2,7 @@ import { ShowCard } from '../components/ShowCard.tsx'
 import { useMemo, useState } from 'react'
 import { catalog, expressionById, topics, type Expression, type TopicId } from '../catalog/index.ts'
 import { clustered, clusterForm, clusterMembers, clusters, type Cluster } from '../catalog/clusters.ts'
+import { aliasesOf } from '../catalog/lookup.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
 import { FocusPin } from '../components/FocusPin.tsx'
 import { IgnoreToggle } from '../components/IgnoreToggle.tsx'
@@ -19,6 +20,7 @@ export function lookup(query: string, topic: TopicId | null) {
   const matches = (e: Expression) =>
     !q ||
     normalize(e.english).includes(q) ||
+    aliasesOf(e.id).some((a) => normalize(a).includes(q)) ||
     normalize(e.romanization).replace(/ /g, '').includes(qCompact) ||
     e.hangul.replace(/\s/g, '').includes(query.replace(/\s/g, ''))
   const inTopic = (e: Expression) => !topic || e.topic === topic

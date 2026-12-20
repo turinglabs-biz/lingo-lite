@@ -650,6 +650,26 @@ h2 {
 .show-en {
   font-size: 1.1rem;
 }
+/* A destination added to the taxi card: large enough for the driver to read from the front seat. */
+.show-destination {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 420px);
+}
+.show-destination textarea {
+  font: inherit;
+  font-size: 1.1rem;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.show .show-address {
+  font-size: clamp(1.5rem, 7vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 
 /* Stats */
 .stat-grid.two {

@@ -11,6 +11,7 @@
     "test:foundations": "npm run build && node scripts/foundation-offline.mjs",
     "test:foundations:browser": "npm run test:foundations && node scripts/foundation-browser.mjs",
     "test:meal:browser": "npm run build && node scripts/meal-browser.mjs",
+    "test:taxi:browser": "npm run build && node scripts/taxi-browser.mjs",
     "catalog:check": "node scripts/catalog-check.ts",
     "catalog:review": "node scripts/catalog-review.ts",
     "audio": "node --env-file=.env scripts/audio.ts",

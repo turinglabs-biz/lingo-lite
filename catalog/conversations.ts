@@ -1226,8 +1226,99 @@ const orderFoodOrDrinks: Conversation = {
   },
 }
 
+// Take a taxi: the original taxi script with the chatter cut (no traffic, fare or receipt). Greet the driver, show the
+// address, catch that they'll take you, then either ask how long it takes or go straight to being asked where to stop.
+// The greeting and thanks are the same Start Here ids. No goodbye is graded: either 안녕히 can be heard getting out of a
+// taxi, since both of you are leaving.
+const takeATaxi: Conversation = {
+  id: 'ko-take-taxi',
+  essentials: true,
+  topic: 'transport',
+  title: 'Take a taxi',
+  setting: 'You get into a taxi with your destination open on your phone.',
+  role: 'the driver',
+  start: 'greet',
+  turns: {
+    greet: {
+      kind: 'reply',
+      intent: 'Greet the driver.',
+      accepted: [{ expressionId: 'hello', next: 'where-to' }],
+      distractors: ['goodbye-leaving', 'goodbye-staying', 'sorry'],
+    },
+    'where-to': { kind: 'line', expressionId: 'where-to-heard', next: 'destination' },
+    destination: {
+      kind: 'reply',
+      intent: 'Show the address and ask to go there.',
+      accepted: [
+        { expressionId: 'to-this-address', next: 'certainly' },
+        // Naming the place works too, but it isn't showing the address.
+        { expressionId: 'to-seoul-station', next: 'certainly' },
+      ],
+      // 여기서 세워 주세요 ends the ride; 여기 어떻게 가요? asks for directions to walk.
+      distractors: ['stop-here', 'how-do-i-get-here'],
+    },
+    certainly: { kind: 'line', expressionId: 'certainly-heard', next: 'confirm' },
+    confirm: {
+      kind: 'catch',
+      expressionId: 'certainly-heard',
+      question: 'What did the driver say?',
+      answer: 'Certainly.',
+      wrong: ['Where to?', 'Where shall I drop you off?', 'It takes about twenty minutes.'],
+      next: 'ride',
+    },
+    ride: {
+      kind: 'variant',
+      options: [
+        { weight: 1, next: 'ask-eta' },
+        { weight: 1, next: 'drop-off' },
+      ],
+    },
+
+    // You ask how long it takes.
+    'ask-eta': {
+      kind: 'reply',
+      intent: 'Ask how long it takes.',
+      accepted: [{ expressionId: 'how-long', next: 'eta' }],
+      // 얼마예요? asks the price; 멀어요? only asks whether it's far.
+      distractors: ['how-much', 'is-it-far', 'where-is-it'],
+    },
+    eta: { kind: 'line', expressionId: 'twenty-minutes-heard', next: 'eta-catch' },
+    'eta-catch': {
+      kind: 'catch',
+      expressionId: 'twenty-minutes-heard',
+      question: 'How long will it take?',
+      answer: 'About 20 minutes',
+      wrong: ['About 2 minutes', 'About 12 minutes', 'About 2 hours'],
+      next: 'drop-off',
+    },
+
+    // Either way, the driver asks where to stop.
+    'drop-off': { kind: 'line', expressionId: 'drop-off-heard', next: 'stop' },
+    stop: {
+      kind: 'reply',
+      intent: 'Ask them to stop here.',
+      accepted: [
+        { expressionId: 'stop-here', next: 'stopping' },
+        // Pointing: 저기 alone says where.
+        { expressionId: 'over-there', next: 'stopping' },
+      ],
+      // 쭉 가세요 is "keep going"; 여기 있어요 hands something over.
+      distractors: ['go-straight', 'here-you-are'],
+    },
+    stopping: { kind: 'line', expressionId: 'certainly-heard', next: 'thanks' },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank the driver.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      // 죄송합니다 shares the -합니다 ending; 괜찮아요 turns something down.
+      distractors: ['sorry', 'hello', 'its-okay'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
 /** The Essentials Conversations, listed first in Practice. */
-export const essentials: Conversation[] = [orderFoodOrDrinks]
+export const essentials: Conversation[] = [orderFoodOrDrinks, takeATaxi]
 
 export const conversations: Conversation[] = [
   convenienceStore,
