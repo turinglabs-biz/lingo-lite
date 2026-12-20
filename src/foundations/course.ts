@@ -104,7 +104,7 @@ export function course(additions: Term[]): Lesson[] {
       ],
       groups: dates ? [group('Months', 'Listen closely to June and October. Practise any month without adding reviews.', months)] : [],
       listen: term(dates ? 'july-departure' : 'checkin-from-three-heard'), say: term(dates ? 'confirm-arrival' : 'check-in'),
-      prompt: dates ? 'Confirm that check-in is on July 15.' : 'Tell the desk you’d like to check in.',
+      prompt: dates ? 'Ask whether check-in is on July 15.' : 'Tell the desk you’d like to check in.',
     },
     {
       id: 'patterns', title: 'Build a useful sentence',

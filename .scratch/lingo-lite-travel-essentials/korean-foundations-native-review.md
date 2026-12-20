@@ -1,6 +1,13 @@
 # Ticket 04: Korean foundation copy and audio for native review
 
-**Status: draft, not approved for use.** This is an editorial queue, not playable content or a production recording order. No new clips have been generated. The preview uses existing recordings and shows its coverage limits.
+**Status (December 20): owner decision, no native review.** No native speaker is available. The owner chose to publish the 48 lines as AI-drafted Korean with AI TTS audio in the two existing Voices ([ADR 0006](../../docs/adr/0006-ai-start-here-content-without-native-review.md)). Nobody has reviewed or approved this Korean. The review steps below are kept for a future native review. Until then, the [owner decision path](#owner-decision-path--december-20) replaces them. The lessons stay withheld until all 192 Clips pass the publication gate.
+
+## Owner decision path · December 20
+
+- **AI language sanity pass.** An AI did this pass. It is not a native review. All 48 inputs are plain Hangul, with no digits or Latin letters for the TTS to interpret. Sino-Korean is used for numbers, months and dates, and native Korean for 11, 20 and 20 people. Months use 유월 and 시월. Romanization was checked against ADR 0001 and the Catalog. One change: 체크아웃해요 is now `che-keu-a-u-tae-yo`, with aspiration, to match `che-keu-a-u-tal-kke-yo` for check-out. 열 시에 keeps `yeol ssi-e`, which matches `myeot ssi-e yeo-reo-yo` in the same lesson. The Catalog itself is inconsistent (`yeol-ssi-kka-ji` in breakfast-heard). That is out of scope.
+- **Check flow.** The dates speaking prompt said “Confirm that check-in is on July 15.” That prompt also fit the statement “I’m checking in on July 15.” It now reads “Ask whether check-in is on July 15.”, so only the question answers it. The day/time and date/event listening contrasts are unchanged.
+- **Not covered by this decision.** Safety-critical pharmacy, allergy, emergency and Help wording (Tickets 08 and 09) still needs a conservative fact check.
+- **Generation.** Run `npm run audio:foundations` for the dry run (no network, no key). Run `npm run audio:foundations:generate` for the paid run: 96 requests to `minimax/speech-2.8-turbo`, hard cap 120 including retries. Run `npm run audio:foundations:verify` to check the staged Clips and print the publication revision. Work in progress stays in `.cache/foundation-audio/`. Nothing reaches `public/` until all 192 Clips pass. Existing files are never overwritten.
 
 ## Review and handoff
 
@@ -45,7 +52,7 @@ Recheck existing recordings used for “Hello,” “Excuse me,” “Could you 
 - Ready sections pass both checks offline. The learner can retry, jump ahead, or reach travel lookup without credit for any skipped step.
 - New labels, audio and dates stay in foundations/reference unless independently approved for the lookup core.
 
-## Ticket 04 recording handoff · December 19
+## Ticket 04 recording handoff · December 19 (superseded by the owner decision path)
 
 [Download the recording worksheet](./foundation-recordings.csv). All 48 rows are unreviewed drafts. The worksheet gives the proposed display and spoken Hangul, English, pronunciation-first romanization, role, context and four destination paths for each ID. No new audio exists in this change. Return corrections, reviewer and date per line. Review normal and slow audio separately in both voices.
 

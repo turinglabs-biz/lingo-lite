@@ -1,25 +1,33 @@
 import { expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { drafts } from '../../catalog/foundation-drafts.ts'
-import { approvedTerms, clipPaths, handoff, revision } from '../../scripts/foundation-review.ts'
+import { clipPaths, decision, handoff, publishedTerms, revision } from '../../scripts/foundation-review.ts'
 import { course } from './course.ts'
 
-it('requires a named review of the exact text and all four recordings before publishing new content', () => {
-  expect(approvedTerms([], undefined)).toEqual([])
+it('records the owner decision as AI content with no native review, never as a reviewer', () => {
+  expect(decision).toMatchObject({ nativeReview: 'none', text: 'AI-drafted', audio: 'AI TTS', date: '2026-12-20' })
+  expect(Object.keys(decision)).not.toContain('reviewer')
+  expect(JSON.stringify(decision)).not.toMatch(/approv|native speaker/i)
+})
+
+it('publishes only the exact text and all four Clips per line pinned by a separate revision', () => {
+  expect(publishedTerms([], decision, undefined)).toEqual([])
   expect(clipPaths('sino-11')).toEqual([
     'audio/female/sino-11.mp3', 'audio/female/sino-11.slow.mp3',
     'audio/male/sino-11.mp3', 'audio/male/sino-11.slow.mp3',
   ])
   // Test metadata only. No audio files are created.
   const recordings = drafts.flatMap(t => clipPaths(t.id)).map(path => ({ path, hash: 'test digest' }))
-  const review = { reviewer: 'fixture', date: '2026-12-19', revision: revision(recordings) }
-  expect(approvedTerms(recordings, review)).toEqual(drafts)
-  expect(() => approvedTerms(recordings, undefined)).toThrow()
-  expect(() => approvedTerms(recordings, { ...review, reviewer: '' })).toThrow()
-  expect(() => approvedTerms(recordings.slice(1), review)).toThrow()
-  expect(() => approvedTerms(recordings, { ...review, revision: 'previous version' })).toThrow()
+  const published = { revision: revision(recordings) }
+  expect(publishedTerms(recordings, decision, published)).toEqual(drafts)
+  expect(() => publishedTerms(recordings, decision, undefined)).toThrow()
+  expect(() => publishedTerms(recordings, undefined, published)).toThrow()
+  expect(() => publishedTerms(recordings, { ...decision, owner: '' }, published)).toThrow()
+  expect(() => publishedTerms(recordings, { ...decision, nativeReview: 'approved' as 'none' }, published)).toThrow()
+  expect(() => publishedTerms(recordings.slice(1), decision, published)).toThrow()
+  expect(() => publishedTerms(recordings, decision, { revision: 'previous version' })).toThrow()
   recordings[1].hash = 'different slow clip'
-  expect(() => approvedTerms(recordings, review)).toThrow()
+  expect(() => publishedTerms(recordings, decision, published)).toThrow()
 })
 
 it('ships the actual four Catalog files for every currently accessible example and reference', () => {

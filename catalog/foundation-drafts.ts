@@ -1,4 +1,5 @@
-// Editorial input only. Never import from client code. Hangul is also the proposed spoken text.
+// Editorial input only. Never import from client code. Hangul is also the exact text sent to the TTS model.
+// AI-drafted and published without native review by owner decision (ADR 0006).
 import type { Term } from '../src/foundations/course.ts'
 
 function term(id: string, hangul: string, romanization: string, english: string, heard?: true): Term {
@@ -42,7 +43,7 @@ export const drafts: Term[] = [
   term('month-11', '십일월', 'si-bi-rwol', 'November'),
   term('month-12', '십이월', 'si-bi-wol', 'December'),
   term('july-arrival', '칠월 십오일에 체크인해요.', 'chi-rwol si-bo-i-re che-keu-in-hae-yo', 'I’m checking in on July 15.'),
-  term('july-departure', '칠월 십팔일에 체크아웃해요.', 'chi-rwol sip-pa-ri-re che-keu-a-ut-hae-yo', 'I’m checking out on July 18.'),
+  term('july-departure', '칠월 십팔일에 체크아웃해요.', 'chi-rwol sip-pa-ri-re che-keu-a-u-tae-yo', 'I’m checking out on July 18.'),
   term('confirm-arrival', '체크인이 칠월 십오일 맞아요?', 'che-keu-i-ni chi-rwol si-bo-il ma-ja-yo', 'Is July 15 the check-in date?'),
   term('confirm-departure', '체크아웃이 칠월 십팔일 맞아요?', 'che-keu-a-u-si chi-rwol sip-pa-ril ma-ja-yo', 'Is July 18 the check-out date?'),
 ]

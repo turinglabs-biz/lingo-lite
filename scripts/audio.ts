@@ -10,13 +10,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { join } from 'node:path'
 import { VOICES, type Voice } from '../src/audio/voices.ts'
 import { catalog } from '../src/catalog/index.ts'
+import { SLOW_TEMPO, SPEECH_ENDPOINT, VOICE_SOURCES } from './voice-sources.ts'
 
-/** The two Voices picked in the voice test (ticket 01). */
-const VOICE_SOURCES: Record<Voice, { model: string; voice: string }> = {
-  female: { model: 'minimax/speech-2.8-turbo', voice: 'Korean_CalmLady' },
-  male: { model: 'minimax/speech-2.8-turbo', voice: 'Korean_CalmGentleman' },
-}
-const SLOW_TEMPO = 0.75
 const CONCURRENCY = 6
 
 const AUDIO = new URL('../public/audio/', import.meta.url).pathname
@@ -51,7 +46,7 @@ if (!KEY) throw new Error('Set OPENROUTER_KEY in .env')
 async function synthesize(voice: Voice, hangul: string): Promise<Buffer> {
   const src = VOICE_SOURCES[voice]
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch('https://openrouter.ai/api/v1/audio/speech', {
+    const res = await fetch(SPEECH_ENDPOINT, {
       method: 'POST',
       headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: src.model, input: hangul, voice: src.voice, response_format: 'mp3' }),
