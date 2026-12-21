@@ -1542,9 +1542,120 @@ const askForHelpAtAPharmacy: Conversation = {
   },
 }
 
-/** The Essentials Conversations, listed first in Practice. */
-export const essentials: Conversation[] = [orderFoodOrDrinks, takeATaxi, checkInAtAHotel, askForHelpAtAPharmacy]
+// Buy and pay at a shop: the checkout accepted in the private preview (Ticket 03, `ko-shop-and-pay` in
+// src/train/checkout.ts), ported Turn for Turn under its own app identity. It reuses the convenience-store total and card
+// instruction, and market-stall's cash-only response. The one Variant is whether the shop takes cards. Guided play asks
+// for the card question; Free play also accepts going straight to cash. The thanks is the same Start Here id. Every
+// staff line is a Heard Expression, so it is never a Reply.
+const buyAndPayAtAShop: Conversation = {
+  id: 'ko-shop-pay',
+  essentials: true,
+  topic: 'shopping',
+  title: 'Buy and pay at a shop',
+  setting: 'Your items are on the counter. Listen for the total, pay and thank the clerk.',
+  role: 'the clerk',
+  start: 'total',
+  turns: {
+    total: { kind: 'line', expressionId: 'price-4500-heard', next: 'amount' },
+    amount: {
+      kind: 'catch',
+      expressionId: 'price-4500-heard',
+      question: 'How much is the total?',
+      answer: '4,500 won',
+      wrong: ['5,400 won', '4,050 won', '45,000 won'],
+      next: 'pay',
+    },
+    pay: {
+      kind: 'reply',
+      intent: 'Ask if you can pay by card.',
+      accepted: [
+        { expressionId: 'card-ok', next: 'policy' },
+        // Paying in cash straight away works too, but it isn't asking about the card.
+        { expressionId: 'pay-cash', next: 'thanks' },
+      ],
+      distractors: ['how-much', 'receipt'],
+    },
+    policy: {
+      kind: 'variant',
+      options: [
+        { weight: 1, next: 'insert' },
+        { weight: 1, next: 'cashOnly' },
+      ],
+    },
+    insert: { kind: 'line', expressionId: 'insert-card-heard', next: 'thanks' },
+    // Turn ids are kept from the preview, so the port can be checked Turn for Turn.
+    cashOnly: { kind: 'line', expressionId: 'cash-only-heard', next: 'cash' },
+    cash: {
+      kind: 'reply',
+      intent: "Say you'll pay in cash.",
+      accepted: [{ expressionId: 'pay-cash', next: 'thanks' }],
+      // The card was just refused; a receipt or the price doesn't pay.
+      distractors: ['card-ok', 'receipt', 'how-much'],
+    },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank the clerk after paying.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      distractors: ['card-ok', 'pay-cash', 'how-much'],
+    },
+    end: { kind: 'end' },
+  },
+}
 
+// Find the right train or exit: the station exchange accepted in the private preview (Ticket 02, `ko-train-preview` in
+// src/train/content.ts), ported Turn for Turn under its own app identity. It adapts the station question, directions
+// and Catch from asking-the-way, then closes with the Start Here thanks. Which line and which exit are taught in the
+// unit and found in lookup; the original numbered exit Line from subway stays outside the approved cut.
+const findTheRightTrainOrExit: Conversation = {
+  id: 'ko-train-exit',
+  essentials: true,
+  topic: 'directions',
+  title: 'Find the right train or exit',
+  setting: 'You stop a passer-by on your way to the train.',
+  role: 'the passer-by',
+  start: 'ask',
+  turns: {
+    ask: {
+      kind: 'reply',
+      intent: 'Ask where the subway station is.',
+      accepted: [{ expressionId: 'station-where', next: 'directions' }],
+      // Each asks something you'd only ask once you're inside the station.
+      distractors: ['which-exit', 'which-line', 'where-transfer'],
+    },
+    directions: { kind: 'line', expressionId: 'go-straight-right-heard', next: 'catch' },
+    catch: {
+      kind: 'catch',
+      expressionId: 'go-straight-right-heard',
+      question: 'Which way?',
+      answer: 'Straight, then right at the intersection',
+      wrong: ['Right, then straight', 'Straight, then left', 'Back the way you came'],
+      next: 'thanks',
+    },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank them for their help.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      // The repair phrases ask for the directions again instead.
+      distractors: ['pardon', 'slowly-please', 'speak-english'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
+/** The six Essentials Conversations, listed in Practice in Start Here order. */
+export const essentials: Conversation[] = [
+  orderFoodOrDrinks,
+  buyAndPayAtAShop,
+  findTheRightTrainOrExit,
+  takeATaxi,
+  checkInAtAHotel,
+  askForHelpAtAPharmacy,
+]
+
+/**
+ * The 14 original scripts. Kept as editorial source with their Clips and any stored run or schedule, but retired from
+ * the product: none is listed, opened, played, due or counted (src/catalog/publicConversations.ts).
+ */
 export const conversations: Conversation[] = [
   convenienceStore,
   cafe,
@@ -1562,5 +1673,5 @@ export const conversations: Conversation[] = [
   hotelCheckOut,
 ]
 
-/** Every Conversation the app can open: Essentials, then the original scripts until the relaunch retires them. */
+/** Every Conversation in the source: Essentials, then the retired original scripts. Only Essentials can be opened. */
 export const allConversations: Conversation[] = [...essentials, ...conversations]

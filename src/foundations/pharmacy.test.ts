@@ -57,11 +57,11 @@ it('recommends the pharmacy unit last, after the other travel units, without gat
   done.add('pharmacy')
   expect(recommend(lessons, done)?.id).toBe('greetings')
   for (const l of foundations) done.add(l.id)
-  done.add('meal').add('taxi').add('hotel')
+  done.add('meal').add('shop').add('train').add('taxi').add('hotel')
   expect(recommend(lessons, done)).toBeUndefined()
   done.delete('pharmacy')
   expect(recommend(lessons, done)?.id).toBe('pharmacy')
-  expect(lessons.map(l => l.id).slice(5)).toEqual(['meal', 'taxi', 'hotel', 'pharmacy'])
+  expect(lessons.map(l => l.id).slice(5)).toEqual(['meal', 'shop', 'train', 'taxi', 'hotel', 'pharmacy'])
   const home = renderToStaticMarkup(createElement(Home, {
     progress: { ...fresh(), foundations: done }, phrasesLearned: 0, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
   }))
@@ -159,7 +159,7 @@ it('plays with nothing learned and leaves Expression schedules alone; only Guide
   }))
   const list = page(null)
   expect(list.indexOf('Check in at a hotel')).toBeLessThan(list.indexOf('Ask for help at a pharmacy'))
-  expect(list.indexOf('Ask for help at a pharmacy')).toBeLessThan(list.indexOf('More conversations'))
+  expect(list).not.toContain('More conversations')
   expect(list).toMatch(/Ask for help at a pharmacy.*?Ready/)
   // The original script, with its allergy and dosage lines, is withheld: not listed, and its id opens nothing.
   expect(list).not.toContain('>Pharmacy<')

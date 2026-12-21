@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { illustrationSiblings } from '../../catalog/illustrations.ts'
 import { playClip } from '../audio/player.ts'
 import { catalog, expressionById } from '../catalog/index.ts'
-import { publicCatalog } from '../catalog/withheld.ts'
+import { learnCatalog } from '../catalog/inventory.ts'
 import { activePack } from '../packs/active.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
 import { Illustration } from '../components/Illustration.tsx'
@@ -36,8 +36,8 @@ function useOptions(expressionId: string, introduced: Set<string>, fixed: string
   const [options] = useState(() => {
     const siblings = activePack() ? [] : illustrationSiblings(expressionId)
     const excluded = new Set([...siblings, ...ignored, ...(korean ? HEARD_IDS : [])])
-    // Withheld Expressions (src/catalog/withheld.ts) are never offered either.
-    return fixed ?? choiceOptions(expressionById.get(expressionId)!, publicCatalog, excluded, introduced)
+    // Options come from the course (src/catalog/inventory.ts) only: omitted and withheld Expressions are never offered.
+    return fixed ?? choiceOptions(expressionById.get(expressionId)!, learnCatalog, excluded, introduced)
   })
   return options
 }

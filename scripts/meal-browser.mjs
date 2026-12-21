@@ -266,7 +266,7 @@ try {
   // 8. Back through Conversations to the unit; Essentials are listed first.
   await click('Back to Conversations')
   const lists = await page.locator('.conversations-page h2').allTextContents()
-  assert.deepEqual(lists, ['Essentials', 'More conversations'])
+  assert.deepEqual(lists, ['Essentials'])
   await click('Back to Home')
   await page.getByRole('heading', { name: 'Order food or drinks', level: 1 }).waitFor()
 

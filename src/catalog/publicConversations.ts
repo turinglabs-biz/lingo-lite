@@ -1,15 +1,18 @@
-import { allConversations as koreanAll, conversations as koreanMore, essentials as koreanEssentials } from '../../catalog/conversations.ts'
+import { allConversations as koreanAll, conversations as koreanOriginals, essentials as koreanEssentials } from '../../catalog/conversations.ts'
 import { expressionsOf, type Conversation } from '../domain/conversation.ts'
 import { activePack } from '../packs/active.ts'
 import { withheld } from './withheld.ts'
 
-// A Conversation that plays, offers or shows a withheld Expression (src/catalog/withheld.ts) is kept in the source for
-// future review but is not listed and cannot be opened. Today that is only the original `pharmacy` script, with its
-// allergy reply and unmarked dosage line. A downloaded pack ships only its own Essentials Conversations.
+// Which Conversations the product offers. It is an allowlist: only the Essentials Conversations can be listed, opened,
+// played, scheduled, counted or come due. The 14 original Korean scripts are retired from the product (spec: no
+// original script made playable, no More conversations). They stay in the source as editorial material, with their
+// Clips and any stored run or schedule left untouched. A downloaded pack ships only its own Essentials Conversations.
+//
+// Within the Essentials, a Conversation that plays, offers or shows a withheld Expression (src/catalog/withheld.ts) is
+// also held back until a native approval is recorded.
 
 const pack = activePack()
 const essentials = pack ? pack.content.conversations : koreanEssentials
-const conversations = pack ? [] : koreanMore
 const allConversations = pack ? essentials : koreanAll
 
 const usesWithheld = (c: Conversation) =>
@@ -27,10 +30,14 @@ export const withheldConversations: ReadonlySet<string> = new Set(
   allConversations.filter(c => heldByOwner.has(c.id) || usesWithheld(c)).map(c => c.id),
 )
 
-const reachable = (c: Conversation) => !withheldConversations.has(c.id)
+/** The original Korean scripts, retired from the product: never listed, opened, due or counted. */
+export const retiredConversations: ReadonlySet<string> = new Set(pack ? [] : koreanOriginals.map(c => c.id))
 
-export const publicEssentials = essentials.filter(reachable)
-/** The original scripts still offered under More conversations. */
-export const publicMoreConversations = conversations.filter(reachable)
-/** Every Conversation that can be listed or opened directly. */
-export const publicConversations = allConversations.filter(reachable)
+/** The Essentials Conversations, in Start Here order. */
+export const publicEssentials = essentials.filter(c => !withheldConversations.has(c.id) && !retiredConversations.has(c.id))
+
+/** Every Conversation that can be listed or opened directly: the Essentials, and nothing else. */
+export const publicConversations: Conversation[] = publicEssentials
+
+/** Ids of the Conversations the product offers. Any other stored schedule is kept but never listed, counted or due. */
+export const offeredConversations: ReadonlySet<string> = new Set(publicConversations.map(c => c.id))

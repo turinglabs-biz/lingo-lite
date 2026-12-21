@@ -39,7 +39,7 @@ function fresh(): Progress {
   } as unknown as Progress
 }
 
-it('recommends the hotel unit last, after the foundations, meal and taxi units, without gating it', () => {
+it('recommends the hotel unit after the foundations and the meal, shop, train and taxi units, without gating it', () => {
   const done = new Set<string>()
   expect(recommend(lessons, done)?.id).toBe('greetings')
   // Finishing the hotel unit first completes nothing earlier.
@@ -47,10 +47,10 @@ it('recommends the hotel unit last, after the foundations, meal and taxi units, 
   expect(recommend(lessons, done)?.id).toBe('greetings')
   for (const l of foundations) done.add(l.id)
   expect(recommend(lessons, done)?.id).toBe('meal')
-  done.add('meal').add('taxi')
+  done.add('meal').add('shop').add('train').add('taxi')
   done.delete('hotel')
   expect(recommend(lessons, done)?.id).toBe('hotel')
-  expect(lessons.map(l => l.id).slice(5, 8)).toEqual(['meal', 'taxi', 'hotel'])
+  expect(lessons.map(l => l.id).slice(5, 10)).toEqual(['meal', 'shop', 'train', 'taxi', 'hotel'])
   const home = renderToStaticMarkup(createElement(Home, {
     progress: { ...fresh(), foundations: done }, phrasesLearned: 0, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
   }))
@@ -153,10 +153,11 @@ it('plays with nothing learned and leaves Expression schedules alone; only Guide
   }))
   const list = page(null)
   expect(list.indexOf('Take a taxi')).toBeLessThan(list.indexOf('Check in at a hotel'))
-  expect(list.indexOf('Check in at a hotel')).toBeLessThan(list.indexOf('More conversations'))
   expect(list).toMatch(/Check in at a hotel.*?Ready/)
-  // The original script is still listed under More conversations, under its own identity.
-  expect(list.indexOf('Hotel check-in')).toBeGreaterThan(list.indexOf('More conversations'))
+  // The original script is retired: kept in the source under its own identity, never listed or opened.
+  expect(list).not.toContain('More conversations')
+  expect(list).not.toContain('Hotel check-in')
+  expect(page('hotel-check-in')).toBe(list)
   const open = page(desk.id)
   for (const label of ['Play with hints', 'Play without hints', 'Watch']) expect(open).toContain('>' + label + '<')
   expect(open).not.toContain('Prepare')

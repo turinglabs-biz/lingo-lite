@@ -1,7 +1,7 @@
 import { LessonList } from '../foundations/Foundations.tsx'
 import type { Lesson } from '../foundations/course.ts'
 import { topics, type TopicId } from '../catalog/index.ts'
-import { publicCatalog } from '../catalog/withheld.ts'
+import { learnCatalog } from '../catalog/inventory.ts'
 import { topicBatch } from '../domain/progress.ts'
 import type { Progress } from '../progress/useProgress.ts'
 
@@ -34,9 +34,10 @@ export function Topics({
       <LessonList completed={progress.foundations} open={openLesson} />
       <h2>All topics</h2>
       <ul className="list">
-        {topics.map((t) => {
+        {/* Only Topics with course Expressions (src/catalog/inventory.ts); a Topic left with none isn't listed. */}
+        {topics.filter((t) => learnCatalog.some((e) => e.topic === t.id)).map((t) => {
           // Ignored Expressions are left out of the Topic's counts, as they are of its Stars.
-          const all = publicCatalog.filter((e) => e.topic === t.id).map((e) => e.id)
+          const all = learnCatalog.filter((e) => e.topic === t.id).map((e) => e.id)
           const ids = all.filter((id) => !progress.ignored.has(id))
           const ignoredHere = all.length - ids.length
           const introduced = ids.filter((id) => progress.introduced.has(id)).length

@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
-import { withheldConversations } from '../catalog/publicConversations.ts'
-import { publicCatalog } from '../catalog/withheld.ts'
+import { learnCatalog } from '../catalog/inventory.ts'
+import { offeredConversations } from '../catalog/publicConversations.ts'
 import { db } from '../db.ts'
 import { cardsWithoutIgnored, dueCards, nextBatch, streaks, totalXp, withoutIgnored } from '../domain/progress.ts'
 import { learnedDirection, scheduledCards } from '../domain/directions.ts'
@@ -15,8 +15,8 @@ export interface Progress {
   focus: Set<string>
   /** Ignored Expressions: never introduced, reviewed or practised, and left out of counts and Stars. */
   ignored: Set<string>
-  /** The public Catalog without Ignored Expressions — what Batches and counts are built from. */
-  practiceCatalog: typeof publicCatalog
+  /** The course (src/catalog/inventory.ts) without Ignored Expressions — what Batches and counts are built from. */
+  practiceCatalog: typeof learnCatalog
   /** Direction cards without those of Ignored Expressions — what sessions are built from. */
   practiceCards: DirectionCard[]
   cards: DirectionCard[]
@@ -71,14 +71,32 @@ export function useProgress(): Progress | undefined {
     ])
     return { introductions, cards, answers, sessions, stars, focus, ignored, conversationCards, foundations }
   }, [])
-  if (!raw) return undefined
+  return raw ? summarizeProgress(raw, now) : undefined
+}
 
-  // Ignore Progress for Expressions that are no longer in the Catalog, or are withheld pending native review
-  // (src/catalog/withheld.ts). Their stored rows are kept untouched, so an approval brings them back as they were.
-  const known = new Set(publicCatalog.map((e) => e.id))
-  const heard = new Set(publicCatalog.filter((e) => e.heard).map((e) => e.id))
-  // Likewise the schedule of a withheld Conversation: kept, but never listed, counted or due.
-  const conversationCards = raw.conversationCards.filter((c) => !withheldConversations.has(c.conversationId))
+/** The stored rows Progress is summarised from, exactly as read from this pack's database. */
+export interface StoredProgress {
+  introductions: { expressionId: string }[]
+  cards: DirectionCard[]
+  answers: Answer[]
+  sessions: Session[]
+  stars: { topic: string; stars: number }[]
+  focus: { expressionId: string }[]
+  ignored: { expressionId: string }[]
+  conversationCards: ConversationCard[]
+  foundations: { id: string }[]
+}
+
+/** Summarises stored Progress for the app. Reads only: every stored row is left as it is. */
+export function summarizeProgress(raw: StoredProgress, now: number): Progress {
+  // Ignore Progress for Expressions outside the course (src/catalog/inventory.ts): omitted ones, those no longer in the
+  // Catalog and those withheld pending native review. Their stored rows are kept untouched, so putting one back in the
+  // course, or a recorded approval, brings it back as it was.
+  const known = new Set(learnCatalog.map((e) => e.id))
+  const heard = new Set(learnCatalog.filter((e) => e.heard).map((e) => e.id))
+  // Likewise the schedule of a Conversation the product doesn't offer (a retired original script, or a withheld one):
+  // kept, but never listed, counted or due.
+  const conversationCards = raw.conversationCards.filter((c) => offeredConversations.has(c.conversationId))
   // A Heard Expression's Speak and See cards (from before it became Heard) are kept but never scheduled or counted.
   const cards = scheduledCards(
     raw.cards.filter((c) => known.has(c.expressionId)),
@@ -87,7 +105,7 @@ export function useProgress(): Progress | undefined {
   const introduced = new Set(raw.introductions.map((i) => i.expressionId).filter((id) => known.has(id)))
   const focus = new Set(raw.focus.map((f) => f.expressionId).filter((id) => known.has(id)))
   const ignored = new Set(raw.ignored.map((m) => m.expressionId).filter((id) => known.has(id)))
-  const practiceCatalog = withoutIgnored(publicCatalog, ignored)
+  const practiceCatalog = withoutIgnored(learnCatalog, ignored)
   const practiceCards = cardsWithoutIgnored(cards, ignored)
   // Each Expression's deciding card for Learned: Speak, or Listen for a Heard Expression.
   const learnedCards = new Map(

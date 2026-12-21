@@ -122,6 +122,8 @@ export function Stats({ progress, shared }: { progress: Progress; shared: Shared
       <ul className="list compact">
         {topics.map((t) => {
           const ids = practiceCatalog.filter((e) => e.topic === t.id).map((e) => e.id)
+          // A Topic with nothing in the course (src/catalog/inventory.ts) isn't listed.
+          if (!ids.length) return null
           return (
             <li key={t.id} className="row">
               <span>{t.name}</span>

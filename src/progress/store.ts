@@ -1,5 +1,5 @@
 import { expressionById, topics } from '../catalog/index.ts'
-import { publicCatalog } from '../catalog/withheld.ts'
+import { learnable, learnCatalog } from '../catalog/inventory.ts'
 import { db, progressOf } from '../db.ts'
 import { KOREAN } from '../packs/active.ts'
 import { downloadablePacks } from '../packs/registry.ts'
@@ -36,6 +36,8 @@ export async function finishSession(sessionId: string) {
  * Listen for a Heard Expression).
  */
 export async function introduce(expressionId: string) {
+  // Only the course is ever introduced (src/catalog/inventory.ts): an omitted or withheld Expression gets no card.
+  if (!learnable.has(expressionId)) return
   const now = Date.now()
   const expression = expressionById.get(expressionId)
   await db.transaction('rw', [db.introductions, db.cards, db.stars, db.ignored], async () => {
@@ -110,12 +112,12 @@ export async function grade(sessionId: string, expressionId: string, direction: 
   return { becameLearned }
 }
 
-/** A Topic's Stars are earned over its public Expressions that aren't Ignored. Stars never drop. */
+/** A Topic's Stars are earned over its course Expressions (src/catalog/inventory.ts) that aren't Ignored. Stars never drop. */
 async function updateStars(topic: string | undefined) {
   if (!topic) return
   const ignored = new Set((await db.ignored.toArray()).map((m) => m.expressionId))
   const ids = withoutIgnored(
-    publicCatalog.filter((e) => e.topic === topic),
+    learnCatalog.filter((e) => e.topic === topic),
     ignored,
   ).map((e) => e.id)
   const introduced = new Set((await db.introductions.where('expressionId').anyOf(ids).toArray()).map((i) => i.expressionId))

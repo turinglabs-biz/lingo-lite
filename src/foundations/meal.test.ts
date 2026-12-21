@@ -125,7 +125,10 @@ it('plays with nothing learned and leaves Expression schedules alone; only Guide
   }))
   const list = page(null)
   expect(list.indexOf('Essentials')).toBeLessThan(list.indexOf('Order food or drinks'))
-  expect(list.indexOf('Order food or drinks')).toBeLessThan(list.indexOf('More conversations'))
+  // The original scripts are retired: no More conversations list, and the original restaurant script isn't listed.
+  expect(list).not.toContain('More conversations')
+  expect(list).not.toContain('Restaurant: ordering')
+  expect(page('restaurant-ordering')).toBe(list)
   expect(list).toMatch(/Order food or drinks.*?Ready/)
   const open = page(order.id)
   for (const label of ['Play with hints', 'Play without hints', 'Watch']) expect(open).toContain('>' + label + '<')

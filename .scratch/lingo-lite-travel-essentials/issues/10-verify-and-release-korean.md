@@ -4,7 +4,7 @@
 
 **Blocked by:** 04: Complete Start Here, 05: Order food or drinks, 06: Take a taxi, 07: Check in at a hotel, 08: Ask for help at a pharmacy, 09: Complete Quick Phrases and Help
 
-**Status:** audited, no-go as specified (December 21). Every automated gate passes on the release candidate (code equal to `b469abf`). One acceptance item is missing: the app has four guided travel units and Conversations, not six. That needs an owner decision; see the December 21 audit below. The physical iPhone, VoiceOver and five-person timing checks have not been run.
+**Status:** Korean code complete, ready for owner review. Physical iPhone and five-person timing evidence remains pending. Earlier implementation no-go was resolved; see the final code gate below.
 
 - [ ] Confirm all five foundations, six guided units with matching Conversations, reviewed text/audio, and no legacy screens or migration. The basic pharmacy unit and Conversation are accepted without native review by owner decision (Ticket 08). Do not record or claim a review for them. Keep the existing signed-in app shell, navigation, saving and offline behavior; independently revert the signed-out landing, signed-in styling and content changes.
 - [ ] Run restroom, card payment, station and repeat tasks with five unfamiliar participants: four of five per task reach the usable result in under ten seconds from ready home. The allergy task, and its rule that an unsafe allergy result blocks release, is deferred outside this release with the allergy content (Ticket 08). It does not block this release.
@@ -80,3 +80,11 @@ All browser checks ran in Playwright's Chrome for Testing 156.0.8078.4, loopback
   - one Start Here lesson and one unit at both speeds in airplane mode;
   - Stats after one review.
 - Then do the five-person timing tasks before calling box 2 done.
+
+
+### December 21 · Korean-only final code gate (supersedes the prior implementation no-go)
+
+- All six matching Essentials units and Conversations now live in the main app: meal, shop/payment, train/exit, taxi, hotel and basic pharmacy. The first five foundations are unchanged and recommended first. The approved Train/Shop graphs and recordings were reused; no new paid calls.
+- The 129-expression Learn course starts with courtesy and repair, with numbers and sentence building before specific travel. Ten additional reference Expressions and 23 Conversation-only Expressions are accessible only in their intended learning roles. The 14 original scripts and omitted Expressions are retained in source and stored Progress is untouched; none appears in public learning, review, Focus, counts or Conversation lists. Withheld medical/safety scope remains unavailable.
+- `npm test`: 300/300 passed (38 files), production build, catalog check and audio check (390 × 2 voices × 2 speeds; zero missing/orphaned). `scripts/essentials-browser.mjs` in installed Chrome passed the six-unit list and Train/Shop direct entry, both audio speeds, Watch/Free/Guided/Repair/Help, no legacy scripts, stored omitted/retired records unchanged and fresh courtesy-first Learn. Existing foundations offline simulation (768 relevant Clips), all Korean lesson, Help, landing, multilingual actual offline switching and train/shop regressions passed in installed Chrome. See `npm run test:essentials:browser` for the focused regression; actual test fixture corrections preserve original assertions.
+- Korean-only code is ready for PR/owner review. No physical iPhone, actual VoiceOver or five-person timing evidence has been obtained; these are distinct from the automated code gates and must not be described as passed. The owner waived full retesting of unchanged offline/playback behavior, not fabricated evidence. No production rollout or French exposure.

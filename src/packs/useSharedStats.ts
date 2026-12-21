@@ -1,17 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useSyncExternalStore } from 'react'
-import { expressions as koreanExpressions } from '../../catalog/catalog.ts'
-import { koreanWithheld } from '../catalog/withheld.ts'
+import { koreanLearnable } from '../catalog/inventory.ts'
 import { progressOf } from '../db.ts'
 import type { Progress } from '../progress/useProgress.ts'
 import { activePackId, KOREAN } from './active.ts'
 import { downloadablePacks, installStore } from './registry.ts'
 import { sharedStats, statsPacks, type PackProgress, type SharedStats } from './stats.ts'
 
-/** Korean Expressions Stats may count: every one in the Catalog except those withheld for native review. */
-const koreanCountable: ReadonlySet<string> = new Set(koreanExpressions.map((e) => e.id).filter((id) => !koreanWithheld.has(id)))
-
-const countable = (pack: string) => (pack === KOREAN ? koreanCountable : undefined)
+/**
+ * Korean Expressions Stats may count: the course (src/catalog/inventory.ts), without withheld ones. A stored Learned
+ * card for an omitted or withheld Expression is kept, but never counted.
+ */
+const countable = (pack: string) => (pack === KOREAN ? koreanLearnable : undefined)
 
 /** Every pack's install state, live. */
 export function useInstallStates() {

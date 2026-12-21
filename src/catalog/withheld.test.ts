@@ -12,8 +12,9 @@ import { Topics } from '../screens/Topics.tsx'
 import { search, shopSearch } from '../train/content.ts'
 import { catalog, expressionById, topics } from './index.ts'
 import { clusterMembers, clusters } from './clusters.ts'
-import { publicConversations, publicEssentials, publicMoreConversations, withheldConversations } from './publicConversations.ts'
+import { publicConversations, publicEssentials, retiredConversations, withheldConversations } from './publicConversations.ts'
 import { heldForNativeReview, nativeApprovals, publicCatalog, withheld } from './withheld.ts'
+import { learnCatalog } from './inventory.ts'
 
 const heldText = [...withheld].flatMap(id => [expressionById.get(id)!.hangul, expressionById.get(id)!.english])
 
@@ -27,12 +28,13 @@ it('withholds every held safety Expression while nothing is approved, and keeps 
   for (const id of ['pharmacy-where', 'help-me-please', 'headache', 'since-yesterday', 'once-more']) expect(withheld.has(id), id).toBe(false)
 })
 
-it('withholds only the original pharmacy script, kept in the source, and lists every other Conversation', () => {
+it('withholds the original pharmacy script, kept in the source with the other retired scripts, and lists every Essentials one', () => {
   expect([...withheldConversations]).toEqual(['pharmacy'])
   expect(allConversations.some(c => c.id === 'pharmacy')).toBe(true)
+  expect(retiredConversations.has('pharmacy')).toBe(true)
   expect(publicEssentials.map(c => c.id)).toEqual(essentials.map(c => c.id))
-  expect(publicMoreConversations.map(c => c.id)).toEqual(conversations.map(c => c.id).filter(id => id !== 'pharmacy'))
-  expect(publicConversations.length).toBe(allConversations.length - 1)
+  expect(publicConversations.map(c => c.id)).toEqual(essentials.map(c => c.id))
+  expect([...retiredConversations].sort()).toEqual(conversations.map(c => c.id).sort())
   for (const c of publicConversations) {
     const distractors = Object.values(c.turns).flatMap((t: Turn) => t.kind === 'reply' ? t.distractors ?? [] : [])
     for (const id of [...expressionsOf(c), ...distractors]) expect(withheld.has(id), `${c.id}: ${id}`).toBe(false)
@@ -57,34 +59,36 @@ it('never finds, browses or groups a withheld Expression in the Phrasebook or th
 
 it('never introduces, offers or counts a withheld Expression in practice', () => {
   const introduced = new Set<string>()
-  // Every Batch, until the public Catalog is used up.
-  for (let batch = nextBatch(publicCatalog, introduced); batch.length; batch = nextBatch(publicCatalog, introduced)) {
+  // Every Batch, until the course is used up.
+  for (let batch = nextBatch(learnCatalog, introduced); batch.length; batch = nextBatch(learnCatalog, introduced)) {
     for (const e of batch) {
       expect(withheld.has(e.id), e.id).toBe(false)
       introduced.add(e.id)
     }
   }
-  expect(introduced.size).toBe(publicCatalog.length)
-  // Focus on a withheld Expression cannot pull it into a Batch built from the public Catalog.
+  expect(introduced.size).toBe(learnCatalog.length)
+  // Focus on a withheld Expression cannot pull it into a Batch built from the course.
   const focus = new Set(withheld)
-  for (const t of topics) for (const e of topicBatch(publicCatalog, t.id, new Set(), focus)) expect(withheld.has(e.id), e.id).toBe(false)
-  // No withheld Expression is a choice option or a Free-play option.
-  for (const e of publicCatalog) for (const id of choiceOptions(e, publicCatalog, new Set(), new Set())) expect(withheld.has(id), `${e.id}: ${id}`).toBe(false)
-  for (const c of publicMoreConversations) {
+  for (const t of topics) for (const e of topicBatch(learnCatalog, t.id, new Set(), focus)) expect(withheld.has(e.id), e.id).toBe(false)
+  // No withheld Expression is a choice option or a Reply option in any Conversation that can be opened.
+  for (const e of learnCatalog) for (const id of choiceOptions(e, learnCatalog, new Set(), new Set())) expect(withheld.has(id), `${e.id}: ${id}`).toBe(false)
+  for (const c of publicConversations) {
     for (const t of Object.values(c.turns)) {
       if (t.kind !== 'reply') continue
-      for (const id of replyOptions(t, c.topic, publicCatalog, new Set(), Math.random, 4, 'free')) expect(withheld.has(id), `${c.id}: ${id}`).toBe(false)
+      for (const mode of ['guided', 'free'] as const) {
+        for (const id of replyOptions(t, c.topic, [], new Set(), Math.random, 4, mode)) expect(withheld.has(id), `${c.id}: ${id}`).toBe(false)
+      }
     }
   }
 })
 
 it('leaves withheld Expressions out of the Topic counts and the Learn buttons', () => {
   const progress = {
-    practiceCatalog: publicCatalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
+    practiceCatalog: learnCatalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
     stars: new Map(), foundations: new Set<string>(),
   } as unknown as Progress
   const html = renderToStaticMarkup(createElement(Topics, { progress, openLesson() {}, onOpen() {}, onLearn() {} }))
-  const health = publicCatalog.filter(e => e.topic === 'health').length
+  const health = learnCatalog.filter(e => e.topic === 'health').length
   expect(health).toBeLessThan(catalog.filter(e => e.topic === 'health').length)
   expect(html).toContain(`0/${health} introduced`)
   for (const text of heldText) expect(html, text).not.toContain(text)

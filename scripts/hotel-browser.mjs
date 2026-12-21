@@ -164,8 +164,8 @@ try {
   // 4. The hotel unit is directly open, last of the travel situations, and reuses Start Here phrases by id.
   await click('Topics')
   await page.getByRole('heading', { name: 'Travel situations', exact: true }).waitFor()
-  await page.locator('button.row', { hasText: '8. Check in at a hotel' }).getByText('Start', { exact: true }).waitFor()
-  await click(/^8\. Check in at a hotel/)
+  await page.locator('button.row', { hasText: '10. Check in at a hotel' }).getByText('Start', { exact: true }).waitFor()
+  await click(/^10\. Check in at a hotel/)
   await page.getByRole('heading', { name: 'Check in at a hotel', level: 1 }).waitFor()
   await visible('Greet the receptionist · from Say these first')
   await visible('Thank them · from Say these first')
@@ -303,12 +303,12 @@ try {
   assert.deepEqual(db.conversationRuns.map(r => r.mode), ['free', 'guided'])
   assert.deepEqual(db.foundations, [])
 
-  // 9. Back through Conversations to the unit; the three Essentials are listed first, the original script stays below.
+  // 9. Back through Conversations to the unit; the six Essentials are listed, original scripts are retired.
   await click('Back to Conversations')
-  assert.deepEqual(await page.locator('.conversations-page h2').allTextContents(), ['Essentials', 'More conversations'])
-  const [essentialList, moreList] = [page.locator('.conversations-page h2 + ul').first(), page.locator('.conversations-page h2 + ul').nth(1)]
+  assert.deepEqual(await page.locator('.conversations-page h2').allTextContents(), ['Essentials'])
+  const essentialList = page.locator('.conversations-page h2 + ul').first()
   for (const title of ['Order food or drinks', 'Take a taxi', 'Check in at a hotel']) await essentialList.getByText(title, { exact: true }).waitFor()
-  await moreList.getByText('Hotel check-in', { exact: true }).waitFor()
+  assert.equal(await page.locator('.conversations-page').getByText('Hotel check-in', { exact: true }).count(), 0, 'retired hotel script is not listed')
   await click('Back to Home')
   await page.getByRole('heading', { name: 'Check in at a hotel', level: 1 }).waitFor()
 
@@ -337,7 +337,7 @@ try {
   await page.reload()
   await home()
   await click('Topics')
-  await page.locator('button.row', { hasText: '8. Check in at a hotel' }).getByText('Done', { exact: true }).waitFor()
+  await page.locator('button.row', { hasText: '10. Check in at a hotel' }).getByText('Done', { exact: true }).waitFor()
   await page.locator('button.row', { hasText: '1. Say these first' }).getByText('Up next', { exact: true }).waitFor()
   await click('Phrasebook')
   await page.getByRole('searchbox').fill('hotel')

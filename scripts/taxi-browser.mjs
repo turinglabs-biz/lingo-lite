@@ -184,8 +184,8 @@ try {
   // 4. The taxi unit is directly open, after the meal unit, and reuses Start Here phrases by id.
   await click('Topics')
   await page.getByRole('heading', { name: 'Travel situations', exact: true }).waitFor()
-  await page.locator('button.row', { hasText: '7. Take a taxi' }).getByText('Start', { exact: true }).waitFor()
-  await click(/^7\. Take a taxi/)
+  await page.locator('button.row', { hasText: '9. Take a taxi' }).getByText('Start', { exact: true }).waitFor()
+  await click(/^9\. Take a taxi/)
   await page.getByRole('heading', { name: 'Take a taxi', level: 1 }).waitFor()
   await visible('Greet the driver · from Say these first')
   await visible('Thank them · from Say these first')
@@ -310,9 +310,9 @@ try {
   assert.deepEqual(db.conversationRuns.map(r => r.mode), ['free', 'guided'])
   assert.deepEqual(db.foundations, [])
 
-  // 9. Back through Conversations to the unit; both Essentials are listed first.
+  // 9. Back through Conversations to the unit; Essentials are listed without legacy scripts.
   await click('Back to Conversations')
-  assert.deepEqual(await page.locator('.conversations-page h2').allTextContents(), ['Essentials', 'More conversations'])
+  assert.deepEqual(await page.locator('.conversations-page h2').allTextContents(), ['Essentials'])
   const firstList = page.locator('.conversations-page h2 + ul').first()
   for (const title of ['Order food or drinks', 'Take a taxi']) await firstList.getByText(title, { exact: true }).waitFor()
   await click('Back to Home')
@@ -343,7 +343,7 @@ try {
   await page.reload()
   await home()
   await click('Topics')
-  await page.locator('button.row', { hasText: '7. Take a taxi' }).getByText('Done', { exact: true }).waitFor()
+  await page.locator('button.row', { hasText: '9. Take a taxi' }).getByText('Done', { exact: true }).waitFor()
   await page.locator('button.row', { hasText: '1. Say these first' }).getByText('Up next', { exact: true }).waitFor()
   await click('Phrasebook')
   await page.getByRole('searchbox').fill('address')

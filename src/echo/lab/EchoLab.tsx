@@ -19,11 +19,14 @@ import { useEcho, type EchoAttempt } from '../useEcho.ts'
 import { useEchoSetup } from '../useEchoSetup.ts'
 import { lab, resultsText, type AttemptKind, type ClipCheckRow, type Fairness, type LabAttempt } from './results.ts'
 
-/** Near-identical pairs, one-syllable numbers, tense and aspirated consonants, a long one, and ordinary ones. */
+/**
+ * Near-identical pairs, one-syllable numbers, tense and aspirated consonants, a long one, and ordinary ones. All are in
+ * the course (src/catalog/inventory.ts): the lab never shows an omitted Expression.
+ */
 const TEST_EXPRESSIONS = [
   'hello', 'thank-you', 'sorry', 'excuse-me-attention', 'goodbye-leaving', 'goodbye-staying', 'yes', 'pardon',
-  'sino-1', 'sino-2', 'sino-4', 'sino-5', 'beer', 'card-ok', 'its-okay', 'how-much', 'this-one-please', 'bill-please',
-  'bathroom-where', 'thanks-for-help',
+  'sino-1', 'sino-2', 'sino-4', 'sino-5', 'which-exit', 'card-ok', 'its-okay', 'how-much', 'this-one-please', 'bill-please',
+  'bathroom-where', 'once-more',
 ]
 
 type Loaded = { kind: 'none' } | { kind: 'loading' } | { kind: 'ready'; model: LoadedModel } | { kind: 'failed'; message: string }

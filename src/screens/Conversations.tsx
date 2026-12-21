@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { onHelpOpen } from '../help/Help.tsx'
-import { publicConversations, publicEssentials, publicMoreConversations } from '../catalog/publicConversations.ts'
+import { publicConversations, publicEssentials } from '../catalog/publicConversations.ts'
+import { learnable } from '../catalog/inventory.ts'
 import { playClip, playClipToEnd, stopClip } from '../audio/player.ts'
 import { VOICES } from '../audio/voices.ts'
 import { expressionById } from '../catalog/index.ts'
@@ -18,8 +19,8 @@ import type { PlayMode } from '../domain/types.ts'
 import type { Progress } from '../progress/useProgress.ts'
 
 /**
- * Every public Conversation, in curated order (most frequent situations first), with whether it's ready to play, and the way
- * into one. Opened from Home.
+ * The Essentials Conversations, in Start Here order, with whether each is ready to play, and the way into one. Opened
+ * from Home and from a travel unit. The original scripts are retired and never listed (src/catalog/publicConversations.ts).
  */
 export function ConversationsPage({
   progress,
@@ -36,7 +37,7 @@ export function ConversationsPage({
   onPrepare: (batch: string[]) => void
   onClose: () => void
 }) {
-  // A withheld Conversation (src/catalog/publicConversations.ts) is not listed and cannot be opened, even by id.
+  // A retired or withheld Conversation (src/catalog/publicConversations.ts) is not listed and cannot be opened, even by id.
   const open = publicConversations.find((c) => c.id === openId)
   if (open)
     return (
@@ -59,12 +60,6 @@ export function ConversationsPage({
       <p className="muted small">Short exchanges from everyday travel. You play yourself; listen first, then reply.</p>
       <h2>Essentials</h2>
       <ConversationList conversations={publicEssentials} progress={progress} onOpen={onOpen} />
-      {publicMoreConversations.length > 0 && (
-        <>
-          <h2>More conversations</h2>
-          <ConversationList conversations={publicMoreConversations} progress={progress} onOpen={onOpen} />
-        </>
-      )}
     </div>
   )
 }
@@ -166,7 +161,8 @@ function ConversationPage({
         {used.map((id) => (
           <li key={id} className="row">
             <ExpressionView expression={expressionById.get(id)!} size="compact" />
-            {!progress.introduced.has(id) && <span className="focus-not-met">New</span>}
+            {/* Only a course Expression can be met in Learn; a Conversation-only line is never marked New. */}
+            {learnable.has(id) && !progress.introduced.has(id) && <span className="focus-not-met">New</span>}
           </li>
         ))}
       </ul>

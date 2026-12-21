@@ -15,6 +15,7 @@
     "test:hotel:browser": "npm run build && node scripts/hotel-browser.mjs",
     "test:pharmacy:browser": "npm run build && node scripts/pharmacy-browser.mjs",
     "test:help:browser": "npm run build && node scripts/help-browser.mjs",
+    "test:essentials:browser": "npm run build && node scripts/essentials-browser.mjs",
     "test:landing:browser": "npm run build && node scripts/landing-browser.mjs",
     "build:packs": "tsc -p . && LINGO_PRIVATE_PACKS=lab vite build --outDir dist-packs --emptyOutDir && node scripts/lab-pack.ts dist-packs",
     "test:packs:browser": "npm run build && npm run build:packs && node scripts/packs-browser.mjs",

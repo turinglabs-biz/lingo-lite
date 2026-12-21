@@ -5,8 +5,9 @@ import '@fontsource-variable/unbounded'
 import { illustrationSvg } from '../../catalog/illustrations.ts'
 import { clipUrl, pickVoice, type Speed, type Voice } from '../audio/voices.ts'
 import { expressionById, topics } from '../catalog/index.ts'
-// Only the public Catalog: withheld safety content (src/catalog/withheld.ts) is never shown, counted or played here.
-import { publicCatalog as catalog } from '../catalog/withheld.ts'
+// Only the course (src/catalog/inventory.ts): omitted Expressions and withheld safety content are never shown, counted or
+// played here.
+import { learnCatalog as catalog } from '../catalog/inventory.ts'
 import { BOARD, mountBoard } from './board.ts'
 import './welcome.css'
 
@@ -22,7 +23,9 @@ const expression = (id: string) => expressionById.get(id)!
 
 for (const a of $$<HTMLAnchorElement>('[data-start]')) a.href = `${BASE}?start`
 for (const el of $$('[data-count="phrases"]')) el.textContent = String(catalog.length)
-for (const el of $$('[data-count="topics"]')) el.textContent = String(topics.length)
+// Topics with something to learn; one left with only omitted Expressions isn't shown or counted.
+const shownTopics = topics.filter((t) => catalog.some((e) => e.topic === t.id))
+for (const el of $$('[data-count="topics"]')) el.textContent = String(shownTopics.length)
 
 // ---------- Audio: one element, a random Voice for Normal, the same Voice again for Slow ----------
 
@@ -158,7 +161,7 @@ $<HTMLButtonElement>('.board-next', boardEl).addEventListener('click', () => {
 // ---------- Situations: rows of real phrases that slide as the page scrolls ----------
 
 const rowsEl = $<HTMLElement>('.rows')
-const rows = topics.map((topic, i) => {
+const rows = shownTopics.map((topic, i) => {
   const items = catalog.filter((e) => e.topic === topic.id)
   const row = document.createElement('div')
   row.className = 'row'
@@ -216,7 +219,8 @@ for (const s of $$('.step')) stepObserver.observe(s)
 function practiceScreens(): string[] {
   const e = expression('bathroom-where')
   const picture = illustrationSvg(e.id) ?? ''
-  const options = ['subway-station', 'bathroom-where', 'is-it-far', 'go-straight'].map(expression)
+  // Options as a real Speak question offers them: from the course only.
+  const options = ['station-where', 'bathroom-where', 'where-is-it', 'go-straight'].map(expression)
   const bar = (n: number) => `<div class="app-bar"><span>✕</span><i><b style="width:${n}%"></b></i></div>`
   return [
     `${bar(20)}
@@ -322,7 +326,8 @@ toggle.addEventListener('click', () => {
 
 // ---------- Closing phrase, filled as the last section scrolls into place ----------
 
-const finalPhrase = syllables($<HTMLElement>('.final-phrase'), expression('see-you-again').romanization)
+// A course goodbye (said as you leave); an omitted Expression is never shown here.
+const finalPhrase = syllables($<HTMLElement>('.final-phrase'), expression('goodbye-staying').romanization)
 
 // ---------- Scroll and pointer: one animation frame drives every scroll-linked piece ----------
 

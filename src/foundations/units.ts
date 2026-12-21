@@ -18,6 +18,7 @@ export const units: Lesson[] = activePack() ? [] : koreanUnits()
 
 function koreanUnits(): Lesson[] {
 const hereOrToGo = clusters.find((c) => c.id === 'for-here-to-go')!
+const thisOnePlease = clusters.find((c) => c.id === 'this-one-please-group')!
 
 return [
   {
@@ -58,6 +59,88 @@ return [
     listen: term('how-many-heard'),
     say: term('two-people'),
     prompt: 'Tell the server there are two of you.',
+  },
+  // Ported from the private preview's Shop and pay guide (Ticket 03): recall thanks, then the price, the card question
+  // and cash. Every line already has its Clips; nothing here is new Korean.
+  {
+    id: 'shop',
+    title: 'Buy and pay at a shop',
+    conversation: 'ko-shop-pay',
+    goal: 'Ask the price, check whether you can pay by card, pay in cash if you must and thank the clerk. Listen for the total and for “cash only”.',
+    examples: [
+      { label: 'Close with thanks · from Say these first', term: term('thank-you') },
+      { label: 'Point and ask · from Say these first', term: term('this-one-please') },
+      { label: 'Ask the price · new', term: term('how-much') },
+      { label: 'Check before paying · new', term: term('card-ok') },
+      { label: 'If cards aren’t accepted · new', term: term('pay-cash') },
+      { label: 'You may hear · cash only', term: term('cash-only-heard') },
+    ],
+    groups: [
+      {
+        title: thisOnePlease.title,
+        hint: 'Point and say the whole line, or put 주세요 (ju-se-yo) after any item to ask for it politely.',
+        items: thisOnePlease.forms.filter((f) => f.id !== 'this-one-please').map(clusterForm),
+      },
+      {
+        title: 'Bags and receipts',
+        hint: 'Bags usually cost extra, so you may be asked. Each is the “X, please” pattern from Build a useful sentence.',
+        items: ['bag-please', 'no-bag', 'receipt'].map(term),
+      },
+      {
+        title: 'Prices · from Numbers',
+        hint: 'Prices use Sino-Korean in thousands (천, cheon) and ten thousands (만, man), followed by won.',
+        items: ['won', 'sino-1000', 'sino-10000', 'price-1000', 'price-10000'].map(term),
+      },
+      {
+        title: 'If you don’t catch it',
+        hint: 'The repair phrases from Say these first. Ask the clerk to write the price down if you need to.',
+        items: ['once-more', 'slowly-please', 'write-it-please'].map(term),
+      },
+      {
+        title: 'You may hear',
+        hint: 'Clerk lines: listen for them, you never say them.',
+        items: ['price-4500-heard', 'insert-card-heard'].map(term),
+      },
+    ],
+    listen: term('cash-only-heard'),
+    say: term('card-ok'),
+    prompt: 'Ask the clerk if you can pay by card.',
+  },
+  // Ported from the private preview's Train slice (Ticket 02): get attention, ask for the station, follow the directions
+  // and thank them; which line and which exit are there for inside the station. Every line already has its Clips.
+  {
+    id: 'train',
+    title: 'Find the right train or exit',
+    conversation: 'ko-train-exit',
+    goal: 'Ask a passer-by where the subway station is, follow the directions and thank them. Inside, ask which line to take and which exit to use.',
+    examples: [
+      { label: 'Get their attention · from Say these first', term: term('excuse-me-attention') },
+      { label: 'Ask for the station · new, the Where is X? pattern', term: term('station-where') },
+      { label: 'Ask which line · new', term: term('which-line') },
+      { label: 'Ask which exit · new', term: term('which-exit') },
+      { label: 'Thank them · from Say these first', term: term('thank-you') },
+      { label: 'You may hear · directions', term: term('go-straight-right-heard') },
+    ],
+    groups: [
+      {
+        title: 'Directions',
+        hint: 'Listen for these inside longer directions, as in 쭉 가다가 … 오른쪽으로 가세요.',
+        items: ['go-straight', 'left', 'right'].map(term),
+      },
+      {
+        title: 'Inside the station',
+        hint: 'Stations have many numbered exits. Exit and line numbers use Sino-Korean, as in Numbers.',
+        items: ['where-transfer', 'exit', 'subway', 'train-station', 'ticket', 'getting-off'].map(term),
+      },
+      {
+        title: 'If you don’t catch it',
+        hint: 'The repair phrases from Say these first. Ask them to show you on your map with 여기 어떻게 가요?',
+        items: ['once-more', 'slowly-please', 'speak-english', 'how-do-i-get-here'].map(term),
+      },
+    ],
+    listen: term('go-straight-right-heard'),
+    say: term('station-where'),
+    prompt: 'Ask where the subway station is.',
   },
   {
     id: 'taxi',

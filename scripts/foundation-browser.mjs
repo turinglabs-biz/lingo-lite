@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { publishedFoundations } from './foundation-review.ts'
 import { course } from '../src/foundations/course.ts'
-import { publicCatalog } from '../src/catalog/withheld.ts'
+import { learnCatalog } from '../src/catalog/inventory.ts'
 import { BATCH_SIZE } from '../src/domain/progress.ts'
 
 const lessons = course(publishedFoundations())
@@ -116,7 +116,7 @@ try {
   else await button('Continue · learn 15 new').waitFor()
   await visible('0 XP')
   // Batches cover the public Catalog: withheld safety content (src/catalog/withheld.ts) is never learnable.
-  await visible(`0/${Math.ceil(publicCatalog.length / BATCH_SIZE)}`)
+  await visible(`0/${Math.ceil(learnCatalog.length / BATCH_SIZE)}`)
   await click('Phrasebook')
   await page.getByRole('searchbox').fill('bathroom')
   await button('Show Where is the bathroom? full screen').waitFor()

@@ -14,7 +14,8 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { allConversations, essentials } from '../catalog/conversations.ts'
 import { expressionById } from '../src/catalog/index.ts'
-import { publicCatalog, withheld } from '../src/catalog/withheld.ts'
+import { withheld } from '../src/catalog/withheld.ts'
+import { learnCatalog } from '../src/catalog/inventory.ts'
 import { newDirectionCard } from '../src/domain/scheduler.ts'
 import { heldForNativeReview } from '../src/foundations/safety.ts'
 
@@ -142,9 +143,9 @@ try {
   await page.waitForURL(base + 'welcome/')
   // The landing page counts, floats and plays only the public Catalog: no withheld line, by text or by Clip.
   await page.locator('.rows .chip').first().waitFor()
-  for (const count of await page.locator('[data-count="phrases"]').allTextContents()) assert.equal(count, String(publicCatalog.length))
+  for (const count of await page.locator('[data-count="phrases"]').allTextContents()) assert.equal(count, String(learnCatalog.length))
   const landingChips = await page.locator('.rows .chip').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
-  assert.equal(landingChips.length, publicCatalog.length, 'one chip per public Expression')
+  assert.equal(landingChips.length, learnCatalog.length, 'one chip per course Expression')
   const heldRomanization = new Set([...held].map(id => expressionById.get(id).romanization))
   for (const id of held) assert.ok(!landingChips.includes(`Play ${english(id)}: ${expressionById.get(id).romanization}`), 'landing offers withheld ' + id)
   const boardText = await page.locator('.board .sr, .board .static span').allTextContents()
@@ -225,11 +226,11 @@ try {
   await click('Topics')
   await page.getByRole('heading', { name: 'Travel situations', exact: true }).waitFor()
   // Topic counts and Learn buttons cover the public Catalog only.
-  const publicHealth = publicCatalog.filter(e => e.topic === 'health').length
+  const publicHealth = learnCatalog.filter(e => e.topic === 'health').length
   await page.locator('li.row.topic', { hasText: 'Health & emergencies' }).getByText(`0/${publicHealth} introduced · 0 Learned`).waitFor()
   await page.locator('li.row.topic', { hasText: 'Health & emergencies' }).getByRole('button', { name: `Learn ${Math.min(publicHealth, 15)} new` }).waitFor()
-  await page.locator('button.row', { hasText: '9. Ask for help at a pharmacy' }).getByText('Start', { exact: true }).waitFor()
-  await click(/^9\. Ask for help at a pharmacy/)
+  await page.locator('button.row', { hasText: '11. Ask for help at a pharmacy' }).getByText('Start', { exact: true }).waitFor()
+  await click(/^11\. Ask for help at a pharmacy/)
   await page.getByRole('heading', { name: 'Ask for help at a pharmacy', level: 1 }).waitFor()
   await page.getByText(/they are not medical advice/).waitFor()
   await visible('Ask for help · from Say these first')
@@ -370,16 +371,15 @@ try {
   assert.deepEqual(db.conversationRuns.map(r => r.mode), ['free', 'guided'])
   assert.deepEqual(db.foundations, [])
 
-  // 9. Back through Conversations to the unit; the four Essentials are listed first, the original script stays below.
+  // 9. Back through Conversations to the unit; the six Essentials are listed, original scripts are retired.
   await click('Back to Conversations')
-  assert.deepEqual(await page.locator('.conversations-page h2').allTextContents(), ['Essentials', 'More conversations'])
-  const [essentialList, moreList] = [page.locator('.conversations-page h2 + ul').first(), page.locator('.conversations-page h2 + ul').nth(1)]
+  assert.deepEqual(await page.locator('.conversations-page h2').allTextContents(), ['Essentials'])
+  const essentialList = page.locator('.conversations-page h2 + ul').first()
   for (const title of ['Order food or drinks', 'Take a taxi', 'Check in at a hotel', 'Ask for help at a pharmacy']) {
     await essentialList.getByText(title, { exact: true }).waitFor()
   }
-  // The original `pharmacy` script, with its allergy reply and dosage line, is withheld: not listed anywhere. The other
-  // original scripts are still there.
-  await moreList.getByText('Hotel check-in', { exact: true }).waitFor()
+  // The original `pharmacy` script, with its allergy reply and dosage line, is withheld: not listed anywhere. All original scripts are hidden.
+  assert.equal(await page.locator('.conversations-page').getByText('Hotel check-in', { exact: true }).count(), 0, 'retired hotel script is not listed')
   assert.equal(await page.locator('.conversations-page').getByText(original.title, { exact: true }).count(), 0, 'the original pharmacy script is not listed')
   assert.equal(await page.locator('.conversations-page').getByText(original.setting, { exact: true }).count(), 0)
   await noWithheldOnScreen('conversations list')
@@ -411,7 +411,7 @@ try {
   await page.reload()
   await home()
   await click('Topics')
-  await page.locator('button.row', { hasText: '9. Ask for help at a pharmacy' }).getByText('Done', { exact: true }).waitFor()
+  await page.locator('button.row', { hasText: '11. Ask for help at a pharmacy' }).getByText('Done', { exact: true }).waitFor()
   await page.locator('button.row', { hasText: '1. Say these first' }).getByText('Up next', { exact: true }).waitFor()
   await click('Phrasebook')
   await page.getByRole('searchbox').fill('pharmacy')
