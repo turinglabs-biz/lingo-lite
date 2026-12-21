@@ -3,8 +3,7 @@ import { expressionById, type Expression } from '../catalog/index.ts'
 export type Term = Pick<Expression, 'id' | 'hangul' | 'romanization' | 'english' | 'heard' | 'usageNote'>
 export type LessonId = 'greetings' | 'numbers' | 'days' | 'dates' | 'patterns' | 'meal' | 'taxi' | 'hotel' | 'pharmacy'
 export type Lesson = {
-  /** Korean's lesson ids, or a downloaded pack's own (src/packs/types.ts, PackLesson). */
-  id: LessonId | (string & {})
+  id: LessonId
   /** A travel unit: it reuses the foundations and leads into this Conversation. Foundations have none. */
   conversation?: string
   title: string

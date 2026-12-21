@@ -15,7 +15,7 @@ export function ShowCard({ expression: e, onClose }: {
       <p className="show-hangul" lang={targetLang()}>
         {e.hangul}
       </p>
-      {e.romanization !== e.hangul && <p className="show-rom">{e.romanization}</p>}
+      <p className="show-rom">{e.romanization}</p>
       <p className="show-en">{e.english}</p>
       <div onClick={(ev) => ev.stopPropagation()}>
         <PlayButtons expressionId={e.id} size="large" />

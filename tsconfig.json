@@ -17,5 +17,5 @@
     "noEmit": true,
     "types": ["vite/client", "vite-plugin-pwa/client", "vite-plugin-pwa/react", "node"]
   },
-  "include": ["src", "catalog", "packs-src", "scripts", "vite.config.ts"]
+  "include": ["src", "catalog", "scripts", "vite.config.ts"]
 }

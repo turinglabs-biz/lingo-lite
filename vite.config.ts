@@ -1,10 +1,19 @@
 import { publishedFoundations } from './scripts/foundation-review.ts'
-import { privatePacks } from './scripts/private-packs.ts'
+import { labDescriptor } from './scripts/lab-pack.ts'
 import { statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/** Private packs a build may list, by id. */
+function privatePacks(ids: string | undefined) {
+  const known = { lab: labDescriptor }
+  return (ids ?? '').split(',').filter(Boolean).map((id) => {
+    if (!(id in known)) throw new Error(`Unknown private pack ${id}`)
+    return known[id as keyof typeof known]
+  })
+}
 
 export default defineConfig({
   envDir: false,
@@ -17,8 +26,7 @@ export default defineConfig({
   define: {
     __FOUNDATION_TERMS__: JSON.stringify(publishedFoundations()),
     // Downloadable language packs. Production lists none (Korean is built in); a private test build lists the Lab pack
-    // with LINGO_PRIVATE_PACKS=lab (npm run build:packs) or the French test fixture with fr-test. The real French pilot
-    // (fr) refuses until it is approved (scripts/private-packs.ts). A pack's files are never part of any build.
+    // with LINGO_PRIVATE_PACKS=lab (npm run build:packs). The pack's files are never part of any build.
     __PRIVATE_PACKS__: JSON.stringify(privatePacks(process.env.LINGO_PRIVATE_PACKS)),
     // The Echo lab shows the speech engine's size before it downloads it (src/echo/store.ts).
     __ECHO_ENGINE_BYTES__: statSync('node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm').size,
