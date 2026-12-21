@@ -1,5 +1,7 @@
 node_modules
 dist
+# The private pack test build (npm run build:packs), with the Lab test pack: never published.
+dist-packs
 dev-dist
 voice-test
 .env

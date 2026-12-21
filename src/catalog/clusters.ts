@@ -1,3 +1,4 @@
+import { activePack } from '../packs/active.ts'
 import { expressionById, type Expression } from './index.ts'
 
 /**
@@ -15,7 +16,7 @@ export interface Cluster {
   heard: string[]
 }
 
-export const clusters: Cluster[] = [
+const koreanClusters: Cluster[] = [
   {
     // One result for pointing and asking, not three near-identical cards (spec: this-one, this-one-please, give-me-please).
     id: 'this-one-please-group',
@@ -41,6 +42,9 @@ export const clusters: Cluster[] = [
     heard: ['for-here-heard'],
   },
 ]
+
+/** Clusters are Korean lookup data; a downloaded pack has none today. */
+export const clusters: Cluster[] = activePack() ? [] : koreanClusters
 
 /** Every id that only appears inside its cluster, never as a result of its own. */
 export const clustered = new Set(clusters.flatMap((c) => [...c.forms.map((f) => f.id), ...c.heard]))

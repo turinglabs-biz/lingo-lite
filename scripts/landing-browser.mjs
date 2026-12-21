@@ -54,7 +54,13 @@ try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options })
     await context.route(url => !url.href.startsWith(base), route => { outside.push(route.request().url()); return route.abort() })
     const requests = []
-    context.on('request', r => requests.push(new URL(r.url()).pathname))
+    // What the page itself asks for. The app's service worker precaches the landing for offline use, which is not
+    // the landing being loaded.
+    const pageRequests = []
+    context.on('request', r => {
+      requests.push(new URL(r.url()).pathname)
+      if (!r.serviceWorker()) pageRequests.push(new URL(r.url()).pathname)
+    })
     await context.addInitScript(() => {
       // Every flap the board inserts, per cell.
       window.flips = new Map()
@@ -137,7 +143,7 @@ try {
     const page = await context.newPage()
     page.on('pageerror', err => errors.push(err.message))
     page.setDefaultTimeout(15000)
-    return { context, page, requests }
+    return { context, page, requests, pageRequests }
   }
 
   const button = (page, name, scope = page) => scope.getByRole('button', { name, exact: typeof name === 'string' })
@@ -448,12 +454,12 @@ try {
     }, base],
     ['direct app link (?start)', () => {}, base + '?start'],
   ]) {
-    const { context, page, requests } = await open()
+    const { context, page, pageRequests } = await open()
     await page.addInitScript(init)
     await page.goto(url)
     await button(page, 'Start Here · Say these first').waitFor()
     assert.equal(page.url(), base, `${how}: opens the app`)
-    assert.ok(!requests.some(p => p.startsWith('/welcome')), `${how}: never loads the landing`)
+    assert.ok(!pageRequests.some(p => p.startsWith('/welcome')), `${how}: never loads the landing`)
     assert.equal(await page.locator('.board, .flap, .reels').count(), 0, `${how}: no board`)
     ;(results.bypass ??= []).push(how)
     await context.close()

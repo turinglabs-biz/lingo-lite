@@ -12,10 +12,12 @@ import { advance, canCheck, choices, recommend, type Step } from './checks.ts'
 import { course, type Lesson, type Term } from './course.ts'
 
 import { units } from './units.ts'
+import { activePack } from '../packs/active.ts'
 
 declare const __FOUNDATION_TERMS__: Term[]
 /** Start Here in order: the five foundations, then the travel units. */
-export const lessons = [...course(__FOUNDATION_TERMS__), ...units]
+// A downloaded pack has no Start Here yet: the lessons are Korean content.
+export const lessons = activePack() ? [] : [...course(__FOUNDATION_TERMS__), ...units]
 
 type Navigation = { completed: Set<string>; open: (lesson: Lesson) => void }
 
@@ -32,6 +34,7 @@ export function LessonList({ completed, open }: Navigation) {
     </li>
   )
   const situations = lessons.filter(l => l.conversation)
+  if (!lessons.length) return null
   return (
     <>
       <h2>Start Here</h2>

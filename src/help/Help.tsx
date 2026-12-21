@@ -7,6 +7,7 @@ import { ExpressionView } from '../components/ExpressionView.tsx'
 import { PlayButtons } from '../components/PlayButtons.tsx'
 import { ShowCard } from '../components/ShowCard.tsx'
 import { PhraseResults } from '../screens/Phrasebook.tsx'
+import { activePack } from '../packs/active.ts'
 
 // Help (Ticket 09): one tap from every signed-in screen, including active lessons, reviews and Conversations. It opens
 // as a modal over whatever is on screen, so nothing underneath unmounts: an answer in progress, a Conversation's turn
@@ -108,7 +109,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
             type="search"
             className="search"
             aria-label="Search all quick phrases"
-            placeholder="Search English, romanization or 한글"
+            placeholder={activePack()?.content.searchPlaceholder ?? 'Search English, romanization or 한글'}
             value={query}
             onChange={(ev) => setQuery(ev.target.value)}
             autoComplete="off"

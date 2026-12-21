@@ -3,6 +3,7 @@ import { illustrationSiblings } from '../../catalog/illustrations.ts'
 import { playClip } from '../audio/player.ts'
 import { catalog, expressionById } from '../catalog/index.ts'
 import { publicCatalog } from '../catalog/withheld.ts'
+import { activePack } from '../packs/active.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
 import { Illustration } from '../components/Illustration.tsx'
 import { PlayButtons } from '../components/PlayButtons.tsx'
@@ -33,7 +34,8 @@ function useOptions(expressionId: string, introduced: Set<string>, fixed: string
   // offered, and neither are the answer's Illustration siblings (they would also be correct). Korean options (Speak,
   // See) never include a Heard Expression.
   const [options] = useState(() => {
-    const excluded = new Set([...illustrationSiblings(expressionId), ...ignored, ...(korean ? HEARD_IDS : [])])
+    const siblings = activePack() ? [] : illustrationSiblings(expressionId)
+    const excluded = new Set([...siblings, ...ignored, ...(korean ? HEARD_IDS : [])])
     // Withheld Expressions (src/catalog/withheld.ts) are never offered either.
     return fixed ?? choiceOptions(expressionById.get(expressionId)!, publicCatalog, excluded, introduced)
   })
@@ -98,7 +100,7 @@ export function SpeakQuestion({ expressionId, introduced, options: fixed, onAnsw
   const [stage, setStage] = useState<'recall' | 'pick' | 'done'>('recall')
   return (
     <>
-      <Prompt label="Say it in Korean" expressionId={expressionId}>
+      <Prompt label={activePack() ? 'Say it' : 'Say it in Korean'} expressionId={expressionId}>
         <p className="english-prompt">{e.english}</p>
         {e.usageNote && <p className="muted small">{e.usageNote}</p>}
       </Prompt>

@@ -9,6 +9,7 @@ import { EchoLab } from './echo/lab/EchoLab.tsx'
 import { HelpProvider } from './help/Help.tsx'
 import { FocusPage } from './screens/FocusPage.tsx'
 import { useProgress } from './progress/useProgress.ts'
+import { useSharedStats } from './packs/useSharedStats.ts'
 import { Home } from './screens/Home.tsx'
 import { Phrasebook } from './screens/Phrasebook.tsx'
 import { SettingsScreen } from './screens/Settings.tsx'
@@ -49,6 +50,8 @@ export function App() {
 
 function Screens() {
   const progress = useProgress()
+  // Streak, XP and the Stats totals count every pack: switching language never filters or resets them.
+  const shared = useSharedStats(progress)
   const [tab, setTab] = useState<TabId>('home')
   const [lesson, openLesson] = useState<Lesson>()
   const [phrasebookTopic, setPhrasebookTopic] = useState<TopicId | null>(null)
@@ -59,6 +62,10 @@ function Screens() {
   const [openConversation, setOpenConversation] = useState<string | null>(null)
 
   if (!progress) return <div className="app loading" />
+  // The app opens as soon as this pack's Progress is read; the shared totals follow a moment later. Korean alone gives
+  // the same numbers either way.
+  const streak = shared?.streak ?? progress.streak
+  const xp = shared?.xp ?? progress.xp
 
   // Sessions are built only from Expressions that aren't Ignored.
   const startLearn = () =>
@@ -74,7 +81,7 @@ function Screens() {
   const endSession = (summary: Omit<SummaryData, 'streak'> | null) => {
     stopClip()
     // Streak includes today's session once it is finished.
-    setActive(summary ? { kind: 'summary', data: { ...summary, streak: Math.max(progress.streak.current, 1) } } : null)
+    setActive(summary ? { kind: 'summary', data: { ...summary, streak: Math.max(streak.current, 1) } } : null)
   }
 
   if (echoLab) return <EchoLab onClose={() => setEchoLab(false)} />
@@ -85,7 +92,7 @@ function Screens() {
   if (active?.kind === 'summary')
     return (
       <SessionSummary
-        data={{ ...active.data, streak: Math.max(progress.streak.current, active.data.streak) }}
+        data={{ ...active.data, streak: Math.max(streak.current, active.data.streak) }}
         onDone={() => setActive(null)}
       />
     )
@@ -114,10 +121,10 @@ function Screens() {
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.3 1.6 1.8 2.3 1.8C11 7.5 11.3 5 12 3z" fill="currentColor" />
             </svg>
-            {progress.streak.current}
+            {streak.current}
           </span>
           <span className="badge xp" title="XP">
-            {progress.xp} XP
+            {xp} XP
           </span>
         </span>
       </header>
@@ -141,7 +148,7 @@ function Screens() {
           />
         )}
         {tab === 'phrasebook' && <Phrasebook topic={phrasebookTopic} onTopicChange={setPhrasebookTopic} />}
-        {tab === 'stats' && <Stats progress={progress} />}
+        {tab === 'stats' && shared && <Stats progress={progress} shared={shared} />}
         {tab === 'settings' && <SettingsScreen onOpenEchoLab={() => setEchoLab(true)} />}
       </main>
       <nav className="tabs">

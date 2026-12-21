@@ -1,4 +1,5 @@
 import { expressionById } from '../catalog/index.ts'
+import { activePack } from '../packs/active.ts'
 import { clipUrl, pickVoice, type Speed, type Voice } from './voices.ts'
 
 // One shared element: starting a Clip stops the previous one, and iOS only needs it unlocked once by a tap.
@@ -54,6 +55,8 @@ export function stopClip() {
 }
 
 function speakWithDevice(expressionId: string, speed: Speed) {
+  // Only Korean falls back to the device's voice; a downloaded pack plays its own checked Clips or nothing.
+  if (activePack()) return
   const expression = expressionById.get(expressionId)
   if (!expression || typeof speechSynthesis === 'undefined') return
   const utterance = new SpeechSynthesisUtterance(expression.hangul)

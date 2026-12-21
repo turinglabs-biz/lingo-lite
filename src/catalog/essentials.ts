@@ -1,3 +1,4 @@
+import { activePack } from '../packs/active.ts'
 import { expressionById } from './index.ts'
 import { clusters } from './clusters.ts'
 import { withheld } from './withheld.ts'
@@ -24,7 +25,7 @@ export interface Situation {
   heard: string[]
 }
 
-export const situations: Situation[] = [
+const koreanSituations: Situation[] = [
   {
     id: 'courtesy',
     label: 'Courtesy',
@@ -95,6 +96,11 @@ export const situations: Situation[] = [
   },
 ]
 
+// A downloaded pack brings its own situations, pinned Quick Phrases and Help (src/packs/types.ts).
+const pack = activePack()?.content
+
+export const situations: Situation[] = pack ? (pack.situations as Situation[]) : koreanSituations
+
 export const situationById = new Map(situations.map((s) => [s.id, s]))
 export const clusterById = new Map(clusters.map((c) => [c.id, c]))
 
@@ -113,7 +119,7 @@ export const core: ReadonlySet<string> = new Set(
  * The pinned Quick Phrases: repair first, then the most common urgent tasks (restroom, card, directions, help). Each
  * opens its show card in one tap.
  */
-export const quickPhrases = [
+const koreanQuickPhrases = [
   'once-more', 'slowly-please', 'bathroom-where', 'card-ok', 'help-me-please', 'station-where', 'i-dont-understand',
   'speak-english', 'how-much', 'this-one-please', 'water-please', 'bill-please', 'im-lost', 'write-it-please',
   'excuse-me-attention', 'thank-you',
@@ -123,7 +129,7 @@ export const quickPhrases = [
  * Help: everyday assistance only, as show cards. Emergency calls, allergy, medicine and dosage lines are withheld until a
  * native review, and there is no phone-number directory.
  */
-export const helpSections: { title: string; ids: string[] }[] = [
+const koreanHelp: { title: string; ids: string[] }[] = [
   { title: 'Ask for help', ids: ['help-me-please', 'excuse-me-attention', 'just-a-moment'] },
   {
     title: 'When you don’t understand',
@@ -132,6 +138,10 @@ export const helpSections: { title: string; ids: string[] }[] = [
   { title: 'Find your way', ids: ['im-lost', 'bathroom-where', 'pharmacy-where', 'station-where'] },
   { title: 'Something is lost', ids: ['lost-phone', 'lost-wallet'] },
 ]
+
+export const quickPhrases = pack ? pack.quickPhrases : koreanQuickPhrases
+
+export const helpSections = pack ? pack.help : koreanHelp
 
 for (const s of situations) {
   for (const id of [...s.items, ...s.heard]) {

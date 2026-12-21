@@ -1,3 +1,4 @@
+import { activePack } from '../packs/active.ts'
 import { expressionById } from '../catalog/index.ts'
 import { clusterForm, clusters } from '../catalog/clusters.ts'
 import type { Lesson, Term } from './course.ts'
@@ -12,9 +13,13 @@ function term(id: string): Term {
   return item
 }
 
+// Start Here is Korean content: a downloaded pack brings no units today (its own course is a later, reviewed addition).
+export const units: Lesson[] = activePack() ? [] : koreanUnits()
+
+function koreanUnits(): Lesson[] {
 const hereOrToGo = clusters.find((c) => c.id === 'for-here-to-go')!
 
-export const units: Lesson[] = [
+return [
   {
     id: 'meal',
     title: 'Order food or drinks',
@@ -175,3 +180,4 @@ export const units: Lesson[] = [
     prompt: 'Tell the pharmacist you have a headache.',
   },
 ]
+}

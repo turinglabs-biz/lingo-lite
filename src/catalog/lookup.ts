@@ -1,3 +1,5 @@
+import { activePack } from '../packs/active.ts'
+
 // Pack-owned lookup data for Korean: extra English search words and the show cards that carry a destination. Neither
 // changes an Expression or its Progress; an alias only helps a search find the Expression it names.
 
@@ -73,7 +75,11 @@ export const aliases: Record<string, string[]> = {
   'once-more': ['repeat', 'say again', 'again please', 'one more time'],
 }
 
-export const aliasesOf = (id: string) => aliases[id] ?? []
+// A downloaded pack owns its aliases (src/packs/types.ts); Korean's never apply to it.
+const pack = activePack()?.content
+const packAliases = new Map(pack?.expressions.map((e) => [e.id, e.aliases ?? []]))
+
+export const aliasesOf = (id: string) => (pack ? (packAliases.get(id) ?? []) : (aliases[id] ?? []))
 
 /** Show cards that show the traveller's own address under the phrase, for handing the phone to a driver. */
-export const addressCards = new Set(['to-this-address'])
+export const addressCards = new Set(pack ? [] : ['to-this-address'])

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { activePack } from '../packs/active.ts'
 import { useSettings } from '../settings.ts'
 import { loadModel, type LoadedModel } from './engine.ts'
 import { ECHO_MODEL } from './models.ts'
@@ -20,7 +21,8 @@ export function EchoProvider({ children }: { children: ReactNode }) {
   const request = useCallback(() => setRequested(true), [])
 
   useEffect(() => {
-    if (!echo || !requested) return setStatus({ kind: 'off' })
+    // Echo is Korean-only: its model and references are Korean (ADR 0004). Another pack never loads it.
+    if (!echo || !requested || activePack()) return setStatus({ kind: 'off' })
     let live = true
     setStatus({ kind: 'loading' })
     ;(async () => {

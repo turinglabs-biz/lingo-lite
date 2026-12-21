@@ -3,6 +3,12 @@ import { lessons } from '../foundations/Foundations.tsx'
 import type { Lesson } from '../foundations/course.ts'
 import { BACKLOG_WARNING, BATCH_SIZE } from '../domain/progress.ts'
 import type { Progress } from '../progress/useProgress.ts'
+import { expressionById } from '../catalog/index.ts'
+import { activePack, targetLang } from '../packs/active.ts'
+
+/** A downloaded pack greets in its own words; Korean keeps its greeting. */
+const pack = activePack()
+const greeting = pack ? expressionById.get(pack.content.greeting) : undefined
 
 export function Home({
   progress,
@@ -32,8 +38,17 @@ export function Home({
   return (
     <section className="screen home">
       <div className="home-hero">
-        <h1 lang="ko">안녕하세요!</h1>
-        <p className="muted">an-nyeong-ha-se-yo</p>
+        {greeting ? (
+          <>
+            <h1 lang={targetLang()}>{greeting.hangul}</h1>
+            <p className="muted">{greeting.romanization}</p>
+          </>
+        ) : (
+          <>
+            <h1 lang="ko">안녕하세요!</h1>
+            <p className="muted">an-nyeong-ha-se-yo</p>
+          </>
+        )}
       </div>
 
       <div className="home-stats">

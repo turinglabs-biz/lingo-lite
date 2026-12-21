@@ -1,0 +1,11 @@
+# One Progress database per language pack, chosen when the app starts
+
+Status: accepted (2026-12-21, Ticket 11).
+
+Each language pack keeps its Progress in its own IndexedDB database. Korean keeps `lingo-lite`, the database it always had, and any other pack gets `lingo-lite.pack.<id>`. The language-qualified identity of an Expression, Direction card or Conversation is therefore *(pack database, local id)*: the same local id (`hello`, `ko-take-taxi`) in two packs can never share mastery, a review schedule or a Conversation's state. The pack is chosen once, before the app's modules load (`src/main.tsx`, `src/packs/active.ts`), and switching language restarts the app in the other pack. The restart works offline. Stats (`src/packs/stats.ts`) read every pack's database and add them up.
+
+- **Why not language-qualified keys in one database.** Changing Dexie primary keys means recreating every Progress table and rewriting Korean's stored rows. That is the migration the spec rules out, and it would put existing Korean learning at risk. Separate databases leave Korean byte for byte as it was.
+- **Why a restart instead of switching in place.** The Catalog, lookup, Conversations and Start Here are module-level data read all over the app. Making each of them reactive to the pack would touch every screen. Choosing the pack at start-up keeps every existing screen as it is.
+- **Downloads.** Each pack version has its own Cache Storage cache (`lingo-lite-pack-<id>-<version>`), served offline by `public/pack-sw.js` inside the app's service worker. A pack is recorded as ready only after every file matched its manifest's size and SHA-256 and the content passed `validatePack`. Korean stays in the app's precache, and no pack is ever precached.
+
+Consequences: Stats, Reset and anything else that spans languages must read every pack's database, never just `db`. A pack's Expression shape reuses the Korean field names: its target text sits where Korean has Hangul, its pronunciation aid where Korean has Romanization, and its Topic ids come from the Korean set. A real second pack (Ticket 12) may need those generalised. Echo, Illustrations, Start Here and clusters stay Korean-only until a pack ships its own.

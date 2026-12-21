@@ -1,4 +1,6 @@
-import { catalog, expressionById, type Expression } from './index.ts'
+import { expressions as koreanExpressions } from '../../catalog/catalog.ts'
+import { activePack } from '../packs/active.ts'
+import { catalog, type Expression } from './index.ts'
 
 // Ticket 08: allergy, emergency, medicine and dosage Korean is safety-critical. Native review of it is deferred: nobody
 // has checked its wording or audio. Until a native Korean reviewer approves the exact Hangul and has heard both speeds
@@ -30,13 +32,22 @@ export type NativeApproval = {
 /** Recorded native approvals. None exists: nobody has reviewed this Korean. Never add an entry without a real review. */
 export const nativeApprovals: NativeApproval[] = []
 
+const koreanById = new Map(koreanExpressions.map(e => [e.id, e]))
+
+/** Approvals are of Korean text, so they are checked against the Korean Catalog whichever pack is in use. */
 export function isApproved(id: string) {
-  const e = expressionById.get(id)
+  const e = koreanById.get(id)
   return nativeApprovals.some(a => a.id === id && a.audioApproved && !!a.reviewer.trim() && !!a.date && e?.hangul === a.hangul)
 }
 
-/** Held Expressions without a recorded approval. Kept for future review; never reachable in the app or on the landing page. */
-export const withheld: ReadonlySet<string> = new Set(heldForNativeReview.filter(id => !isApproved(id)))
+/** Korean Expressions held without a recorded approval, whichever pack is in use (Stats leaves them out). */
+export const koreanWithheld: ReadonlySet<string> = new Set(heldForNativeReview.filter(id => !isApproved(id)))
+
+/**
+ * Held Expressions without a recorded approval. Kept for future review; never reachable in the app or on the landing
+ * page. The list is Korean: another pack's Expression that happens to share an id is that pack's own, and not held.
+ */
+export const withheld: ReadonlySet<string> = activePack() ? new Set() : koreanWithheld
 
 /** The Catalog a traveller or learner can reach: everything except withheld Expressions, in Catalog order. */
 export const publicCatalog: Expression[] = catalog.filter(e => !withheld.has(e.id))

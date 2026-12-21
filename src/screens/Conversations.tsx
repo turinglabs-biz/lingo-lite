@@ -59,8 +59,12 @@ export function ConversationsPage({
       <p className="muted small">Short exchanges from everyday travel. You play yourself; listen first, then reply.</p>
       <h2>Essentials</h2>
       <ConversationList conversations={publicEssentials} progress={progress} onOpen={onOpen} />
-      <h2>More conversations</h2>
-      <ConversationList conversations={publicMoreConversations} progress={progress} onOpen={onOpen} />
+      {publicMoreConversations.length > 0 && (
+        <>
+          <h2>More conversations</h2>
+          <ConversationList conversations={publicMoreConversations} progress={progress} onOpen={onOpen} />
+        </>
+      )}
     </div>
   )
 }

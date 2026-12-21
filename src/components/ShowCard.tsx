@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import type { Expression } from '../catalog/index.ts'
 import { addressCards } from '../catalog/lookup.ts'
+import { targetLang } from '../packs/active.ts'
 import { Illustration } from './Illustration.tsx'
 import { PlayButtons } from './PlayButtons.tsx'
 
@@ -11,7 +12,7 @@ export function ShowCard({ expression: e, onClose }: {
   return (
     <section className="show" onClick={() => onClose()}>
       <Illustration expressionId={e.id} size="large" />
-      <p className="show-hangul" lang="ko">
+      <p className="show-hangul" lang={targetLang()}>
         {e.hangul}
       </p>
       <p className="show-rom">{e.romanization}</p>

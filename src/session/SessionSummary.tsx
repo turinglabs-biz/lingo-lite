@@ -1,4 +1,5 @@
 import { expressionById } from '../catalog/index.ts'
+import { activePack } from '../packs/active.ts'
 
 export interface SummaryData {
   answers: number
@@ -12,8 +13,15 @@ export function SessionSummary({ data, onDone }: { data: SummaryData; onDone: ()
   const accuracy = data.answers ? Math.round((data.correct / data.answers) * 100) : 0
   return (
     <section className="session summary">
-      <h1>잘했어요!</h1>
-      <p className="muted">jal-hae-sseo-yo, well done.</p>
+      {activePack() ? (
+        // A downloaded pack has no reviewed praise of its own yet, so it says it in English.
+        <h1>Well done!</h1>
+      ) : (
+        <>
+          <h1>잘했어요!</h1>
+          <p className="muted">jal-hae-sseo-yo, well done.</p>
+        </>
+      )}
       <div className="summary-grid">
         <div>
           <b>{accuracy}%</b>

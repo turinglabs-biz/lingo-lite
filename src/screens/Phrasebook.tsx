@@ -10,6 +10,7 @@ import { IgnoreToggle } from '../components/IgnoreToggle.tsx'
 import { Illustration } from '../components/Illustration.tsx'
 import { PlayButtons } from '../components/PlayButtons.tsx'
 import { EchoRound } from '../echo/EchoMic.tsx'
+import { activePack } from '../packs/active.ts'
 import { useIgnored } from '../progress/ignored.tsx'
 
 /**
@@ -43,7 +44,7 @@ export function Phrasebook({ topic, onTopicChange }: { topic: TopicId | null; on
         className="search"
         type="search"
         aria-label="Search phrases"
-        placeholder="Search English, romanization or 한글"
+        placeholder={activePack()?.content.searchPlaceholder ?? 'Search English, romanization or 한글'}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         autoComplete="off"

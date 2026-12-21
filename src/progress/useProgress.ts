@@ -20,6 +20,8 @@ export interface Progress {
   /** Direction cards without those of Ignored Expressions — what sessions are built from. */
   practiceCards: DirectionCard[]
   cards: DirectionCard[]
+  /** Every stored card, as kept (for XP and the shared Stats). */
+  storedCards: DirectionCard[]
   /** Each Expression's card that decides Learned: Speak, or Listen for a Heard Expression. */
   learnedCards: Map<string, DirectionCard>
   learned: Set<string>
@@ -38,7 +40,7 @@ export interface Progress {
 }
 
 /** Re-evaluates "now" every minute so due counts and Streak stay fresh while the app is open. */
-function useNow(intervalMs = 60_000) {
+export function useNow(intervalMs = 60_000) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), intervalMs)
@@ -99,6 +101,7 @@ export function useProgress(): Progress | undefined {
     practiceCatalog,
     practiceCards,
     cards,
+    storedCards: raw.cards,
     learnedCards,
     learned: new Set([...learnedCards.values()].filter((c) => isLearned(c, c.direction)).map((c) => c.expressionId)),
     answers: raw.answers,

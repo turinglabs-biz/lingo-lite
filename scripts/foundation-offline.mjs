@@ -1,7 +1,7 @@
 // Exercise the generated production worker, including its imported Workbox runtime.
 // The browser smoke separately checks navigation, Dexie and media decoding.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createContext, runInContext } from 'node:vm'
 import { essentials } from '../catalog/conversations.ts'
 import { expressionsOf } from '../src/domain/conversation.ts'
@@ -70,7 +70,15 @@ const entry = await dispatch('fetch', new Request(scope))
 const html = await entry.text()
 assert.equal(html, file('index.html').toString())
 const bundle = html.match(/src="([^"]*\/app-[^"]+\.js)"/)[1]
-const js = await (await dispatch('fetch', new Request(url(bundle)))).text()
+// The entry picks the language pack first, then loads the app's chunks (src/main.tsx): follow them, offline.
+const chunks = new Set([url(bundle).pathname])
+let js = ''
+for (const path of chunks) {
+  const code = await (await dispatch('fetch', new Request(url(path)))).text()
+  js += code
+  for (const [, name] of code.matchAll(/["/]([\w.-]+\.js)"/g)) if (existsSync('dist/assets/' + name)) chunks.add('/assets/' + name)
+}
+assert.ok(chunks.size > 1, 'the app chunk loads offline from the entry')
 assert.match(js, /Say these first/)
 assert.doesNotMatch(js, /train-preview/)
 const additions = publishedFoundations()
