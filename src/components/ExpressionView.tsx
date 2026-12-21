@@ -15,14 +15,18 @@ export function ExpressionView({
   const { hangulFirst } = useSettings()
   const primary = hangulFirst ? expression.hangul : expression.romanization
   const secondary = hangulFirst ? expression.romanization : expression.hangul
+  // A pack with no pronunciation aid (French) has one line: its own text, in its own language.
+  const single = expression.romanization === expression.hangul
   return (
     <div className={`expression ${size}`}>
-      <div className="primary" lang={hangulFirst ? targetLang() : undefined}>
+      <div className="primary" lang={hangulFirst || single ? targetLang() : undefined}>
         {primary}
       </div>
-      <div className="secondary" lang={hangulFirst ? undefined : targetLang()}>
-        {secondary}
-      </div>
+      {!single && (
+        <div className="secondary" lang={hangulFirst ? undefined : targetLang()}>
+          {secondary}
+        </div>
+      )}
       {showEnglish && (
         <div className="english">
           {expression.heard && (

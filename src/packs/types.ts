@@ -35,13 +35,36 @@ export interface PackExpression {
   tier: Tier
   /** The target-language text. */
   text: string
-  /** The optional pronunciation aid, shown first like Korean Romanization. */
-  pronunciation: string
+  /**
+   * The optional pronunciation aid, shown first like Korean Romanization. A pack written in Latin script (French) may
+   * leave it out: its text is then the one line shown.
+   */
+  pronunciation?: string
   english: string
   usageNote?: string
   heard?: true
   /** Extra English search words. */
   aliases?: string[]
+}
+
+/**
+ * A Start Here lesson a pack brings for itself, by Expression id (src/foundations/Foundations.tsx). It works like
+ * Korean's "Say these first": examples to study and show, optional groups, then one listen check and one say check.
+ * Passing it schedules nothing.
+ */
+export interface PackLesson {
+  id: string
+  title: string
+  goal: string
+  examples: { label: string; id: string }[]
+  groups: { title: string; hint: string; ids: string[] }[]
+  /** The listen check: hear it, pick its meaning. */
+  listen: string
+  /** The say check: say it, then pick it. Never a Heard Expression. */
+  say: string
+  prompt: string
+  /** The pack Conversation this lesson leads into, if any. */
+  conversation?: string
 }
 
 /** Everything a pack owns: text, glosses, roles, Topics, lookup, scripts and voice assets. */
@@ -62,6 +85,8 @@ export interface PackContent {
   quickPhrases: string[]
   help: { title: string; ids: string[] }[]
   conversations: Conversation[]
+  /** Its own Start Here lessons. None: the pack has no Start Here. */
+  lessons?: PackLesson[]
 }
 
 /** Where an installed pack stands. Ready is written only after every file passed its check. */

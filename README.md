@@ -53,6 +53,18 @@ npm run build:packs          # dist-packs/ (gitignored): the app listing the Lab
 npm run test:packs:browser   # download, interruption and retry, offline switching and shared Stats in Chromium
 ```
 
+### French pilot (private, Ticket 12)
+
+`packs-src/fr/draft.ts` holds a small provisional AI draft of standard France French in the vous register: repair, payment and navigation, one "Say these first" mini-lesson and one short Conversation. Nobody has reviewed it and it has no audio. `scripts/french-pack.ts` makes two different things from it (ADR 0008):
+
+```sh
+npm run french:check                 # draft checks, and what still blocks the real pack (no network)
+npm run french:plan                  # recording plan for the existing TTS pipeline: dry run, no request, no audio
+npm run french:packet                # rewrite the review packet's recording table in .scratch/
+npm run test:french:browser          # dist-french-test/ (gitignored): the draft text with test tones, never French audio
+npm run build:packs:french           # the real pack: refuses until real Clips, provenance and owner approval exist
+```
+
 ## Echo
 
 Echo lets a learner say an Expression right after hearing its Clip and shows an Echo score: how close their sounds were, where 100% is as close as the app's own Voices. It runs entirely on the phone and works offline (ADR 0004; spec and tickets in [`.scratch/echo/`](.scratch/echo)).

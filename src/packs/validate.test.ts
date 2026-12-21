@@ -60,6 +60,28 @@ describe('pack checks', () => {
     expect(problems).toContain('Repair: unknown Expression slowly-please')
   })
 
+  it('reject a pack lesson that opens Korean-only material, says a Heard line or names a missing Expression', () => {
+    const content = copy()
+    content.lessons = [{
+      id: 'numbers', title: 'Count', goal: 'Count.', prompt: 'Say it.',
+      examples: ['hello', 'thank-you', 'sorry', 'yes', 'where-to-heard'].map((id) => ({ label: id, id })),
+      groups: [{ title: 'More', hint: 'More.', ids: ['missing-one'] }],
+      listen: 'where-to-heard', say: 'where-to-heard',
+    }]
+    const problems = validatePack(content, labManifest(labFiles(content), content))
+    expect(problems).toContain('lesson numbers: that id opens Korean-only material')
+    expect(problems).toContain('lesson numbers: unknown Expression missing-one')
+    expect(problems).toContain('lesson numbers: the say check where-to-heard is a Heard Expression')
+  })
+
+  it('accept a pack Expression without a pronunciation aid, but not an empty one', () => {
+    const content = copy()
+    delete content.expressions[0].pronunciation
+    content.expressions[1].pronunciation = ' '
+    const problems = validatePack(content, labManifest(labFiles(content), content))
+    expect(problems).toEqual(['thank-you: an empty pronunciation aid (leave it out instead)'])
+  })
+
   it('reject a Heard Expression as something to say, and a dangling Conversation reference', () => {
     const content = copy()
     content.quickPhrases.push('where-to-heard')

@@ -46,7 +46,7 @@ export function Home({
         {greeting ? (
           <>
             <h1 lang={targetLang()}>{greeting.hangul}</h1>
-            <p className="muted">{greeting.romanization}</p>
+            {greeting.romanization !== greeting.hangul && <p className="muted">{greeting.romanization}</p>}
           </>
         ) : (
           <>

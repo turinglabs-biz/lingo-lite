@@ -2,6 +2,9 @@ node_modules
 dist
 # The private pack test build (npm run build:packs), with the Lab test pack: never published.
 dist-packs
+# The French pilot's private builds: the test fixture (tones) and, once approved, the real pack. Never published.
+dist-french-test
+dist-french
 dev-dist
 voice-test
 .env
