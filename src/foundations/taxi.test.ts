@@ -50,7 +50,7 @@ it('recommends greetings first and the taxi unit only after the foundations and 
   expect(recommend(lessons, done)?.id).toBe('taxi')
   expect(lessons.map(l => l.id).slice(5, 7)).toEqual(['meal', 'taxi'])
   const home = renderToStaticMarkup(createElement(Home, {
-    progress: { ...fresh(), foundations: done }, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
+    progress: { ...fresh(), foundations: done }, phrasesLearned: 0, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
   }))
   expect(home).toContain('Start Here · Take a taxi')
 })

@@ -439,7 +439,7 @@ try {
   const { key: _k, expressionId: _e, direction: _d, ...schedule } = due('thank-you', 'speak')
   const seeded = {
     introductions: ['allergy', 'peanut-allergy', 'medicine', 'thank-you'].map(expressionId => ({ expressionId, at: past })),
-    cards: [due('allergy', 'speak'), due('peanut-allergy', 'speak', { stability: 1000, due: past + 400 * 86_400_000 }), due('medicine', 'listen'), due('thank-you', 'speak')],
+    cards: [due('allergy', 'speak'), due('peanut-allergy', 'speak', { stability: 1000, due: past + 400 * 86_400_000, learnedAt: past }), due('medicine', 'listen'), due('thank-you', 'speak')],
     focus: [{ expressionId: 'medicine', at: past }],
     conversationCards: [{ ...schedule, conversationId: 'pharmacy' }],
   }

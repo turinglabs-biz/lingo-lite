@@ -63,7 +63,7 @@ it('recommends the pharmacy unit last, after the other travel units, without gat
   expect(recommend(lessons, done)?.id).toBe('pharmacy')
   expect(lessons.map(l => l.id).slice(5)).toEqual(['meal', 'taxi', 'hotel', 'pharmacy'])
   const home = renderToStaticMarkup(createElement(Home, {
-    progress: { ...fresh(), foundations: done }, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
+    progress: { ...fresh(), foundations: done }, phrasesLearned: 0, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
   }))
   expect(home).toContain('Start Here · Ask for help at a pharmacy')
 })

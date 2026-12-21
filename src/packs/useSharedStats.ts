@@ -6,7 +6,7 @@ import { progressOf } from '../db.ts'
 import type { Progress } from '../progress/useProgress.ts'
 import { activePackId, KOREAN } from './active.ts'
 import { downloadablePacks, installStore } from './registry.ts'
-import { sharedStats, type PackProgress, type SharedStats } from './stats.ts'
+import { sharedStats, statsPacks, type PackProgress, type SharedStats } from './stats.ts'
 
 /** Korean Expressions Stats may count: every one in the Catalog except those withheld for native review. */
 const koreanCountable: ReadonlySet<string> = new Set(koreanExpressions.map((e) => e.id).filter((id) => !koreanWithheld.has(id)))
@@ -21,19 +21,17 @@ export function useInstallStates() {
   return useMemo(() => new Map(downloadablePacks.map((p, i) => [p.id, JSON.parse(json)[i] ?? undefined])), [json])
 }
 
-/** Packs other than the active one whose Progress feeds Stats: Korean, and any pack this device has started to install. */
-function useOtherPacks(): string[] {
-  const states = useInstallStates()
-  return [KOREAN, ...downloadablePacks.map((p) => p.id).filter((id) => states.get(id))].filter((id) => id !== activePackId())
-}
-
 /**
  * The one Stats view: Practice time, Phrases learned, XP and the Streak across every pack. The active pack's rows are
- * the ones Progress already read; only other packs are read here (none while Korean is the only pack). Undefined while
- * loading.
+ * the ones Progress already read; only other packs are read here (none while Korean is the only pack). Every offered
+ * pack is read whatever its install state, so a failed retry, evicted files or a lost install record never drop what
+ * was learned in it. Undefined while loading: the app waits rather than show the active pack's numbers alone.
  */
 export function useSharedStats(progress: Progress | undefined): SharedStats | undefined {
-  const others = useOtherPacks()
+  const others = statsPacks(
+    activePackId(),
+    downloadablePacks.map((p) => p.id),
+  )
   const rest = useLiveQuery(
     (): Promise<PackProgress[]> =>
       Promise.all(

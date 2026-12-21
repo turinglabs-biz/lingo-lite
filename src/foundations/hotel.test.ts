@@ -52,7 +52,7 @@ it('recommends the hotel unit last, after the foundations, meal and taxi units, 
   expect(recommend(lessons, done)?.id).toBe('hotel')
   expect(lessons.map(l => l.id).slice(5, 8)).toEqual(['meal', 'taxi', 'hotel'])
   const home = renderToStaticMarkup(createElement(Home, {
-    progress: { ...fresh(), foundations: done }, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
+    progress: { ...fresh(), foundations: done }, phrasesLearned: 0, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
   }))
   expect(home).toContain('Start Here · Check in at a hotel')
 })

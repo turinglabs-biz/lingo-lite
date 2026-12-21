@@ -52,7 +52,7 @@ it('recommends courtesy then counting on Home, preserving reviews, manual batche
     practiceCatalog: catalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
     nextBatchSize: 15, dueCount: 0, stars: new Map(), foundations: new Set<string>(),
   } as Progress
-  const actions = { progress, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {}, openLesson() {}, onOpen() {} }
+  const actions = { progress, phrasesLearned: 0, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {}, openLesson() {}, onOpen() {} }
   const home = () => renderToStaticMarkup(createElement(Home, actions))
   expect(home()).toContain('Start Here · Say these first')
   expect(home()).toContain('Continue · learn 15 new')
@@ -64,6 +64,17 @@ it('recommends courtesy then counting on Home, preserving reviews, manual batche
   const topics = renderToStaticMarkup(createElement(Topics, actions))
   expect(topics).toContain('2. Numbers')
   expect(topics).toContain('Food &amp; ordering')
+})
+
+it("shows the shared Phrases learned on Home's Learned tile, beside the active pack's own reviews due", () => {
+  // Ticket 11: the pack in use has one Expression Learned right now; every language together has ever Learned 5.
+  const progress = {
+    practiceCatalog: catalog, introduced: new Set(['hello']), learned: new Set(['hello']), ignored: new Set(), focus: new Set(),
+    nextBatchSize: 15, dueCount: 3, stars: new Map(), foundations: new Set<string>(),
+  } as Progress
+  const home = renderToStaticMarkup(createElement(Home, { progress, phrasesLearned: 5, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {}, openLesson() {} }))
+  expect(home).toContain('<b>5</b><span>Learned</span>')
+  expect(home).toContain('<b>3</b><span>reviews due</span>')
 })
 
 it('lets learners step through the full number range without treating fragments as a recording', () => {

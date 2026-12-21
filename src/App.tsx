@@ -61,11 +61,10 @@ function Screens() {
   const [conversationsPage, setConversationsPage] = useState(false)
   const [openConversation, setOpenConversation] = useState<string | null>(null)
 
-  if (!progress) return <div className="app loading" />
-  // The app opens as soon as this pack's Progress is read; the shared totals follow a moment later. Korean alone gives
-  // the same numbers either way.
-  const streak = shared?.streak ?? progress.streak
-  const xp = shared?.xp ?? progress.xp
+  // The app opens once this pack's Progress and the shared totals are both read, so the Streak, XP and Learned never
+  // flash the active pack's numbers alone. With Korean as the only pack, the shared read adds no database.
+  if (!progress || !shared) return <div className="app loading" />
+  const { streak, xp } = shared
 
   // Sessions are built only from Expressions that aren't Ignored.
   const startLearn = () =>
@@ -135,7 +134,7 @@ function Screens() {
             // The Conversation opens over the unit; leaving it comes back here.
             practise={(id) => { setOpenConversation(id); setConversationsPage(true) }} />
         )}
-        {!lesson && tab === 'home' && <Home openLesson={openLesson} progress={progress} onReview={startReview} onLearn={startLearn} onFocus={() => setFocusPage(true)} onConversations={() => setConversationsPage(true)} />}
+        {!lesson && tab === 'home' && <Home openLesson={openLesson} progress={progress} phrasesLearned={shared.phrasesLearned} onReview={startReview} onLearn={startLearn} onFocus={() => setFocusPage(true)} onConversations={() => setConversationsPage(true)} />}
         {!lesson && tab === 'topics' && (
           <Topics
             openLesson={openLesson}
@@ -148,7 +147,7 @@ function Screens() {
           />
         )}
         {tab === 'phrasebook' && <Phrasebook topic={phrasebookTopic} onTopicChange={setPhrasebookTopic} />}
-        {tab === 'stats' && shared && <Stats progress={progress} shared={shared} />}
+        {tab === 'stats' && <Stats progress={progress} shared={shared} />}
         {tab === 'settings' && <SettingsScreen onOpenEchoLab={() => setEchoLab(true)} />}
       </main>
       <nav className="tabs">

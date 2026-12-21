@@ -10,8 +10,13 @@ import { activePack, targetLang } from '../packs/active.ts'
 const pack = activePack()
 const greeting = pack ? expressionById.get(pack.content.greeting) : undefined
 
+/**
+ * Reviews due and Batches are the active pack's own. Learned is the shared Phrases learned: every language, each
+ * Expression counted once on its first Learned, so switching pack never changes it.
+ */
 export function Home({
   progress,
+  phrasesLearned,
   openLesson,
   onReview,
   onLearn,
@@ -19,16 +24,16 @@ export function Home({
   onConversations,
 }: {
   progress: Progress
+  phrasesLearned: number
   openLesson: (lesson: Lesson) => void
   onReview: () => void
   onLearn: () => void
   onFocus: () => void
   onConversations: () => void
 }) {
-  const { dueCount, nextBatchSize, introduced, learned, focus, ignored, practiceCatalog } = progress
-  // Ignored Expressions are left out of every count.
+  const { dueCount, nextBatchSize, introduced, focus, ignored, practiceCatalog } = progress
+  // Ignored Expressions are left out of the Batch count.
   const introducedCount = [...introduced].filter((id) => !ignored.has(id)).length
-  const learnedCount = [...learned].filter((id) => !ignored.has(id)).length
   const next = recommend(lessons, progress.foundations)
   const allIntroduced = nextBatchSize === 0
   const continueAction = dueCount > 0 ? onReview : allIntroduced ? null : onLearn
@@ -57,7 +62,7 @@ export function Home({
           <span>reviews due</span>
         </div>
         <div>
-          <b>{learnedCount}</b>
+          <b>{phrasesLearned}</b>
           <span>Learned</span>
         </div>
         <div>

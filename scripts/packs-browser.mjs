@@ -10,7 +10,9 @@
 //   Conversation state for the same Conversation id (ko-take-taxi). Korean Progress is untouched by Lab study.
 // - One Stats view: Phrases learned counts each language's Expression once (a lapse doesn't remove or re-add it),
 //   a mixed-language day counts once toward the streak, Practice time adds up, and the totals are identical whichever
-//   pack is in use.
+//   pack is in use. Home's Learned tile is that same count, and neither it nor the header's Streak and XP ever show the
+//   active pack's numbers alone while the shared Stats load. A pack that lost its files, failed a retry or lost its
+//   install record keeps its stored Progress, still counted.
 // Local only: every request outside the loopback server fails the run. No TTS, no secrets, no external service.
 // Not covered here (real device checks): iPhone Safari and the installed PWA, VoiceOver, airplane mode on hardware.
 import assert from 'node:assert/strict'
@@ -87,7 +89,18 @@ try {
       audio.addEventListener('ended', () => window.endedClips.push({ path: new URL(audio.currentSrc).pathname, duration: audio.duration }))
       return audio
     }
+    // Every value the header badges and Home's Learned tile ever showed on this page, so a number that flashed while
+    // the shared Stats were still loading is caught.
+    window.seen = { header: [], learned: [] }
+    new MutationObserver(() => {
+      const header = document.querySelector('.app-header .badges')?.textContent
+      if (header && window.seen.header.at(-1) !== header) window.seen.header.push(header)
+      const tile = [...document.querySelectorAll('.home-stats div')].find(d => d.textContent.endsWith('Learned'))
+      const learned = tile?.querySelector('b')?.textContent
+      if (learned && window.seen.learned.at(-1) !== learned) window.seen.learned.push(learned)
+    }).observe(document, { subtree: true, childList: true, characterData: true })
   })
+  const seen = () => page.evaluate(() => window.seen)
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: typeof name === 'string' })
   const click = (name, scope) => button(name, scope).click()
   const visible = (text, scope = page) => scope.getByText(text, { exact: true }).first().waitFor()
@@ -275,9 +288,13 @@ try {
   await click('Use Lab test pack')
   await page.waitForFunction(() => document.querySelector('.home-hero h1')?.textContent === 'LAB·HELLO')
   assert.equal(await page.locator('.home-hero h1').getAttribute('lang'), 'x-lab')
-  // Its own review queue: card-ok only, never Korean's how-much. Lab hello lapsed, so nothing is Learned right now.
+  // Its own review queue: card-ok only, never Korean's how-much. Learned is the shared Phrases learned: Korean hello and
+  // thank-you, and Lab hello (once Learned, since lapsed, still counted once). It never showed a Lab-only number, and
+  // the header never showed Lab-only Streak or XP while the shared Stats loaded.
   assert.equal(await page.locator('.home-stats div', { hasText: 'reviews due' }).locator('b').textContent(), '1')
-  assert.equal(await page.locator('.home-stats div', { hasText: 'Learned' }).locator('b').textContent(), '0')
+  assert.equal(await page.locator('.home-stats div', { hasText: 'Learned' }).locator('b').textContent(), '3')
+  assert.deepEqual((await seen()).learned, ['3'], 'Home never showed a Lab-only Learned')
+  assert.equal((await seen()).header.length, 1, `the header showed one Streak and XP: ${(await seen()).header}`)
   assert.equal(await button(/^Start Here/).count(), 0, 'Start Here is Korean content')
   await settings()
   await page.locator('li[data-pack="lab"]').getByText('In use', { exact: true }).waitFor()
@@ -371,7 +388,9 @@ try {
   await click('Use Korean')
   await page.waitForFunction(() => document.querySelector('.home-hero h1')?.textContent === '안녕하세요!')
   assert.equal(await page.locator('.home-stats div', { hasText: 'reviews due' }).locator('b').textContent(), '1')
-  assert.equal(await page.locator('.home-stats div', { hasText: 'Learned' }).locator('b').textContent(), '2')
+  assert.equal(await page.locator('.home-stats div', { hasText: 'Learned' }).locator('b').textContent(), '3')
+  assert.deepEqual((await seen()).learned, ['3'], 'Home never showed a Korean-only Learned')
+  assert.equal((await seen()).header.length, 1, `the header showed one Streak and XP: ${(await seen()).header}`)
   await tab('Phrasebook')
   await page.getByRole('searchbox').fill('hello')
   const koHello = page.locator('li.row', { has: button('Show Hello full screen') })
@@ -416,9 +435,18 @@ try {
   await click('Use Lab test pack')
   await page.waitForFunction(() => document.querySelector('.home-hero h1')?.textContent === 'LAB·HELLO')
   assert.deepEqual(await stats(), final, 'the same Stats in either pack')
+  assert.deepEqual((await seen()).header, [final.header], 'the header showed only the shared Streak and XP')
   out.stats = final.tiles.join(' | ')
 
   // 15. A Lab pack whose files are gone is never used half-working: the app falls back to Korean and offers a retry.
+  // What was learned in it stays stored and counted, through the fallback, a failed retry and a lost install record.
+  const labStored = await dump(LAB)
+  const koreanStored = await dump(KO)
+  const sharedAgain = async (why) => {
+    await tab('Home')
+    assert.equal(await page.locator('.home-stats div', { hasText: 'Learned' }).locator('b').textContent(), '3', why)
+    assert.deepEqual(await stats(), final, why)
+  }
   await page.evaluate(async () => {
     const cache = await caches.open('lingo-lite-pack-lab-1')
     await cache.delete(new URL('packs/lab/1/audio/male/hello.wav', location.href).href)
@@ -427,6 +455,20 @@ try {
   await page.waitForFunction(() => document.querySelector('.home-hero h1')?.textContent === '안녕하세요!')
   await settings()
   assert.equal(await status('lab'), 'Download failed · Some of its files are gone from this device. Download it again.')
+  await sharedAgain('Lab learning still counts after its files are gone')
+  // A retry while still offline fails, and changes nothing that was learned.
+  await settings()
+  await click('Retry Lab test pack')
+  await page.waitForFunction(() => document.querySelector('li[data-pack="lab"] .pack-status')?.textContent.startsWith('Download failed'))
+  out.offlineRetry = await status('lab')
+  await sharedAgain('Lab learning still counts after a failed retry')
+  // Even with no install record at all (site storage for the record cleared), the Lab database is read.
+  await page.evaluate(() => localStorage.removeItem('lingo-lite.packs'))
+  await page.reload()
+  await page.locator('.home-hero h1').waitFor()
+  await sharedAgain('Lab learning still counts with no install record')
+  assert.deepEqual(await dump(LAB), labStored, 'losing the pack never deletes or resets its Progress')
+  assert.deepEqual(await dump(KO), koreanStored, 'nor Korean Progress')
   await context.setOffline(false)
 
   assert.deepEqual(outside, [], 'no request beyond the local server')

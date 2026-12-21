@@ -1,5 +1,6 @@
 import { streaks, totalXp } from '../domain/progress.ts'
 import type { Answer, DirectionCard, Session } from '../domain/types.ts'
+import { KOREAN } from './active.ts'
 
 /** One language pack's own Progress, as read from its database. */
 export interface PackProgress {
@@ -22,6 +23,14 @@ export interface SharedStats {
   streak: { current: number; longest: number }
   xp: number
   answers: Answer[]
+}
+
+/**
+ * The packs Stats read besides the active one: Korean and every offered pack. Install state plays no part, so a pack
+ * that lost its files or failed a retry keeps its stored Progress counted.
+ */
+export function statsPacks(active: string, offered: string[]): string[] {
+  return [...new Set([KOREAN, ...offered])].filter((id) => id !== active)
 }
 
 export function sharedStats(packs: PackProgress[], now: number): SharedStats {

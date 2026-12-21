@@ -45,7 +45,7 @@ it('recommends greetings first and the meal unit only after all five foundations
   done.delete('meal')
   expect(recommend(lessons, done)?.id).toBe('meal')
   const home = renderToStaticMarkup(createElement(Home, {
-    progress: { ...fresh(), foundations: done }, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
+    progress: { ...fresh(), foundations: done }, phrasesLearned: 0, openLesson() {}, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {},
   }))
   expect(home).toContain('Start Here · Order food or drinks')
 })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { gradeCard, newDirectionCard } from '../domain/scheduler.ts'
 import type { DirectionCard, Session } from '../domain/types.ts'
-import { sharedStats, type PackProgress } from './stats.ts'
+import { sharedStats, statsPacks, type PackProgress } from './stats.ts'
 
 // Ticket 11: one Stats view across language packs. Each pack keeps its own Progress (its own database), so an
 // Expression id may exist in two packs; Stats counts each language's Expression once, on its first Learned.
@@ -93,6 +93,16 @@ describe('shared Stats across packs', () => {
     // 3 answers × 1 + 1 Learned × 2 + 2 finished sessions × 5.
     expect(stats.xp).toBe(3 + 2 + 10)
     expect(stats.answers).toHaveLength(3)
+  })
+
+  it('reads Korean and every offered pack besides the active one, never depending on install state', () => {
+    // A pack that failed a retry, lost its cached files or lost its install record is still read: its stored Progress
+    // keeps counting. Production offers no pack, so a Korean learner reads no other database.
+    expect(statsPacks('ko', [])).toEqual([])
+    expect(statsPacks('ko', ['lab'])).toEqual(['lab'])
+    expect(statsPacks('lab', ['lab'])).toEqual(['ko'])
+    expect(statsPacks('lab', ['lab', 'fr'])).toEqual(['ko', 'fr'])
+    expect(statsPacks('ko', ['ko', 'lab'])).toEqual(['lab'])
   })
 
   it('switching packs never filters the totals: the order of packs does not matter', () => {

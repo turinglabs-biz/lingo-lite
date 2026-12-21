@@ -113,7 +113,8 @@ export function Stats({ progress, shared }: { progress: Progress; shared: Shared
         ))}
       </div>
 
-      <h2>Expressions</h2>
+      {/* Mastery per Topic is the active pack's own; it is named once a second language can be in use. */}
+      <h2>{downloadablePacks.length > 0 ? `${packName(activePackId())} Expressions` : 'Expressions'}</h2>
       <p>
         <b>{introducedCount}</b> of {practiceCatalog.length} introduced · <b>{learnedCount}</b> Learned
         {ignored.size > 0 && <span className="muted"> · {ignored.size} Ignored</span>}
@@ -136,8 +137,8 @@ export function Stats({ progress, shared }: { progress: Progress; shared: Shared
       </ul>
       {downloadablePacks.length > 0 && (
         <p className="muted small">
-          Expressions and Topics are {packName(activePackId())}. Phrases learned, practice time, streak, XP and answers count
-          every language.
+          Expressions and Topics are {packName(activePackId())} only. Phrases learned, practice time, streak, XP and answers
+          count every language.
         </p>
       )}
     </section>
