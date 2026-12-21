@@ -1,5 +1,8 @@
 import { topics } from '../catalog/index.ts'
 import { accuracyBy, dayKey } from '../domain/progress.ts'
+import { activePackId } from '../packs/active.ts'
+import { downloadablePacks, packName } from '../packs/registry.ts'
+import type { SharedStats } from '../packs/stats.ts'
 import type { Progress } from '../progress/useProgress.ts'
 import { Stars } from './Topics.tsx'
 
@@ -13,14 +16,18 @@ function formatDuration(ms: number) {
 
 const pct = (a: { answers: number; correct: number }) => (a.answers ? `${Math.round((a.correct / a.answers) * 100)}%` : '—')
 
-export function Stats({ progress }: { progress: Progress }) {
-  const { answers, sessions, streak, xp, introduced, learned, ignored, practiceCatalog } = progress
+/**
+ * One Stats view for every language: the totals, accuracy and activity count all packs, and switching never filters
+ * or resets them. Only the Expressions list below them is the active pack's own Catalog.
+ */
+export function Stats({ progress, shared }: { progress: Progress; shared: SharedStats }) {
+  const { introduced, learned, ignored, practiceCatalog } = progress
+  const { answers, streak, xp, practiceMs, phrasesLearned } = shared
   // Ignored Expressions are left out of the Expression counts (their past answers still count above).
   const introducedCount = [...introduced].filter((id) => !ignored.has(id)).length
   const learnedCount = [...learned].filter((id) => !ignored.has(id)).length
   const acc = accuracyBy(answers)
   const correct = answers.filter((a) => a.correct).length
-  const practiceMs = sessions.reduce((sum, s) => sum + s.practiceMs, 0)
 
   // Heatmap: answers per local day, last WEEKS weeks, columns = weeks (Monday first).
   const perDay = new Map<string, number>()
@@ -40,6 +47,10 @@ export function Stats({ progress }: { progress: Progress }) {
     <section className="screen">
       <h1>Stats</h1>
       <div className="stat-grid">
+        <div>
+          <b>{phrasesLearned}</b>
+          <span>phrases learned</span>
+        </div>
         <div>
           <b>{answers.length}</b>
           <span>answers</span>
@@ -102,7 +113,8 @@ export function Stats({ progress }: { progress: Progress }) {
         ))}
       </div>
 
-      <h2>Expressions</h2>
+      {/* Mastery per Topic is the active pack's own; it is named once a second language can be in use. */}
+      <h2>{downloadablePacks.length > 0 ? `${packName(activePackId())} Expressions` : 'Expressions'}</h2>
       <p>
         <b>{introducedCount}</b> of {practiceCatalog.length} introduced · <b>{learnedCount}</b> Learned
         {ignored.size > 0 && <span className="muted"> · {ignored.size} Ignored</span>}
@@ -110,6 +122,8 @@ export function Stats({ progress }: { progress: Progress }) {
       <ul className="list compact">
         {topics.map((t) => {
           const ids = practiceCatalog.filter((e) => e.topic === t.id).map((e) => e.id)
+          // A Topic with nothing in the course (src/catalog/inventory.ts) isn't listed.
+          if (!ids.length) return null
           return (
             <li key={t.id} className="row">
               <span>{t.name}</span>
@@ -123,6 +137,12 @@ export function Stats({ progress }: { progress: Progress }) {
           )
         })}
       </ul>
+      {downloadablePacks.length > 0 && (
+        <p className="muted small">
+          Expressions and Topics are {packName(activePackId())} only. Phrases learned, practice time, streak, XP and answers
+          count every language.
+        </p>
+      )}
     </section>
   )
 }

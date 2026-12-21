@@ -22,6 +22,10 @@ _Avoid_: Category, unit, deck, lesson
 The complete, curated, fixed set of Topics and Expressions shipped with the app. It never changes at runtime.
 _Avoid_: Database, dictionary, content
 
+**Language pack**:
+One target language's Catalog, Topics, lookup, Conversations and Clips, with its own Progress. Korean is built in and installed with the app. Another pack is downloaded on request and can be chosen only once it is ready offline. An Expression id is local to its pack, so the same id in two packs is two different Expressions.
+_Avoid_: Course, locale, language (for the pack itself)
+
 **Catalog order**:
 The single curated sequence in which new Expressions are introduced, ordered by usefulness and interleaved across Topics.
 
@@ -167,6 +171,9 @@ Points earned only by practising: 1 per answer, 2 when an Expression becomes Lea
 
 **Streak**:
 The number of consecutive days with at least one finished session.
+
+**Phrases learned**:
+The number of Expressions, counted per Language pack, that have ever become Learned. Each one counts once, the first time; a lapse or a repeated review never changes the count. With Practice time, XP and Streak, it is counted across every pack in one Stats view, and switching pack never filters it.
 
 **Practice time**:
 Time spent actively answering or echoing in sessions, excluding any gap of more than 60 seconds without input.

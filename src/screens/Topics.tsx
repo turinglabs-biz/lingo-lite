@@ -1,4 +1,7 @@
-import { catalog, topics, type TopicId } from '../catalog/index.ts'
+import { LessonList } from '../foundations/Foundations.tsx'
+import type { Lesson } from '../foundations/course.ts'
+import { topics, type TopicId } from '../catalog/index.ts'
+import { learnCatalog } from '../catalog/inventory.ts'
 import { topicBatch } from '../domain/progress.ts'
 import type { Progress } from '../progress/useProgress.ts'
 
@@ -16,20 +19,25 @@ export function Stars({ count }: { count: number }) {
 
 export function Topics({
   progress,
+  openLesson,
   onOpen,
   onLearn,
 }: {
   progress: Progress
+  openLesson: (lesson: Lesson) => void
   onOpen: (topic: TopicId) => void
   onLearn: (topic: TopicId) => void
 }) {
   return (
     <section className="screen">
       <h1>Topics</h1>
+      <LessonList completed={progress.foundations} open={openLesson} />
+      <h2>All topics</h2>
       <ul className="list">
-        {topics.map((t) => {
+        {/* Only Topics with course Expressions (src/catalog/inventory.ts); a Topic left with none isn't listed. */}
+        {topics.filter((t) => learnCatalog.some((e) => e.topic === t.id)).map((t) => {
           // Ignored Expressions are left out of the Topic's counts, as they are of its Stars.
-          const all = catalog.filter((e) => e.topic === t.id).map((e) => e.id)
+          const all = learnCatalog.filter((e) => e.topic === t.id).map((e) => e.id)
           const ids = all.filter((id) => !progress.ignored.has(id))
           const ignoredHere = all.length - ids.length
           const introduced = ids.filter((id) => progress.introduced.has(id)).length

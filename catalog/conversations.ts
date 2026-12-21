@@ -1115,6 +1115,547 @@ const hotelCheckOut: Conversation = {
   },
 }
 
+// Essentials Conversations (.scratch/lingo-lite-travel-essentials/spec.md): new identities that start with no history
+// and reuse existing Expressions and recordings. Each Reply authors all four choices, so Guided play accepts only what
+// the intent asks and no wrong option comes from outside the approved list.
+
+// Order food or drinks: restaurant-ordering's party size and pointing order, the café's for here / to go, one
+// payment beat with a sample total, and the greeting and thanks from Start Here. The one Variant is where you are:
+// seated at a restaurant (how many?) or at a café counter (for here?). Either way you pay when you order.
+const orderFoodOrDrinks: Conversation = {
+  id: 'ko-order-food',
+  essentials: true,
+  topic: 'food',
+  title: 'Order food or drinks',
+  setting: 'Lunch with a friend somewhere casual. You pay when you order.',
+  role: 'the server',
+  start: 'welcome',
+  turns: {
+    welcome: { kind: 'line', expressionId: 'welcome-heard', next: 'greet' },
+    greet: {
+      kind: 'reply',
+      intent: 'Greet the server.',
+      accepted: [{ expressionId: 'hello', next: 'where' }],
+      // The two goodbyes are the classic mix-up; an apology isn't a greeting.
+      distractors: ['goodbye-leaving', 'goodbye-staying', 'sorry'],
+    },
+    where: {
+      kind: 'variant',
+      options: [
+        { weight: 1, next: 'how-many' },
+        { weight: 1, next: 'counter-order' },
+      ],
+    },
+
+    // A restaurant seats you first.
+    'how-many': { kind: 'line', expressionId: 'how-many-heard', next: 'party' },
+    party: {
+      kind: 'reply',
+      intent: 'Say there are two of you.',
+      accepted: [
+        { expressionId: 'two-people', next: 'table-order' },
+        { expressionId: 'one-person', next: 'table-order' },
+      ],
+      // 개 counts things, not people.
+      distractors: ['two-of-them', 'one-of-this'],
+    },
+    'table-order': { kind: 'line', expressionId: 'order-heard', next: 'table-order-reply' },
+    'table-order-reply': {
+      kind: 'reply',
+      intent: 'Point at a dish and order one of it.',
+      accepted: [
+        { expressionId: 'one-of-this', next: 'total' },
+        { expressionId: 'this-one-please', next: 'total' },
+      ],
+      // 이거 alone isn't a request; 하나 더 asks for another.
+      distractors: ['this-one', 'one-more'],
+    },
+
+    // A café counter asks whether you're staying.
+    'counter-order': { kind: 'line', expressionId: 'order-heard', next: 'counter-order-reply' },
+    'counter-order-reply': {
+      kind: 'reply',
+      intent: 'Point at the menu and order one of it.',
+      accepted: [
+        { expressionId: 'one-of-this', next: 'for-here' },
+        { expressionId: 'this-one-please', next: 'for-here' },
+      ],
+      distractors: ['this-one', 'one-more'],
+    },
+    'for-here': { kind: 'line', expressionId: 'for-here-heard', next: 'for-here-reply' },
+    'for-here-reply': {
+      kind: 'reply',
+      intent: "Say you'll eat here.",
+      accepted: [
+        { expressionId: 'eat-here', next: 'total' },
+        { expressionId: 'to-go', next: 'total' },
+        { expressionId: 'take-away', next: 'total' },
+      ],
+      // 괜찮아요 ("it's okay / no thanks") doesn't answer which.
+      distractors: ['its-okay', 'one-more'],
+    },
+
+    total: { kind: 'line', expressionId: 'price-12000-heard', next: 'total-catch' },
+    'total-catch': {
+      kind: 'catch',
+      expressionId: 'price-12000-heard',
+      question: 'How much is it?',
+      answer: '12,000 won',
+      wrong: ['2,000 won', '20,000 won', '1,200 won'],
+      next: 'pay',
+    },
+    pay: {
+      kind: 'reply',
+      intent: 'Ask if you can pay by card.',
+      accepted: [
+        { expressionId: 'card-ok', next: 'insert-card' },
+        { expressionId: 'pay-cash', next: 'enjoy' },
+      ],
+      distractors: ['how-much', 'receipt'],
+    },
+    'insert-card': { kind: 'line', expressionId: 'insert-card-heard', next: 'enjoy' },
+    enjoy: { kind: 'line', expressionId: 'enjoy-heard', next: 'thanks' },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank them.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      // 잘 먹었습니다 is said after the meal, not before it.
+      distractors: ['after-meal', 'sorry', 'goodbye-leaving'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
+// Take a taxi: the original taxi script with the chatter cut (no traffic, fare or receipt). Greet the driver, show the
+// address, catch that they'll take you, then either ask how long it takes or go straight to being asked where to stop.
+// The greeting and thanks are the same Start Here ids. No goodbye is graded: either 안녕히 can be heard getting out of a
+// taxi, since both of you are leaving.
+const takeATaxi: Conversation = {
+  id: 'ko-take-taxi',
+  essentials: true,
+  topic: 'transport',
+  title: 'Take a taxi',
+  setting: 'You get into a taxi with your destination open on your phone.',
+  role: 'the driver',
+  start: 'greet',
+  turns: {
+    greet: {
+      kind: 'reply',
+      intent: 'Greet the driver.',
+      accepted: [{ expressionId: 'hello', next: 'where-to' }],
+      distractors: ['goodbye-leaving', 'goodbye-staying', 'sorry'],
+    },
+    'where-to': { kind: 'line', expressionId: 'where-to-heard', next: 'destination' },
+    destination: {
+      kind: 'reply',
+      intent: 'Show the address and ask to go there.',
+      accepted: [
+        { expressionId: 'to-this-address', next: 'certainly' },
+        // Naming the place works too, but it isn't showing the address.
+        { expressionId: 'to-seoul-station', next: 'certainly' },
+      ],
+      // 여기서 세워 주세요 ends the ride; 여기 어떻게 가요? asks for directions to walk.
+      distractors: ['stop-here', 'how-do-i-get-here'],
+    },
+    certainly: { kind: 'line', expressionId: 'certainly-heard', next: 'confirm' },
+    confirm: {
+      kind: 'catch',
+      expressionId: 'certainly-heard',
+      question: 'What did the driver say?',
+      answer: 'Certainly.',
+      wrong: ['Where to?', 'Where shall I drop you off?', 'It takes about twenty minutes.'],
+      next: 'ride',
+    },
+    ride: {
+      kind: 'variant',
+      options: [
+        { weight: 1, next: 'ask-eta' },
+        { weight: 1, next: 'drop-off' },
+      ],
+    },
+
+    // You ask how long it takes.
+    'ask-eta': {
+      kind: 'reply',
+      intent: 'Ask how long it takes.',
+      accepted: [{ expressionId: 'how-long', next: 'eta' }],
+      // 얼마예요? asks the price; 멀어요? only asks whether it's far.
+      distractors: ['how-much', 'is-it-far', 'where-is-it'],
+    },
+    eta: { kind: 'line', expressionId: 'twenty-minutes-heard', next: 'eta-catch' },
+    'eta-catch': {
+      kind: 'catch',
+      expressionId: 'twenty-minutes-heard',
+      question: 'How long will it take?',
+      answer: 'About 20 minutes',
+      wrong: ['About 2 minutes', 'About 12 minutes', 'About 2 hours'],
+      next: 'drop-off',
+    },
+
+    // Either way, the driver asks where to stop.
+    'drop-off': { kind: 'line', expressionId: 'drop-off-heard', next: 'stop' },
+    stop: {
+      kind: 'reply',
+      intent: 'Ask them to stop here.',
+      accepted: [
+        { expressionId: 'stop-here', next: 'stopping' },
+        // Pointing: 저기 alone says where.
+        { expressionId: 'over-there', next: 'stopping' },
+      ],
+      // 쭉 가세요 is "keep going"; 여기 있어요 hands something over.
+      distractors: ['go-straight', 'here-you-are'],
+    },
+    stopping: { kind: 'line', expressionId: 'certainly-heard', next: 'thanks' },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank the driver.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      // 죄송합니다 shares the -합니다 ending; 괜찮아요 turns something down.
+      distractors: ['sorry', 'hello', 'its-okay'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
+// Check in at a hotel: the original hotel-check-in script, cut to the reservation, the passport, the room and the
+// check-out time (no breakfast or elevator). The one Variant is whether the room is ready. If you arrive early, you
+// hear check-in starts at three and ask them to keep your luggage; that is the one beat taken from hotel-check-out.
+// Times are native hours (세 시, 열한 시) and the room is Sino-Korean (칠 층, 칠백삼 호), as in Numbers. Every staff
+// line is a Heard Expression, so it is never a Reply. The greeting and thanks are the same Start Here ids.
+const checkInAtAHotel: Conversation = {
+  id: 'ko-hotel-check-in',
+  essentials: true,
+  topic: 'hotel',
+  title: 'Check in at a hotel',
+  setting: 'You reach the front desk with your booking and passport.',
+  role: 'the receptionist',
+  start: 'welcome',
+  turns: {
+    welcome: { kind: 'line', expressionId: 'hello-formal-heard', next: 'greet' },
+    greet: {
+      kind: 'reply',
+      intent: 'Greet the receptionist.',
+      accepted: [{ expressionId: 'hello', next: 'check-in' }],
+      distractors: ['goodbye-leaving', 'goodbye-staying', 'sorry'],
+    },
+    'check-in': {
+      kind: 'reply',
+      intent: 'Say you’d like to check in.',
+      accepted: [
+        { expressionId: 'check-in', next: 'reservation' },
+        // Leading with the booking works too: the receptionist goes straight to your passport.
+        { expressionId: 'have-reservation', next: 'passport' },
+      ],
+      // 체크아웃할게요 is the opposite; 체크아웃 몇 시예요? only asks a time.
+      distractors: ['check-out', 'checkout-time'],
+    },
+    reservation: { kind: 'line', expressionId: 'reservation-heard', next: 'booked' },
+    booked: {
+      kind: 'reply',
+      intent: 'Say you have a reservation.',
+      accepted: [
+        { expressionId: 'have-reservation', next: 'passport' },
+        { expressionId: 'yes', next: 'passport' },
+      ],
+      // 아니요 and 괜찮아요 both say no.
+      distractors: ['no', 'its-okay'],
+    },
+    passport: { kind: 'line', expressionId: 'passport-heard', next: 'passport-catch' },
+    'passport-catch': {
+      kind: 'catch',
+      expressionId: 'passport-heard',
+      question: 'What does the receptionist ask for?',
+      answer: 'Your passport',
+      wrong: ['Your booking', 'Your credit card', 'Your room number'],
+      next: 'hand-over',
+    },
+    'hand-over': {
+      kind: 'reply',
+      intent: 'Hand over your passport.',
+      accepted: [
+        { expressionId: 'here-you-are', next: 'ready' },
+        // 네 also means "here you go".
+        { expressionId: 'yes', next: 'ready' },
+      ],
+      // 주세요 asks for something rather than giving it.
+      distractors: ['give-me-please', 'no'],
+    },
+    ready: {
+      kind: 'variant',
+      options: [
+        { weight: 1, next: 'room' },
+        { weight: 1, next: 'from-three' },
+      ],
+    },
+
+    // The room is ready.
+    room: { kind: 'line', expressionId: 'room-heard', next: 'room-catch' },
+    'room-catch': {
+      kind: 'catch',
+      expressionId: 'room-heard',
+      question: 'Which room?',
+      answer: 'Room 703, 7th floor',
+      wrong: ['Room 307, 3rd floor', 'Room 730, 7th floor', 'Room 1703, 17th floor'],
+      next: 'checkout',
+    },
+
+    // You're early: leave your luggage until check-in.
+    'from-three': { kind: 'line', expressionId: 'checkin-from-three-heard', next: 'from-three-catch' },
+    'from-three-catch': {
+      kind: 'catch',
+      expressionId: 'checkin-from-three-heard',
+      question: 'When can you check in?',
+      answer: 'From 3 o’clock',
+      wrong: ['From 4 o’clock', 'From 10 o’clock', 'In 30 minutes'],
+      next: 'luggage',
+    },
+    luggage: {
+      kind: 'reply',
+      intent: 'Ask them to keep your luggage.',
+      accepted: [{ expressionId: 'keep-luggage', next: 'tag' }],
+      distractors: ['check-out', 'checkout-time', 'have-reservation'],
+    },
+    tag: { kind: 'line', expressionId: 'luggage-tag-heard', next: 'checkout' },
+
+    // Either way, ask when you have to leave.
+    checkout: {
+      kind: 'reply',
+      intent: 'Ask what time check-out is.',
+      accepted: [{ expressionId: 'checkout-time', next: 'checkout-answer' }],
+      // 체크아웃할게요 checks you out now; 얼마나 걸려요? and 얼마예요? ask how long and how much.
+      distractors: ['check-out', 'how-long', 'how-much'],
+    },
+    'checkout-answer': { kind: 'line', expressionId: 'checkout-heard', next: 'checkout-catch' },
+    'checkout-catch': {
+      kind: 'catch',
+      expressionId: 'checkout-heard',
+      question: 'Check-out is at…',
+      answer: '11 o’clock',
+      wrong: ['1 o’clock', '10 o’clock', '12 o’clock'],
+      next: 'thanks',
+    },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank the receptionist.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      distractors: ['sorry', 'hello', 'its-okay'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
+// Ask for help at a pharmacy: communication only, never medical advice. Built from the original pharmacy script, cut
+// to asking for help, one symptom, how long and asking the pharmacist to repeat. It has no allergy line, dosage line,
+// drug name or price: the allergy check and any safety wording wait for a recorded native review (see
+// .scratch/lingo-lite-travel-essentials/pharmacy-safety-review.md and src/foundations/safety.ts). The one Variant is
+// whether you catch "Since when?" the first time; if not, you ask the pharmacist to say it again. Every staff line is a
+// Heard Expression, so it is never a Reply. The thanks and the repair phrases are the same Start Here ids.
+const askForHelpAtAPharmacy: Conversation = {
+  id: 'ko-pharmacy-help',
+  essentials: true,
+  topic: 'health',
+  title: 'Ask for help at a pharmacy',
+  setting: 'You’ve had a headache since yesterday and walk into a pharmacy. Practise explaining it; the pharmacist takes it from there.',
+  role: 'the pharmacist',
+  start: 'welcome',
+  turns: {
+    welcome: { kind: 'line', expressionId: 'welcome-heard', next: 'ask' },
+    ask: {
+      kind: 'reply',
+      intent: 'Ask the pharmacist for help.',
+      accepted: [
+        { expressionId: 'help-me-please', next: 'problem' },
+        // Getting their attention works too: they ask what the problem is.
+        { expressionId: 'excuse-me-attention', next: 'problem' },
+      ],
+      // An apology, a goodbye and 괜찮아요 ("I'm fine") don't ask for anything.
+      distractors: ['sorry', 'goodbye-staying', 'its-okay'],
+    },
+    problem: { kind: 'line', expressionId: 'problem-heard', next: 'symptom' },
+    symptom: {
+      kind: 'reply',
+      intent: 'Say you have a headache.',
+      accepted: [
+        { expressionId: 'headache', next: 'since-when' },
+        // 아파요 alone is vague: the pharmacist asks where.
+        { expressionId: 'it-hurts', next: 'where-hurts' },
+      ],
+      // The other symptoms are near misses: not what you have.
+      distractors: ['stomach-ache', 'fever'],
+    },
+    'where-hurts': { kind: 'line', expressionId: 'where-hurts-heard', next: 'head' },
+    head: {
+      kind: 'reply',
+      intent: 'Say your head hurts.',
+      accepted: [{ expressionId: 'headache', next: 'since-when' }],
+      // A second 아파요 still doesn't say where.
+      distractors: ['stomach-ache', 'fever', 'it-hurts'],
+    },
+    'since-when': { kind: 'line', expressionId: 'since-when-heard', next: 'caught' },
+    caught: {
+      kind: 'variant',
+      options: [
+        { weight: 1, next: 'since-catch' },
+        { weight: 1, next: 'repeat' },
+      ],
+    },
+
+    // You didn't catch it: ask them to say it again.
+    repeat: {
+      kind: 'reply',
+      intent: 'You didn’t catch that. Ask the pharmacist to say it again.',
+      accepted: [
+        { expressionId: 'once-more', next: 'again' },
+        { expressionId: 'slowly-please', next: 'again' },
+      ],
+      // Thanks, 괜찮아요 and 아니요 don't ask for anything again.
+      distractors: ['thank-you', 'its-okay', 'no'],
+    },
+    again: { kind: 'line', expressionId: 'since-when-heard', next: 'since-catch' },
+
+    'since-catch': {
+      kind: 'catch',
+      expressionId: 'since-when-heard',
+      question: 'What does the pharmacist ask?',
+      answer: 'Since when you’ve been unwell',
+      wrong: ['Where it hurts', 'What the problem is', 'Whether you need a bag'],
+      next: 'since',
+    },
+    since: {
+      kind: 'reply',
+      intent: 'Say since yesterday.',
+      accepted: [
+        { expressionId: 'since-yesterday', next: 'noted' },
+        // 어제 alone answers "since when?" too.
+        { expressionId: 'yesterday', next: 'noted' },
+      ],
+      distractors: ['today', 'tomorrow'],
+    },
+    noted: { kind: 'line', expressionId: 'certainly-heard', next: 'thanks' },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank the pharmacist.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      distractors: ['sorry', 'hello', 'its-okay'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
+// Buy and pay at a shop: the checkout accepted in the private preview (Ticket 03, `ko-shop-and-pay` in
+// src/train/checkout.ts), ported Turn for Turn under its own app identity. It reuses the convenience-store total and card
+// instruction, and market-stall's cash-only response. The one Variant is whether the shop takes cards. Guided play asks
+// for the card question; Free play also accepts going straight to cash. The thanks is the same Start Here id. Every
+// staff line is a Heard Expression, so it is never a Reply.
+const buyAndPayAtAShop: Conversation = {
+  id: 'ko-shop-pay',
+  essentials: true,
+  topic: 'shopping',
+  title: 'Buy and pay at a shop',
+  setting: 'Your items are on the counter. Listen for the total, pay and thank the clerk.',
+  role: 'the clerk',
+  start: 'total',
+  turns: {
+    total: { kind: 'line', expressionId: 'price-4500-heard', next: 'amount' },
+    amount: {
+      kind: 'catch',
+      expressionId: 'price-4500-heard',
+      question: 'How much is the total?',
+      answer: '4,500 won',
+      wrong: ['5,400 won', '4,050 won', '45,000 won'],
+      next: 'pay',
+    },
+    pay: {
+      kind: 'reply',
+      intent: 'Ask if you can pay by card.',
+      accepted: [
+        { expressionId: 'card-ok', next: 'policy' },
+        // Paying in cash straight away works too, but it isn't asking about the card.
+        { expressionId: 'pay-cash', next: 'thanks' },
+      ],
+      distractors: ['how-much', 'receipt'],
+    },
+    policy: {
+      kind: 'variant',
+      options: [
+        { weight: 1, next: 'insert' },
+        { weight: 1, next: 'cashOnly' },
+      ],
+    },
+    insert: { kind: 'line', expressionId: 'insert-card-heard', next: 'thanks' },
+    // Turn ids are kept from the preview, so the port can be checked Turn for Turn.
+    cashOnly: { kind: 'line', expressionId: 'cash-only-heard', next: 'cash' },
+    cash: {
+      kind: 'reply',
+      intent: "Say you'll pay in cash.",
+      accepted: [{ expressionId: 'pay-cash', next: 'thanks' }],
+      // The card was just refused; a receipt or the price doesn't pay.
+      distractors: ['card-ok', 'receipt', 'how-much'],
+    },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank the clerk after paying.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      distractors: ['card-ok', 'pay-cash', 'how-much'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
+// Find the right train or exit: the station exchange accepted in the private preview (Ticket 02, `ko-train-preview` in
+// src/train/content.ts), ported Turn for Turn under its own app identity. It adapts the station question, directions
+// and Catch from asking-the-way, then closes with the Start Here thanks. Which line and which exit are taught in the
+// unit and found in lookup; the original numbered exit Line from subway stays outside the approved cut.
+const findTheRightTrainOrExit: Conversation = {
+  id: 'ko-train-exit',
+  essentials: true,
+  topic: 'directions',
+  title: 'Find the right train or exit',
+  setting: 'You stop a passer-by on your way to the train.',
+  role: 'the passer-by',
+  start: 'ask',
+  turns: {
+    ask: {
+      kind: 'reply',
+      intent: 'Ask where the subway station is.',
+      accepted: [{ expressionId: 'station-where', next: 'directions' }],
+      // Each asks something you'd only ask once you're inside the station.
+      distractors: ['which-exit', 'which-line', 'where-transfer'],
+    },
+    directions: { kind: 'line', expressionId: 'go-straight-right-heard', next: 'catch' },
+    catch: {
+      kind: 'catch',
+      expressionId: 'go-straight-right-heard',
+      question: 'Which way?',
+      answer: 'Straight, then right at the intersection',
+      wrong: ['Right, then straight', 'Straight, then left', 'Back the way you came'],
+      next: 'thanks',
+    },
+    thanks: {
+      kind: 'reply',
+      intent: 'Thank them for their help.',
+      accepted: [{ expressionId: 'thank-you', next: 'end' }],
+      // The repair phrases ask for the directions again instead.
+      distractors: ['pardon', 'slowly-please', 'speak-english'],
+    },
+    end: { kind: 'end' },
+  },
+}
+
+/** The six Essentials Conversations, listed in Practice in Start Here order. */
+export const essentials: Conversation[] = [
+  orderFoodOrDrinks,
+  buyAndPayAtAShop,
+  findTheRightTrainOrExit,
+  takeATaxi,
+  checkInAtAHotel,
+  askForHelpAtAPharmacy,
+]
+
+/**
+ * The 14 original scripts. Kept as editorial source with their Clips and any stored run or schedule, but retired from
+ * the product: none is listed, opened, played, due or counted (src/catalog/publicConversations.ts).
+ */
 export const conversations: Conversation[] = [
   convenienceStore,
   cafe,
@@ -1131,3 +1672,6 @@ export const conversations: Conversation[] = [
   pharmacy,
   hotelCheckOut,
 ]
+
+/** Every Conversation in the source: Essentials, then the retired original scripts. Only Essentials can be opened. */
+export const allConversations: Conversation[] = [...essentials, ...conversations]

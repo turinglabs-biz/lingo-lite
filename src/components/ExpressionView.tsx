@@ -1,4 +1,5 @@
 import type { Expression } from '../catalog/index.ts'
+import { targetLang } from '../packs/active.ts'
 import { useSettings } from '../settings.ts'
 
 /** An Expression as the learner sees it: Romanization prominent, Hangul subtle (or swapped in Settings). */
@@ -7,7 +8,7 @@ export function ExpressionView({
   showEnglish = true,
   size = 'large',
 }: {
-  expression: Expression
+  expression: Pick<Expression, 'english' | 'hangul' | 'romanization' | 'usageNote' | 'heard'>
   showEnglish?: boolean
   size?: 'large' | 'medium' | 'compact'
 }) {
@@ -16,10 +17,10 @@ export function ExpressionView({
   const secondary = hangulFirst ? expression.romanization : expression.hangul
   return (
     <div className={`expression ${size}`}>
-      <div className="primary" lang={hangulFirst ? 'ko' : undefined}>
+      <div className="primary" lang={hangulFirst ? targetLang() : undefined}>
         {primary}
       </div>
-      <div className="secondary" lang={hangulFirst ? undefined : 'ko'}>
+      <div className="secondary" lang={hangulFirst ? undefined : targetLang()}>
         {secondary}
       </div>
       {showEnglish && (

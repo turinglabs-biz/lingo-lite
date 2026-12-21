@@ -1,22 +1,24 @@
+/* Colors follow the public landing's departures board (src/welcome/welcome.css): charcoal, ivory and amber on cool
+   grey, never green. Only the values below changed with it; layout, navigation and controls are as they were. */
 :root {
-  --bg: #f6f5f9;
+  --bg: #eef0f3;
   --surface: #ffffff;
-  --text: #1c1826;
-  --muted: #625c70;
-  --line: #e0dce8;
-  --accent: #5b3f8c;
-  --accent-soft: #ece6f5;
-  --on-accent: #ffffff;
+  --text: #202328;
+  --muted: #5a606b;
+  --line: #d6d9df;
+  --accent: #2b2f36;
+  --accent-soft: #e2e4e9;
+  --on-accent: #fff9e9;
   --seal: #b3402c;
   --seal-soft: #f7e4df;
-  --gold: #c48a12;
+  --gold: #9a6200;
   --radius: 14px;
   --tabs-height: 62px;
-  --heat-0: #e9e6ee;
-  --heat-1: #d3c6e8;
-  --heat-2: #a98fd1;
-  --heat-3: #7d5fb3;
-  --heat-4: #5b3f8c;
+  --heat-0: #e3e5e9;
+  --heat-1: #f6dca6;
+  --heat-2: #f0bb5a;
+  --heat-3: #c98a1e;
+  --heat-4: #8a5800;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -27,22 +29,22 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #13111a;
-    --surface: #1c1924;
-    --text: #e9e6ef;
-    --muted: #9d96ab;
-    --line: #2e2a38;
-    --accent: #b39ddb;
-    --accent-soft: #2a2238;
-    --on-accent: #1a1226;
+    --bg: #16181c;
+    --surface: #202328;
+    --text: #eceef1;
+    --muted: #a3a9b3;
+    --line: #30343b;
+    --accent: #ffbd52;
+    --accent-soft: #2c3038;
+    --on-accent: #1b1e23;
     --seal: #f08a73;
     --seal-soft: #3b221c;
-    --gold: #e7b546;
-    --heat-0: #221e2a;
-    --heat-1: #352a4a;
-    --heat-2: #533f78;
-    --heat-3: #7d5fb3;
-    --heat-4: #b39ddb;
+    --gold: #ffbd52;
+    --heat-0: #22252b;
+    --heat-1: #4a3a1c;
+    --heat-2: #7a5a1f;
+    --heat-3: #c08a2c;
+    --heat-4: #ffbd52;
   }
 }
 
@@ -650,6 +652,26 @@ h2 {
 .show-en {
   font-size: 1.1rem;
 }
+/* A destination added to the taxi card: large enough for the driver to read from the front seat. */
+.show-destination {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 420px);
+}
+.show-destination textarea {
+  font: inherit;
+  font-size: 1.1rem;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.show .show-address {
+  font-size: clamp(1.5rem, 7vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 
 /* Stats */
 .stat-grid.two {
@@ -1219,4 +1241,206 @@ h2 {
 .status-label.fluent {
   color: var(--gold);
   border-color: var(--gold);
+}
+
+/* Start Here uses the same rows, playback controls and tabs as Topics and Phrasebook. */
+.foundation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.foundation h1, .foundation p {
+  margin: 0;
+}
+.foundation > .row-main, .foundation summary {
+  color: var(--accent);
+  font-weight: 600;
+  min-height: 44px;
+}
+.foundation-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.foundation-copy .small {
+  margin-bottom: 5px;
+}
+.foundation details {
+  border-top: 1px solid var(--line);
+}
+.foundation summary {
+  cursor: pointer;
+  padding: 14px 0;
+}
+.foundation details .list {
+  margin: 12px 0;
+}
+.foundation-show {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  overscroll-behavior: contain;
+  background: var(--surface);
+}
+.foundation-show .show {
+  min-height: calc(100dvh - 76px);
+}
+.foundation-show .secondary-action {
+  display: block;
+  width: min(90%, 420px);
+  margin: 0 auto;
+}
+.number-sections, .number-navigation {
+  display: flex;
+  gap: 6px;
+}
+.number-sections {
+  flex-wrap: wrap;
+}
+.number-sections .chip {
+  min-height: 44px;
+}
+.number-navigation .secondary-action {
+  padding: 12px 6px;
+  font-size: 1rem;
+}
+.number-navigation button:disabled {
+  opacity: 0.5;
+}
+
+/* A grouped lookup result (For here / To go): one card holding each form and what you may hear. */
+.cluster {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.cluster h3, .cluster p {
+  margin: 0;
+}
+.cluster h3 {
+  font-size: 1rem;
+}
+
+/* Help (Ticket 09): one tap from every screen. The button is fixed at the top right, in the space the headers leave
+   for it, so it stays reachable when a lesson or Conversation scrolls. */
+.help-button {
+  position: fixed;
+  z-index: 20;
+  top: calc(8px + env(safe-area-inset-top));
+  right: max(12px, calc((100vw - 560px) / 2 + 12px));
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+.help-button svg {
+  width: 20px;
+  height: 20px;
+}
+/* The space kept clear for Help grows with the text size, as the button's label does (about 55px plus 2rem wide). With
+   large text the header's badges wrap under the brand rather than run under Help. */
+.app-header,
+.session-head {
+  padding-right: calc(60px + 2.2rem);
+  min-height: 44px;
+}
+.app-header {
+  padding-right: calc(76px + 2.2rem);
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.help {
+  width: 100%;
+  max-width: 560px;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: var(--bg);
+  overscroll-behavior: contain;
+}
+.help::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+.help-body {
+  padding: calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+}
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.help-head h2 {
+  font-size: 1.6rem;
+  margin: 0;
+}
+.help-head h2:focus {
+  outline: none;
+}
+.help-close {
+  width: auto;
+  padding: 10px 18px;
+  font-size: 1rem;
+}
+.help .group h3 {
+  font-size: 1rem;
+  margin: 18px 0 8px;
+}
+.help-scope {
+  margin-top: 20px;
+}
+/* A show card with a Back button under it, reachable without scrolling. */
+.show-frame .show {
+  min-height: calc(100dvh - 76px);
+}
+.show-frame > .secondary-action {
+  display: block;
+  width: min(90%, 420px);
+  margin: 0 auto 16px;
+}
+.app .show-frame .show {
+  min-height: calc(100dvh - 76px - var(--tabs-height) - 54px);
+}
+
+/* Quick Phrases: the pinned high-value phrases under the search, repair first. */
+.quick h2 {
+  margin: 16px 0 8px;
+}
+.pins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pin {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: left;
+}
+.heard-results h2 {
+  color: var(--muted);
 }

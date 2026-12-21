@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { illustrationSiblings } from '../../catalog/illustrations.ts'
 import { playClip } from '../audio/player.ts'
 import { catalog, expressionById } from '../catalog/index.ts'
+import { learnCatalog } from '../catalog/inventory.ts'
+import { activePack } from '../packs/active.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
 import { Illustration } from '../components/Illustration.tsx'
 import { PlayButtons } from '../components/PlayButtons.tsx'
@@ -32,8 +34,10 @@ function useOptions(expressionId: string, introduced: Set<string>, fixed: string
   // offered, and neither are the answer's Illustration siblings (they would also be correct). Korean options (Speak,
   // See) never include a Heard Expression.
   const [options] = useState(() => {
-    const excluded = new Set([...illustrationSiblings(expressionId), ...ignored, ...(korean ? HEARD_IDS : [])])
-    return fixed ?? choiceOptions(expressionById.get(expressionId)!, catalog, excluded, introduced)
+    const siblings = activePack() ? [] : illustrationSiblings(expressionId)
+    const excluded = new Set([...siblings, ...ignored, ...(korean ? HEARD_IDS : [])])
+    // Options come from the course (src/catalog/inventory.ts) only: omitted and withheld Expressions are never offered.
+    return fixed ?? choiceOptions(expressionById.get(expressionId)!, learnCatalog, excluded, introduced)
   })
   return options
 }
@@ -96,7 +100,7 @@ export function SpeakQuestion({ expressionId, introduced, options: fixed, onAnsw
   const [stage, setStage] = useState<'recall' | 'pick' | 'done'>('recall')
   return (
     <>
-      <Prompt label="Say it in Korean" expressionId={expressionId}>
+      <Prompt label={activePack() ? 'Say it' : 'Say it in Korean'} expressionId={expressionId}>
         <p className="english-prompt">{e.english}</p>
         {e.usageNote && <p className="muted small">{e.usageNote}</p>}
       </Prompt>

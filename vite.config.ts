@@ -1,10 +1,22 @@
+import { publishedFoundations } from './scripts/foundation-review.ts'
+import { labDescriptor } from './scripts/lab-pack.ts'
 import { statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
+/** Private packs a build may list, by id. */
+function privatePacks(ids: string | undefined) {
+  const known = { lab: labDescriptor }
+  return (ids ?? '').split(',').filter(Boolean).map((id) => {
+    if (!(id in known)) throw new Error(`Unknown private pack ${id}`)
+    return known[id as keyof typeof known]
+  })
+}
+
 export default defineConfig({
+  envDir: false,
   build: {
     rollupOptions: {
       // The app, and the landing page new visitors see first (src/welcome/).
@@ -12,6 +24,10 @@ export default defineConfig({
     },
   },
   define: {
+    __FOUNDATION_TERMS__: JSON.stringify(publishedFoundations()),
+    // Downloadable language packs. Production lists none (Korean is built in); a private test build lists the Lab pack
+    // with LINGO_PRIVATE_PACKS=lab (npm run build:packs). The pack's files are never part of any build.
+    __PRIVATE_PACKS__: JSON.stringify(privatePacks(process.env.LINGO_PRIVATE_PACKS)),
     // The Echo lab shows the speech engine's size before it downloads it (src/echo/store.ts).
     __ECHO_ENGINE_BYTES__: statSync('node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm').size,
   },
@@ -27,8 +43,9 @@ export default defineConfig({
         name: 'Lingo Lite',
         short_name: 'Lingo Lite',
         description: 'The few hundred Korean expressions a traveller actually needs.',
-        theme_color: '#5b3f8c',
-        background_color: '#f6f5f9',
+        // The landing-aligned palette (src/styles.css). The icons are unchanged, so nobody has to reinstall.
+        theme_color: '#eef0f3',
+        background_color: '#eef0f3',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '.',
@@ -42,7 +59,10 @@ export default defineConfig({
         // Precache everything, including every Clip, so the app works fully offline after the first load.
         globPatterns: ['**/*.{js,css,html,svg,png,mp3,webmanifest}'],
         // Echo's model and engine are downloaded only when the learner turns Echo on (ADR 0004).
-        globIgnores: ['models/**', '**/*.wasm', '**/*.onnx'],
+        // A language pack other than Korean is never precached: it downloads on request into its own cache.
+        globIgnores: ['models/**', '**/*.wasm', '**/*.onnx', 'packs/**'],
+        // Serves those packs from their caches, offline too (public/pack-sw.js).
+        importScripts: ['pack-sw.js'],
         navigateFallbackDenylist: [/^\/welcome/],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },

@@ -42,6 +42,17 @@ npm run audio:check  # verify every Expression has all 4 Clips
 npm run voice-test   # regenerate the voice comparison page in voice-test/ (gitignored)
 ```
 
+## Language packs
+
+Korean is built in and installed with the app, as before. Any other pack is downloaded on request from Settings → Language into its own versioned cache, keeps its Progress in its own database, and can be chosen only once its download has passed its checks (`src/packs/`, ADR 0007). Stats count every pack together. Production lists no other pack.
+
+The only other pack today is the private **Lab test pack** (`scripts/lab-pack.ts`): synthetic text such as `LAB·HELLO`, generated tones instead of speech, and Korean's own local ids on purpose. It exists only in a private build, never in `dist/`:
+
+```sh
+npm run build:packs          # dist-packs/ (gitignored): the app listing the Lab pack, with its files beside it
+npm run test:packs:browser   # download, interruption and retry, offline switching and shared Stats in Chromium
+```
+
 ## Echo
 
 Echo lets a learner say an Expression right after hearing its Clip and shows an Echo score: how close their sounds were, where 100% is as close as the app's own Voices. It runs entirely on the phone and works offline (ADR 0004; spec and tickets in [`.scratch/echo/`](.scratch/echo)).

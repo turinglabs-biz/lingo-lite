@@ -1,11 +1,15 @@
+import { Foundations } from './foundations/Foundations.tsx'
+import type { Lesson } from './foundations/course.ts'
 import { useState } from 'react'
 import { stopClip } from './audio/player.ts'
 import type { TopicId } from './catalog/index.ts'
 import { dueCards, focusQueue, nextBatch, REVIEW_SESSION_SIZE, topicBatch } from './domain/progress.ts'
 import type { DirectionCard } from './domain/types.ts'
 import { EchoLab } from './echo/lab/EchoLab.tsx'
+import { HelpProvider } from './help/Help.tsx'
 import { FocusPage } from './screens/FocusPage.tsx'
 import { useProgress } from './progress/useProgress.ts'
+import { useSharedStats } from './packs/useSharedStats.ts'
 import { Home } from './screens/Home.tsx'
 import { Phrasebook } from './screens/Phrasebook.tsx'
 import { SettingsScreen } from './screens/Settings.tsx'
@@ -35,9 +39,21 @@ type Active =
   | { kind: 'summary'; data: SummaryData }
   | null
 
+/** Help wraps every screen, so it is one tap away everywhere and never unmounts the screen it opens over. */
 export function App() {
+  return (
+    <HelpProvider>
+      <Screens />
+    </HelpProvider>
+  )
+}
+
+function Screens() {
   const progress = useProgress()
+  // Streak, XP and the Stats totals count every pack: switching language never filters or resets them.
+  const shared = useSharedStats(progress)
   const [tab, setTab] = useState<TabId>('home')
+  const [lesson, openLesson] = useState<Lesson>()
   const [phrasebookTopic, setPhrasebookTopic] = useState<TopicId | null>(null)
   const [active, setActive] = useState<Active>(null)
   const [echoLab, setEchoLab] = useState(false)
@@ -45,7 +61,10 @@ export function App() {
   const [conversationsPage, setConversationsPage] = useState(false)
   const [openConversation, setOpenConversation] = useState<string | null>(null)
 
-  if (!progress) return <div className="app loading" />
+  // The app opens once this pack's Progress and the shared totals are both read, so the Streak, XP and Learned never
+  // flash the active pack's numbers alone. With Korean as the only pack, the shared read adds no database.
+  if (!progress || !shared) return <div className="app loading" />
+  const { streak, xp } = shared
 
   // Sessions are built only from Expressions that aren't Ignored.
   const startLearn = () =>
@@ -61,7 +80,7 @@ export function App() {
   const endSession = (summary: Omit<SummaryData, 'streak'> | null) => {
     stopClip()
     // Streak includes today's session once it is finished.
-    setActive(summary ? { kind: 'summary', data: { ...summary, streak: Math.max(progress.streak.current, 1) } } : null)
+    setActive(summary ? { kind: 'summary', data: { ...summary, streak: Math.max(streak.current, 1) } } : null)
   }
 
   if (echoLab) return <EchoLab onClose={() => setEchoLab(false)} />
@@ -72,7 +91,7 @@ export function App() {
   if (active?.kind === 'summary')
     return (
       <SessionSummary
-        data={{ ...active.data, streak: Math.max(progress.streak.current, active.data.streak) }}
+        data={{ ...active.data, streak: Math.max(streak.current, active.data.streak) }}
         onDone={() => setActive(null)}
       />
     )
@@ -101,17 +120,24 @@ export function App() {
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.3 1.6 1.8 2.3 1.8C11 7.5 11.3 5 12 3z" fill="currentColor" />
             </svg>
-            {progress.streak.current}
+            {streak.current}
           </span>
           <span className="badge xp" title="XP">
-            {progress.xp} XP
+            {xp} XP
           </span>
         </span>
       </header>
       <main>
-        {tab === 'home' && <Home progress={progress} onReview={startReview} onLearn={startLearn} onFocus={() => setFocusPage(true)} onConversations={() => setConversationsPage(true)} />}
-        {tab === 'topics' && (
+        {lesson && (
+          <Foundations key={lesson.id} lesson={lesson} completed={progress.foundations}
+            open={openLesson} close={() => openLesson(undefined)}
+            // The Conversation opens over the unit; leaving it comes back here.
+            practise={(id) => { setOpenConversation(id); setConversationsPage(true) }} />
+        )}
+        {!lesson && tab === 'home' && <Home openLesson={openLesson} progress={progress} phrasesLearned={shared.phrasesLearned} onReview={startReview} onLearn={startLearn} onFocus={() => setFocusPage(true)} onConversations={() => setConversationsPage(true)} />}
+        {!lesson && tab === 'topics' && (
           <Topics
+            openLesson={openLesson}
             progress={progress}
             onOpen={(t) => {
               setPhrasebookTopic(t)
@@ -121,12 +147,12 @@ export function App() {
           />
         )}
         {tab === 'phrasebook' && <Phrasebook topic={phrasebookTopic} onTopicChange={setPhrasebookTopic} />}
-        {tab === 'stats' && <Stats progress={progress} />}
+        {tab === 'stats' && <Stats progress={progress} shared={shared} />}
         {tab === 'settings' && <SettingsScreen onOpenEchoLab={() => setEchoLab(true)} />}
       </main>
       <nav className="tabs">
         {TABS.map((t) => (
-          <button key={t.id} type="button" className={t.id === tab ? 'active' : ''} onClick={() => setTab(t.id)}>
+          <button key={t.id} type="button" className={t.id === tab ? 'active' : ''} onClick={() => { openLesson(undefined); setTab(t.id) }}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={t.icon} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

@@ -37,6 +37,24 @@ export interface Conversation {
   role: string
   start: TurnId
   turns: Record<TurnId, Turn>
+  /**
+   * An Essentials Conversation: playable without Prepare (no Expression need be introduced first), Guided play
+   * accepts only the intended Reply, and wrong options come only from the authored distractors.
+   */
+  essentials?: true
+}
+
+type Reply = Extract<Turn, { kind: 'reply' }>
+
+/**
+ * The Reply as a mode checks it. Free play accepts every authored Reply. In an Essentials Conversation, Guided play
+ * accepts only the intended one, and the other accepted Replies become wrong options: a socially plausible answer
+ * that doesn't do what the intent asks (cash when asked to pay by card) is never marked correct.
+ */
+export function forMode(turn: Reply, mode: PlayMode, essentials = true): Reply {
+  if (mode === 'free' || !essentials) return turn
+  const [intended, ...alternatives] = turn.accepted
+  return { ...turn, accepted: [intended], distractors: [...alternatives.map((a) => a.expressionId), ...(turn.distractors ?? [])] }
 }
 
 /** The longest a Conversation may run when every Reply is the intended one. */
@@ -180,6 +198,8 @@ export function validateConversation(c: Conversation, expressions: Map<string, {
         else if (expressions.get(e)!.heard) problems.push(`${at(id)}: ${e} is a Heard Expression, which the learner never says`)
       }
       for (const d of t.distractors ?? []) if (accepted.has(d)) problems.push(`${at(id)}: distractor ${d} is also accepted`)
+      // Essentials never fill options from the Topic, so the authored choices must make four on their own.
+      if (c.essentials && new Set([...accepted, ...(t.distractors ?? [])]).size < 4) problems.push(`${at(id)}: an Essentials Reply needs four authored choices`)
     }
   }
   if (problems.length) return problems
@@ -220,6 +240,8 @@ const replyTurns = (c: Conversation) => Object.values(c.turns).filter((t): t is 
  * played as in Watch: shown, not asked).
  */
 export function canPlay(c: Conversation, introduced: Set<string>, ignored: Set<string>): boolean {
+  // Essentials are taught by their Start Here unit and Watch, which schedule nothing; playing needs no Learn session.
+  if (c.essentials) return true
   return replyTurns(c).every((t) => {
     const usable = t.accepted.filter((a) => !ignored.has(a.expressionId))
     return usable.length === 0 || usable.some((a) => introduced.has(a.expressionId))

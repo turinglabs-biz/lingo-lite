@@ -1,17 +1,24 @@
 /* Lingo Lite landing page. One idea carries it: a phrase is a row of syllables you say, and the page fills them in
    as they're spoken. Unbounded (wide, rounded) sets phrases and headings; Onest sets the reading text. */
 
+/* The station palette approved with the departures board: charcoal, ivory and amber on cool grey. Neutral, never
+   green. The signed-in app uses the same palette (src/styles.css). */
 :root {
-  --paper: #fbfafe;
-  --ink: #1f1535;
-  --muted: #5f5775;
-  --violet: #5b3f8c;
-  --violet-deep: #2b1b4e;
-  --lilac: #ebe5f8;
-  --lilac-line: #d9cef1;
-  --sun: #ffc93c;
-  --on-deep: #f3eefc;
-  --on-deep-muted: #b9aae2;
+  --paper: #eef0f3;
+  --ink: #202328;
+  --muted: #515761;
+  --accent: #2b2f36;
+  --on-accent: #fff9e9;
+  --deep: #1b1e23;
+  --soft: #e1e4e9;
+  --soft-line: #c8cbd1;
+  --amber: #ffbd52;
+  --on-deep: #fff9e9;
+  --on-deep-muted: #bcc1ca;
+  --flap: #393d43;
+  --flap-top: #484c53;
+  --flap-bottom: #2c3036;
+  --flap-bed: #101114;
   --display: 'Unbounded Variable', 'Arial Rounded MT Bold', system-ui, sans-serif;
   --text: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --korean: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
@@ -24,12 +31,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #130d20;
-    --ink: #eee8fa;
-    --muted: #a99fc2;
-    --lilac: #251c3b;
-    --lilac-line: #382c55;
-    --violet-deep: #22153f;
+    --paper: #121418;
+    --ink: #eceef1;
+    --muted: #a6acb6;
+    --accent: #ffbd52;
+    --on-accent: #1b1e23;
+    --soft: #1f2228;
+    --soft-line: #343840;
+    --deep: #0d0f12;
     color-scheme: dark;
   }
 }
@@ -72,8 +81,15 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
+}
+/* On the dark sections, amber. */
+.topbar:not(.solid) :focus-visible,
+.hero :focus-visible,
+.echo :focus-visible,
+.final :focus-visible {
+  outline-color: var(--amber);
 }
 
 /* ---------- Buttons ---------- */
@@ -94,8 +110,8 @@ button {
   white-space: nowrap;
 }
 .button.sun {
-  background: var(--sun);
-  color: var(--violet-deep);
+  background: var(--amber);
+  color: var(--deep);
 }
 .button.large {
   min-height: 60px;
@@ -106,35 +122,8 @@ button {
   min-height: 40px;
   padding: 0 18px;
   font-size: 15px;
-  background: var(--sun);
-  color: var(--violet-deep);
-}
-.button.play {
-  background: var(--on-deep);
-  color: var(--violet-deep);
-}
-.button.ghost {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px rgb(243 238 252 / 0.45);
-}
-.round {
-  display: inline-grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: rgb(243 238 252 / 0.1);
-}
-.round svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  background: var(--amber);
+  color: var(--deep);
 }
 
 /* ---------- Top bar ---------- */
@@ -153,7 +142,7 @@ button {
 .topbar.solid {
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 1px 0 var(--lilac-line);
+  box-shadow: 0 1px 0 var(--soft-line);
 }
 .wordmark {
   font-family: var(--display);
@@ -172,14 +161,16 @@ button {
   min-height: 100svh;
   padding: calc(84px + env(safe-area-inset-top)) var(--edge) 56px;
   background:
-    radial-gradient(120% 80% at 70% 40%, rgb(91 63 140 / 0.55), transparent 70%),
-    var(--violet-deep);
+    radial-gradient(120% 80% at 70% 30%, rgb(255 189 82 / 0.1), transparent 70%),
+    var(--deep);
   color: var(--on-deep);
 }
 .hero-inner {
   position: relative;
   z-index: 1;
   display: grid;
+  /* Never wider than the screen: a long call to action must not stretch the board past it under large text. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   gap: 36px;
   min-height: calc(100svh - 140px - env(safe-area-inset-top));
@@ -193,82 +184,268 @@ button {
   color: var(--on-deep);
 }
 
-.player {
+/* ---------- The departures board ---------- */
+
+.board {
+  --board: #24272d;
+  --board-ink: #202328;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   align-self: center;
-  margin: 0;
+  width: 100%;
+  max-width: 760px;
+  padding: clamp(14px, 4vw, 28px);
+  border-radius: 18px;
+  background: var(--board);
+  box-shadow:
+    inset 0 1px #50545a,
+    0 4px #0b0c0e;
+  color: var(--on-deep);
 }
-.player-meaning {
-  margin-bottom: 14px;
-  font-size: clamp(18px, 1.7vw, 23px);
-  color: var(--on-deep-muted);
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #52565d;
+  color: var(--amber);
+  font: 700 13px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.player-count {
-  min-width: 4.5em;
-  font-size: 15px;
+.board-count {
   font-variant-numeric: tabular-nums;
-  text-align: center;
-  color: var(--on-deep-muted);
+}
+.board-rows {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.board-rows li {
+  margin-top: 14px;
+}
+.board-rows small {
+  display: block;
+  font: 700 12px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c4c7ce;
+}
+.board-line {
+  container-type: inline-size;
+  margin-top: 6px;
+}
+.reels {
+  display: grid;
+  gap: 4px;
+}
+/* One flap per column; the glyph grows with the flap, up to a comfortable size. */
+.reel-line {
+  --gap: 2px;
+  --cell: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  --glyph: min(calc(var(--cell) * 1.45), 34px);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gap);
+  height: calc(var(--glyph) * 1.35);
+  font: 700 var(--glyph) / 1 var(--mono);
+}
+[lang='ko'] .reel-line {
+  --gap: 4px;
+  --glyph: min(calc(var(--cell) * 0.8), 40px);
+  font-family: var(--korean);
+}
+/* Both fixed halves and both sides of the leaf crop the same full-height glyph. */
+.cell {
+  position: relative;
+  min-width: 0;
+  perspective: 110px;
+  border-radius: 3px;
+  background: var(--flap-bed);
+}
+.half,
+.flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 50%;
+}
+.half {
+  overflow: hidden;
+  background-color: var(--flap);
+}
+.upper {
+  border-radius: 3px 3px 0 0;
+  background-image: linear-gradient(var(--flap-top), transparent);
+  box-shadow: inset 0 1px #ffffff26;
+}
+.lower {
+  top: 50%;
+  border-radius: 0 0 3px 3px;
+  background-image: linear-gradient(var(--flap-bottom), transparent);
+  box-shadow: inset 0 -1px #0006;
+}
+.half > span {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: center;
+  height: 200%;
+  color: var(--on-deep);
+}
+.lower > span {
+  top: -100%;
+}
+.cell::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  z-index: 2;
+  height: 1px;
+  background: #08090ba6;
+}
+/* The old top falls towards the viewer. Its reverse lands over the old bottom. */
+.flap {
+  z-index: 1;
+  transform-origin: center bottom;
+  transform-style: preserve-3d;
+  animation: turn var(--step-time) var(--offset) cubic-bezier(0.38, 0.05, 0.67, 0.95) both;
+}
+.flap .half {
+  height: 100%;
+  backface-visibility: hidden;
+}
+.flap .lower {
+  top: 0;
+  transform: rotateX(180deg);
+}
+.flap .half::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #06070a;
+  animation: shade var(--step-time) var(--offset) linear both;
+}
+@keyframes turn {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-180deg);
+  }
+}
+@keyframes shade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+/* Screen readers always read the real text. Reduced motion shows it instead of the flaps. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.static {
+  display: none;
+}
+.board.still .reels,
+.board.still .sr {
+  display: none;
+}
+.board.still .static {
+  display: grid;
+  font: 700 clamp(20px, 5.5vw, 30px) / 1.25 var(--mono);
+  overflow-wrap: anywhere;
+}
+.board.still [lang='ko'] .static {
+  font-family: var(--korean);
+}
+.static > span {
+  grid-area: 1 / 1;
+}
+.static > [aria-hidden='true'] {
+  visibility: hidden;
 }
 
-.phrase {
-  --rest: var(--on-deep);
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(42px, 9.6vw, 148px);
-  line-height: 1;
-  letter-spacing: -0.03em;
+/* Listen and Slow never move: the same place for every phrase. */
+.board-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
+.board-play {
+  min-height: 52px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 12px;
+  background: #e3e5e9;
+  color: var(--board-ink);
+  font-size: 17px;
+  font-weight: 650;
+}
+.board-play:first-child {
+  background: var(--amber);
+}
+.board-play.playing {
+  box-shadow: inset 0 0 0 3px var(--board-ink);
+}
+.board-error {
+  margin: 10px 0 0;
+  color: #ffb9ad;
+  font-size: 16px;
+}
+.board-error:empty {
+  display: none;
+}
+.board-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--on-deep);
+  font-size: 17px;
+  font-weight: 650;
+}
+.board-next span {
+  font-size: 1.5em;
+  line-height: 1;
+}
+@media (hover: hover) {
+  .board-play:hover {
+    filter: brightness(1.06);
+  }
+  .board-next:hover {
+    color: var(--amber);
+  }
+}
+
 .word,
 .syl,
 .hy {
   display: inline-block;
 }
 .syl {
-  background-image: linear-gradient(90deg, var(--sun) calc(var(--fill, 0) * 100%), var(--rest) calc(var(--fill, 0) * 100%));
+  background-image: linear-gradient(90deg, var(--amber) calc(var(--fill, 0) * 100%), var(--rest) calc(var(--fill, 0) * 100%));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 /* Hyphens stay quiet, so the syllables read as the units you say. */
 .hy {
-  color: rgb(185 170 226 / 0.45);
+  color: rgb(188 193 202 / 0.45);
   font-weight: 400;
   margin: 0 0.02em;
-}
-.phrase.enter .syl,
-.phrase.enter .hy {
-  animation: syllable-in 0.55s cubic-bezier(0.2, 0.75, 0.25, 1) both;
-  animation-delay: calc(var(--i) * 75ms + 150ms);
-}
-@keyframes syllable-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.35em);
-  }
-}
-.phrase-hangul {
-  margin: 16px 0 0;
-  font-family: var(--korean);
-  font-weight: 600;
-  font-size: clamp(20px, 2.4vw, 32px);
-  color: var(--on-deep-muted);
-}
-.player-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 30px;
-}
-.player-step {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-.player.speaking .button.play {
-  background: var(--sun);
 }
 
 .hero-foot {
@@ -292,57 +469,6 @@ button {
   margin: 0;
   font-size: 15px;
   color: var(--on-deep-muted);
-}
-
-/* The sky: phrases drifting at three depths behind the player. */
-.sky {
-  position: absolute;
-  inset: -12% -6% -30%;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 95%);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent 95%);
-}
-.sky-layer {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-.sky-drift {
-  position: absolute;
-  inset: 0;
-  animation: drift 26s ease-in-out infinite alternate;
-}
-.sky-layer.d2 .sky-drift {
-  animation-duration: 34s;
-  animation-direction: alternate-reverse;
-}
-.sky-layer.d3 .sky-drift {
-  animation-duration: 42s;
-}
-.sky span {
-  position: absolute;
-  font-family: var(--display);
-  font-weight: 600;
-  white-space: nowrap;
-  color: #9a86d4;
-}
-.sky-layer.d1 span {
-  font-size: 13px;
-  opacity: 0.14;
-}
-.sky-layer.d2 span {
-  font-size: 19px;
-  opacity: 0.16;
-}
-.sky-layer.d3 span {
-  font-size: 30px;
-  opacity: 0.17;
-  filter: blur(1px);
-}
-@keyframes drift {
-  to {
-    transform: translateX(-3%);
-  }
 }
 
 /* ---------- Section heads ---------- */
@@ -417,13 +543,13 @@ button {
   padding: 12px 18px;
   border: none;
   border-radius: 18px;
-  background: var(--lilac);
+  background: var(--soft);
   text-align: left;
   transition: background-color 0.2s, color 0.2s;
 }
 .row:nth-child(even) .chip {
   background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--lilac-line);
+  box-shadow: inset 0 0 0 1.5px var(--soft-line);
 }
 .chip-rom {
   font-family: var(--display);
@@ -436,19 +562,20 @@ button {
   color: var(--muted);
 }
 .row .chip.playing {
-  background: var(--violet);
+  background: var(--accent);
   box-shadow: none;
-  color: #fff;
+  color: var(--on-accent);
 }
 .chip.playing .chip-en {
-  color: #dcd1f7;
+  color: var(--on-accent);
+  opacity: 0.8;
 }
 
 /* ---------- Practice: sticky phone and steps ---------- */
 
 .practice {
   padding: clamp(80px, 12vw, 150px) var(--edge);
-  background: var(--lilac);
+  background: var(--soft);
 }
 .practice .section-head {
   margin-bottom: 24px;
@@ -470,10 +597,10 @@ button {
   margin: 0 auto;
   padding: 12px;
   border-radius: 48px;
-  background: #140d24;
+  background: #0f1114;
   box-shadow:
-    0 40px 80px -30px rgb(43 27 78 / 0.55),
-    inset 0 0 0 2px #2c2240;
+    0 40px 80px -30px rgb(15 17 20 / 0.55),
+    inset 0 0 0 2px #2a2d33;
 }
 .phone-stage .phone {
   margin: 0;
@@ -511,8 +638,8 @@ button {
   height: 40px;
   margin-bottom: 18px;
   border-radius: 50%;
-  background: var(--violet);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   font-family: var(--display);
   font-weight: 700;
   font-size: 16px;
@@ -531,11 +658,18 @@ button {
   display: none;
 }
 
-/* The app's own screens, drawn in the app's look. */
+/* The app's own screens, drawn in the app's look: its light palette (src/styles.css). */
 .phone-screen {
+  --app-bg: #eef0f3;
+  --app-text: #202328;
+  --app-muted: #5a606b;
+  --app-line: #d6d9df;
+  --app-accent: #2b2f36;
+  --app-soft: #e2e4e9;
+  --app-on-accent: #fff9e9;
   overflow: hidden;
-  background: #f6f5f9;
-  color: #1c1826;
+  background: var(--app-bg);
+  color: var(--app-text);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', Roboto, sans-serif;
   font-size: 13px;
   line-height: 1.4;
@@ -567,19 +701,19 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #625c70;
+  color: var(--app-muted);
 }
 .app-bar i {
   flex: 1;
   height: 5px;
   border-radius: 3px;
-  background: #e0dce8;
+  background: var(--app-line);
 }
 .app-bar b {
   display: block;
   height: 100%;
   border-radius: 3px;
-  background: #5b3f8c;
+  background: var(--app-accent);
 }
 .app-eyebrow {
   margin-top: 14px !important;
@@ -587,11 +721,11 @@ button {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #625c70;
+  color: var(--app-muted);
 }
 .app-picture {
   width: 72px;
-  color: #5b3f8c;
+  color: var(--app-accent);
 }
 .app-picture.big {
   width: 96px;
@@ -611,7 +745,7 @@ button {
   stroke: none;
 }
 .app-picture svg .bg {
-  fill: #f6f5f9;
+  fill: var(--app-bg);
 }
 .app-picture svg .t {
   fill: currentColor;
@@ -625,7 +759,7 @@ button {
 }
 .app-hangul {
   font-size: 15px;
-  color: #625c70;
+  color: var(--app-muted);
 }
 .app-en {
   font-size: 14px;
@@ -641,13 +775,13 @@ button {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #5b3f8c;
-  color: #fff;
+  background: var(--app-accent);
+  color: var(--app-on-accent);
   font-size: 13px;
 }
 .app-btn.soft {
-  background: #ece6f5;
-  color: #5b3f8c;
+  background: var(--app-soft);
+  color: var(--app-accent);
   font-size: 10px;
   font-weight: 700;
 }
@@ -658,14 +792,14 @@ button {
   min-height: 46px;
   margin-top: auto;
   border-radius: 12px;
-  background: #5b3f8c;
-  color: #fff;
+  background: var(--app-accent);
+  color: var(--app-on-accent);
   font-weight: 600;
 }
 .app-secondary {
   margin-top: 0;
-  background: #ece6f5;
-  color: #5b3f8c;
+  background: var(--app-soft);
+  color: var(--app-accent);
 }
 .app-prompt {
   font-size: 22px;
@@ -675,20 +809,20 @@ button {
 .app-option {
   padding: 11px 12px;
   border-radius: 10px;
-  border: 1px solid #e0dce8;
+  border: 1px solid var(--app-line);
   background: #fff;
   font-weight: 600;
   opacity: 0.55;
 }
 .app-option.right {
-  border-color: #5b3f8c;
-  background: #ece6f5;
-  color: #5b3f8c;
+  border-color: var(--app-accent);
+  background: var(--app-soft);
+  color: var(--app-accent);
   opacity: 1;
 }
 .app-brand {
   font-weight: 700;
-  color: #5b3f8c;
+  color: var(--app-accent);
 }
 .app-hello {
   margin-top: 26px !important;
@@ -706,16 +840,16 @@ button {
   display: grid;
   gap: 2px;
   padding: 10px 6px;
-  border: 1px solid #e0dce8;
+  border: 1px solid var(--app-line);
   border-radius: 10px;
   background: #fff;
   text-align: center;
   font-size: 10px;
-  color: #625c70;
+  color: var(--app-muted);
 }
 .app-stats b {
   font-size: 18px;
-  color: #1c1826;
+  color: var(--app-text);
 }
 .app-show {
   display: flex;
@@ -736,7 +870,7 @@ button {
 .app-hint {
   margin-top: 12px !important;
   font-size: 11px;
-  color: #625c70;
+  color: var(--app-muted);
 }
 
 /* ---------- Echo ---------- */
@@ -747,7 +881,7 @@ button {
   align-items: center;
   gap: clamp(32px, 6vw, 96px);
   padding: clamp(80px, 12vw, 150px) var(--edge);
-  background: var(--violet-deep);
+  background: var(--deep);
   color: var(--on-deep);
 }
 .echo-visual {
@@ -767,10 +901,10 @@ button {
   stroke-width: 14;
 }
 .ring-track {
-  stroke: rgb(243 238 252 / 0.12);
+  stroke: rgb(255 249 233 / 0.12);
 }
 .ring-fill {
-  stroke: var(--sun);
+  stroke: var(--amber);
   stroke-linecap: round;
   stroke-dasharray: 540.35;
   stroke-dashoffset: calc(540.35 * (1 - var(--score) / 100));
@@ -842,7 +976,7 @@ button {
   align-items: center;
   gap: 16px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--lilac-line);
+  border-bottom: 1px solid var(--soft-line);
   background: var(--paper);
 }
 .focus-text {
@@ -859,7 +993,7 @@ button {
   color: var(--muted);
 }
 .pinned .focus-rom {
-  color: var(--violet);
+  color: var(--accent);
 }
 .pin {
   display: grid;
@@ -869,8 +1003,8 @@ button {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--lilac);
-  color: var(--violet);
+  background: var(--soft);
+  color: var(--accent);
 }
 .pin svg {
   width: 21px;
@@ -882,8 +1016,8 @@ button {
   stroke-linejoin: round;
 }
 .pin[aria-pressed='true'] {
-  background: var(--violet);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .pin[aria-pressed='true'] path:first-child {
   fill: currentColor;
@@ -893,7 +1027,7 @@ button {
   align-self: start;
   padding: clamp(24px, 3.5vw, 44px);
   border-radius: 32px;
-  background: var(--lilac);
+  background: var(--soft);
 }
 .switch {
   display: inline-flex;
@@ -909,7 +1043,7 @@ button {
   width: 56px;
   height: 32px;
   border-radius: 999px;
-  background: var(--lilac-line);
+  background: var(--soft-line);
   transition: background-color 0.25s;
 }
 .switch-knob {
@@ -920,11 +1054,11 @@ button {
   height: 24px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px rgb(31 21 53 / 0.3);
+  box-shadow: 0 1px 3px rgb(20 22 26 / 0.3);
   transition: transform 0.25s cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 .switch[aria-checked='true'] .switch-track {
-  background: var(--violet);
+  background: var(--accent);
 }
 .switch[aria-checked='true'] .switch-knob {
   transform: translateX(24px);
@@ -948,13 +1082,19 @@ button {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--lilac-line);
+  background: var(--soft-line);
   transition: background-color 0.3s;
 }
 .offline .offline-list li::before {
-  background: var(--violet)
+  background: var(--accent)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")
     center / 14px no-repeat;
+}
+@media (prefers-color-scheme: dark) {
+  /* The dark accent is amber: an ink tick reads on it. */
+  .offline .offline-list li::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1e23' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+  }
 }
 .offline .offline-list li:nth-child(2)::before {
   transition-delay: 0.12s;
@@ -988,12 +1128,12 @@ button {
   justify-items: center;
   gap: 22px;
   padding: clamp(90px, 13vw, 170px) var(--gutter);
-  background: var(--violet-deep);
+  background: var(--deep);
   color: var(--on-deep);
   text-align: center;
 }
 .final-phrase {
-  --rest: rgb(243 238 252 / 0.22);
+  --rest: rgb(255 249 233 / 0.22);
   margin: 0;
   font-family: var(--display);
   font-weight: 800;
@@ -1002,7 +1142,7 @@ button {
   letter-spacing: -0.04em;
 }
 .final-phrase .hy {
-  color: rgb(185 170 226 / 0.3);
+  color: rgb(188 193 202 / 0.3);
 }
 .final h2 {
   margin: 0;
@@ -1028,13 +1168,6 @@ button {
 
 /* ---------- Small screens ---------- */
 
-@media (max-width: 600px) {
-  /* The nearest, largest sky phrases would sit on top of the headline on a phone. */
-  .sky-layer.d3 {
-    display: none;
-  }
-}
-
 @media (max-width: 860px) {
   .hero-foot {
     grid-template-columns: 1fr;
@@ -1042,11 +1175,9 @@ button {
   .hero-cta {
     justify-items: start;
   }
-  .player-step {
-    margin-left: 0;
-  }
+  /* One column, never wider than the screen (minmax(0, …)): under large text the fixed-size demos shrink instead. */
   .row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
   .row-label {
@@ -1055,7 +1186,7 @@ button {
   .practice-body,
   .echo,
   .extras {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .phone-stage {
     display: none;
@@ -1068,11 +1199,12 @@ button {
   .step-phone {
     display: block;
     width: 250px;
+    max-width: 100%;
     height: 460px;
     margin-top: 24px;
     padding: 9px;
     border-radius: 38px;
-    background: #140d24;
+    background: #0f1114;
   }
   .step-phone .phone-screen {
     position: relative;
@@ -1086,6 +1218,38 @@ button {
   }
   .echo-visual {
     order: 2;
+  }
+}
+
+/* Narrower than any phone: only page zoom or large text gets here. Long words break and buttons wrap, instead of
+   running off the screen; the text stays the size the visitor chose. */
+@media (max-width: 319px) {
+  body {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .wordmark,
+  .button,
+  .board-play,
+  .board-next {
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+  .button {
+    white-space: normal;
+    text-align: center;
+  }
+  /* The fixed top bar may take two lines here, Start learning under the wordmark: the hero starts below it. */
+  .topbar {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .hero {
+    padding-top: calc(120px + env(safe-area-inset-top));
+  }
+  /* Listen above Slow, each the board's full width: still in the same place for every phrase. */
+  .board-controls {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

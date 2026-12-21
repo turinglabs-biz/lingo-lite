@@ -1,0 +1,872 @@
+{
+ "decision": "Owner decision 2026-12-20 (ADR 0006): publish AI Korean text and AI TTS without native review",
+ "text": "AI-drafted, catalog/foundation-drafts.ts",
+ "audio": "AI TTS via OpenRouter; Slow Clips derived with ffmpeg atempo=0.75",
+ "nativeReview": "none",
+ "clips": {
+  "female/sino-0": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "영",
+   "slowTempo": 0.75,
+   "normal": "ec11f84b73f6bb3fd567618eeb4b36831363bcb7abba1ddb3603bffb335343af",
+   "slow": "67cb3e47a31664ef5c19f8e3c5edce003ae0ac5f0949e35d3e981b8f019e4e41",
+   "generated": "2026-12-20"
+  },
+  "male/sino-0": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "영",
+   "slowTempo": 0.75,
+   "normal": "ab93dedcf6762e3e36c8dd22dd645ef58c187f7ff8f06dcd188ee73d475ad650",
+   "slow": "6091e6bdef1eb6086cd204de5b82d087c408c9593a4d1f302f0cce3b8574075d",
+   "generated": "2026-12-20"
+  },
+  "female/sino-11": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십일",
+   "slowTempo": 0.75,
+   "normal": "660bf55c281eecd6cd4f022b05ff85cc87aec55fc6ff076d3426048b35d292eb",
+   "slow": "600ad5cbe2844170e03de66fbd50cd03bbc85f198112f5a86b9bae41298d9588",
+   "generated": "2026-12-20"
+  },
+  "male/sino-11": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십일",
+   "slowTempo": 0.75,
+   "normal": "a362c6f9111e564cad553754de0b46cd3b5d65f1ee40dc13b6fef33d4ccacee2",
+   "slow": "31042e63f748f517e2b617685b696d09bf918b2819f316224e10592bfe556517",
+   "generated": "2026-12-20"
+  },
+  "female/sino-12": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십이",
+   "slowTempo": 0.75,
+   "normal": "4200e5ca834910e02e05c75568a15d755a66db76deab556c6448b8928a0ec2f7",
+   "slow": "659dbbabc1b929f0c0dfc9994636d68b8b4ea26633bcb8f4c2acf28d8ae65320",
+   "generated": "2026-12-20"
+  },
+  "male/sino-12": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십이",
+   "slowTempo": 0.75,
+   "normal": "fc44ac0192e87d264d0d812df90aa72995a2492a38d5c324b4ce9d05afd23f7c",
+   "slow": "63c6c59c8dc816a2874c7f8b7384684321425a13fd96cde75f5f5171f9ef2901",
+   "generated": "2026-12-20"
+  },
+  "female/sino-13": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십삼",
+   "slowTempo": 0.75,
+   "normal": "24b79c23ba65d674149c82cc48ccf18951a2d8b8842f73c5972677800a76175e",
+   "slow": "9c7d82354e52c0c9d452f966c38f787f13d8bdcc5e904b829295682e6a8e9695",
+   "generated": "2026-12-20"
+  },
+  "male/sino-13": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십삼",
+   "slowTempo": 0.75,
+   "normal": "26caba029caf163ec79822a3b239f25d82e5da50009263623eec3d9f341b1f55",
+   "slow": "83dfebcc036f3c14e5966255da5284da94c186cdc60d9631b700191cac232e9d",
+   "generated": "2026-12-20"
+  },
+  "female/sino-14": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십사",
+   "slowTempo": 0.75,
+   "normal": "d10cfb9cb433774e46297f984c73d1f8079e74a207ea8cfd7cfed0b1d455532e",
+   "slow": "b841c75a08e260b4dd9c704744b1bc049e6a8e4f3eb2391dc744b3c6719f97be",
+   "generated": "2026-12-20"
+  },
+  "male/sino-14": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십사",
+   "slowTempo": 0.75,
+   "normal": "68f2260b273b7fd81e1c9b001971f27aa88ea01ae723d3df4265c3321e3144df",
+   "slow": "d5300f8fcdee69e17d4e1bcfdeadd59c4b1245e5b6a1e5bd04c51a6364994363",
+   "generated": "2026-12-20"
+  },
+  "female/sino-15": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십오",
+   "slowTempo": 0.75,
+   "normal": "7a470e52b119a1c145b55a63c1ca229745a26a94a7809b2a09479a48573d8913",
+   "slow": "c67e0b7d25f27e5d6f9c89d22e35e2c057c41a0acf48f3423a30cb40fbf99a99",
+   "generated": "2026-12-20"
+  },
+  "male/sino-15": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십오",
+   "slowTempo": 0.75,
+   "normal": "1083ec6d34a5b1896b034912bb4b07bf759f8c68db355bc06de9c048d4b80b0d",
+   "slow": "2195ec96c33b0026c0f9f168075fbcf669c5336f50e989599ca90043bb1cebf7",
+   "generated": "2026-12-20"
+  },
+  "female/sino-16": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십육",
+   "slowTempo": 0.75,
+   "normal": "5004eacb6292b54ccafc64abd9691b3b695262e5f54887b53249a94ea1f56f01",
+   "slow": "a2c5481deb69b5f29d45b0d399664fe2815a8d523a0f208b2c5c66e091a74f7b",
+   "generated": "2026-12-20"
+  },
+  "male/sino-16": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십육",
+   "slowTempo": 0.75,
+   "normal": "f22dce76036e1d13a8f328c2411162ecb34403f585443ea35bbb71f892cd51e6",
+   "slow": "382e7aded122178fc0ad855c352acd3b45f6dd8731b41c694178a5dd2abcf810",
+   "generated": "2026-12-20"
+  },
+  "female/sino-17": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십칠",
+   "slowTempo": 0.75,
+   "normal": "0e9f3ac51b565b712ce40504af66773829c6133695c7141ade2af5562be6ddc7",
+   "slow": "1b02e6161b13f2f3d1b3930a953b994ec888059bb42cea9c7180ab36e545777c",
+   "generated": "2026-12-20"
+  },
+  "male/sino-17": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십칠",
+   "slowTempo": 0.75,
+   "normal": "ab74ea4422bd181abd0aa4c8d69b8822774717b29ac7d93c2da3c2de333dbc9c",
+   "slow": "d571ee1505ec726701ae82f0718759e97320b1ddc70c45a75c30669077b7cc9c",
+   "generated": "2026-12-20"
+  },
+  "female/sino-18": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십팔",
+   "slowTempo": 0.75,
+   "normal": "821d8f33d119c91a6a7893468abdcfc96d2e8a4b5dfd8989b5840d5c0381df0f",
+   "slow": "439e30fd854601810ae56a21821667ba0b451805495e586601eac42be9ad22de",
+   "generated": "2026-12-20"
+  },
+  "male/sino-18": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십팔",
+   "slowTempo": 0.75,
+   "normal": "8fa2119a255f43c03fb4f58a7edb79d06a72ab1bbd0fc570aed59086fe52d456",
+   "slow": "67361ca5b0e8dad8e505237d528ed27f06b058fc98772fd1557b4eb3c440c006",
+   "generated": "2026-12-20"
+  },
+  "female/sino-19": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십구",
+   "slowTempo": 0.75,
+   "normal": "2b62aa22f0f9bc5c5fde12e9794703dba5d889cb992e07a173ac6671125d3b92",
+   "slow": "047f6178555f1df82a8f3b04d90a103261d17e239064b635f865489c219c628f",
+   "generated": "2026-12-20"
+  },
+  "male/sino-19": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십구",
+   "slowTempo": 0.75,
+   "normal": "93c8e1b4f5b7bc842394174a8466e65d6c6d319c27db002a7feed7a456fe7088",
+   "slow": "ba04513690fe0d474754a3a3c524a2746a552a7e6ea36b041983970a83b992bd",
+   "generated": "2026-12-20"
+  },
+  "female/sino-20": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "이십",
+   "slowTempo": 0.75,
+   "normal": "0dac71ec06c7d5f2917db71f10f003e4affae606ad3fe52480a78776f49c17e3",
+   "slow": "74ce04c6e8fa6d0339ca69de9a6414554922197522d10fd68fe5a126e7c76eef",
+   "generated": "2026-12-20"
+  },
+  "male/sino-20": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "이십",
+   "slowTempo": 0.75,
+   "normal": "1dc760ffef0d1014b1f491cf283b32aa9af2a68b7df798ffde7f44a21e12a396",
+   "slow": "41898e4112896bdde7f618a6c9ea8bb5fd5d447cedff8485f8a6772e12f13d11",
+   "generated": "2026-12-20"
+  },
+  "female/sino-30": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "삼십",
+   "slowTempo": 0.75,
+   "normal": "6879c4e351caaac06a5c77f7b43c3dc74b5b739d6f89b8b58c985886db839baa",
+   "slow": "ffd6044b52fb76dcad4f76f01e67afaaa4e6e1251c879038cea748cd0aeae778",
+   "generated": "2026-12-20"
+  },
+  "male/sino-30": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "삼십",
+   "slowTempo": 0.75,
+   "normal": "9f6b28924141f164c7305c9b97d58e53e5ce33d2d6fb4f2b94aaec51e52665e3",
+   "slow": "48ba696297f5adb5a9225db7692fceb184dd3f72dae0e1727c6808ca7ff8241c",
+   "generated": "2026-12-20"
+  },
+  "female/sino-40": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "사십",
+   "slowTempo": 0.75,
+   "normal": "e0154461fad98d8be90dda107cee57fb6888397a132dc32e67820f99e2a523e0",
+   "slow": "664243d724bbb06d3c56f6c927da3a911dc0da04a7976289fa38ad66c689b116",
+   "generated": "2026-12-20"
+  },
+  "male/sino-40": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "사십",
+   "slowTempo": 0.75,
+   "normal": "411f868b691cf6c45cbd1291689d341359c6ea04985adbecfbf20671c609fee4",
+   "slow": "353cb72b0fd124a7646492b6997bb150e29da07533a4868fa1e6dd2da7e96d35",
+   "generated": "2026-12-20"
+  },
+  "female/sino-50": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "오십",
+   "slowTempo": 0.75,
+   "normal": "89da3ba27b6f90cd8c447b5f1cbe42481d2f24d1b2c560be1edd51bb6b62ed71",
+   "slow": "8e00152c37eb5020a43be960d670bc31b9f65711dca5221d6861fc36a6c1fae7",
+   "generated": "2026-12-20"
+  },
+  "male/sino-50": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "오십",
+   "slowTempo": 0.75,
+   "normal": "e6a7292900d406e34a8ecd1a2760cc227a9b9be2315b5cba78333a94a86e9576",
+   "slow": "85123a0d7bfa50c4c5dc7fab3958cfc8fe9adbd277aa42f8d5a8095d7e237faa",
+   "generated": "2026-12-20"
+  },
+  "female/sino-60": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "육십",
+   "slowTempo": 0.75,
+   "normal": "e77e30ee124f49967f4321b58faa32ece223796e6df3d6179bd536133d51b624",
+   "slow": "e7ea1df58fe8337c51a8df26739f7a1ce7aa75357257de179726a6f135576dc7",
+   "generated": "2026-12-20"
+  },
+  "male/sino-60": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "육십",
+   "slowTempo": 0.75,
+   "normal": "5a449386c7dc3cc77b803cbc8828619fc5208517ab1997a56be6d522ab24e18d",
+   "slow": "94f36b8c3720847069390c177ec7372c03ff530a98aff93c42444fd243ec6932",
+   "generated": "2026-12-20"
+  },
+  "female/sino-70": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "칠십",
+   "slowTempo": 0.75,
+   "normal": "14c229ad52ec52a0cf965dd6792ac0a2d22a1ad1c82d0bd935c649bd35e2c74e",
+   "slow": "c5da592f328ed5eb3e2d34218478e5ed108d0eb798ad574049bb435a0415c2d0",
+   "generated": "2026-12-20"
+  },
+  "male/sino-70": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "칠십",
+   "slowTempo": 0.75,
+   "normal": "820a927666a437b84ba8161885ee7f6c6ff328330f8de80d12d60b88f41c4921",
+   "slow": "539993d7fff6ad7a8c878b56739ff674d659a005f59206132415006c31b5e0a3",
+   "generated": "2026-12-20"
+  },
+  "female/sino-80": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "팔십",
+   "slowTempo": 0.75,
+   "normal": "194455086c69e4376e5fdb474f8d43eb90e62a69c095fc7c4f9ef171c38c2bc4",
+   "slow": "dbbf5761966520420ce2c2d43fede78cd6dfb73220e12399299110ee0bd5fa03",
+   "generated": "2026-12-20"
+  },
+  "male/sino-80": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "팔십",
+   "slowTempo": 0.75,
+   "normal": "90d31e243299d5336c1f441f97e78f85afea87c2623874baa597fd302f10f027",
+   "slow": "6ebfddd54c6a78367895e57d47713b6feb03853085f0e3dd1dd89f599b9e1d6b",
+   "generated": "2026-12-20"
+  },
+  "female/sino-90": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "구십",
+   "slowTempo": 0.75,
+   "normal": "f3f08d2ea773e8c5fcebf3bd8d75351072795049d9d9925a81db23a25dea1977",
+   "slow": "14a7e7b3ea87967fab0670ca4bfa8bf99dbd5231dd63cc055251d1e5c679e087",
+   "generated": "2026-12-20"
+  },
+  "male/sino-90": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "구십",
+   "slowTempo": 0.75,
+   "normal": "85ee0808192b4d3c5d726362650c59ed38bda8f1109e1b2c7fa49141d89bb28e",
+   "slow": "7c03c649a1ee0c9597fe572b9785242ef5e98cb4cee11d30a305199fdf081e84",
+   "generated": "2026-12-20"
+  },
+  "female/sino-21": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "이십일",
+   "slowTempo": 0.75,
+   "normal": "49970d328998955e35a5817f1d590b9121968ee7dd9e04db3d4de15f20ce8f53",
+   "slow": "7fd1cfe97ab739968372c9d6431a5e6c3013e7ca79147389b79027ad7c8df505",
+   "generated": "2026-12-20"
+  },
+  "male/sino-21": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "이십일",
+   "slowTempo": 0.75,
+   "normal": "de80162c6cf0f19900e1cb7c08e12d2f2855c1da7fe98e7d84ecd7f4e4a0441e",
+   "slow": "dc964c7fb0f4d135f0e74c4cf9ac1040968e4565fda30f72fdfc898f1aa752f7",
+   "generated": "2026-12-20"
+  },
+  "female/sino-34": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "삼십사",
+   "slowTempo": 0.75,
+   "normal": "4b838e61da265fdc969f563e0b39cda7667b2e101055485839596ef7e6181417",
+   "slow": "0a4686f94c5932f4d857e4e6391f12beb9db1a17102ece1c1d1bc48fa06d88e4",
+   "generated": "2026-12-20"
+  },
+  "male/sino-34": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "삼십사",
+   "slowTempo": 0.75,
+   "normal": "940c3f2923396348a035780ee251a37b0c1ea91ebe86e630bba36edb2e66d81f",
+   "slow": "083e44407cd1eba7a2c37872fa697584ece7ada431784360a3236de3250b214e",
+   "generated": "2026-12-20"
+  },
+  "female/sino-58": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "오십팔",
+   "slowTempo": 0.75,
+   "normal": "829843d88478eac5b5c524acc532bc13a43e9cc9a3e9e97417bbaa53cf2a0868",
+   "slow": "94f8fe52a56d59d393f9861dc69a6bf7f45fe46f805213d161309672bb53eb34",
+   "generated": "2026-12-20"
+  },
+  "male/sino-58": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "오십팔",
+   "slowTempo": 0.75,
+   "normal": "b56ef048d77a4ad21d581aa25062bb55d2815b07fd8fb257a90e38f405fd6ddf",
+   "slow": "9d2346d3113cfe7634a3afa5358dbb6851695b7caf606900f43892e609e0e8b3",
+   "generated": "2026-12-20"
+  },
+  "female/native-11": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "열하나",
+   "slowTempo": 0.75,
+   "normal": "793e3e3f9f4d21363abb87e5736e870c0a1cbafd905f8e63971de216412fac8c",
+   "slow": "155b8125c1e445db05ce41117eb78438be5326428e0e06cef7cb1e02ea9bf22a",
+   "generated": "2026-12-20"
+  },
+  "male/native-11": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "열하나",
+   "slowTempo": 0.75,
+   "normal": "a71e4ff01c95a469694f994067aaf640a65fbb3737121dde631877dc088d85f2",
+   "slow": "b689fc218efd4babc7967e046b4125ec260297847b3a67db8c5945742623d144",
+   "generated": "2026-12-20"
+  },
+  "female/native-20": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "스물",
+   "slowTempo": 0.75,
+   "normal": "ce5b5b7855631bdda761817fef95fbb9351c757b7312a94d02585474ddb5c663",
+   "slow": "6ed0df1491a85939d8410cff6fa2cfd529a46b0adf456a8e84d929aec007d199",
+   "generated": "2026-12-20"
+  },
+  "male/native-20": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "스물",
+   "slowTempo": 0.75,
+   "normal": "0c61ff5431e85a781008313155ab91c8b95efe19a4ffe885cb2154ae3db8848b",
+   "slow": "f43c83e6302904ae5fe9c45ac87f8c43a73e335e2ceeadb1247c0b0425b86e8a",
+   "generated": "2026-12-20"
+  },
+  "female/twenty-people": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "스무 명",
+   "slowTempo": 0.75,
+   "normal": "84814383d33f405fe1571b3269842e78ec4b365830c9c83e498e78bf5b9e637a",
+   "slow": "85abfc511e9163c509cb0a51a51771f9ccfc7d4605d99f13d1c47e780573faab",
+   "generated": "2026-12-20"
+  },
+  "male/twenty-people": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "스무 명",
+   "slowTempo": 0.75,
+   "normal": "95caeaed829baddedde6f40bc9071b1b73359737462dcc70fe6f5a1be2852ce5",
+   "slow": "7e9de56cbbb76bdcf5499ba0f2199aa5e80a98bcbbbd74f3ac48cdacd8d5c116",
+   "generated": "2026-12-20"
+  },
+  "female/weekday-1": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "월요일",
+   "slowTempo": 0.75,
+   "normal": "8f8252f4f10b7a4dcb118b788d6a7f1153f4e1bb911bfda1ae11fc03c9352f93",
+   "slow": "06029457c02c9f589500367996c20849460edd0de553b037b66651f1a8074dbb",
+   "generated": "2026-12-20"
+  },
+  "male/weekday-1": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "월요일",
+   "slowTempo": 0.75,
+   "normal": "a993f1d511de64d8494d57bc511420a28e113465a04a527d477c047e9d9ac7af",
+   "slow": "ee3b18b75df22103ec13ca0f6e447f1219dcc67829c475c9c165b0ed47e207c4",
+   "generated": "2026-12-20"
+  },
+  "female/weekday-2": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "화요일",
+   "slowTempo": 0.75,
+   "normal": "de458a47dc7f9014989a9c4186a599a28402d105100f33570ff796bef3ad4503",
+   "slow": "2485bc0c4755b429c7d2a173b41aa53049ed33e2be0667cf3e45b0d9fb1d812b",
+   "generated": "2026-12-20"
+  },
+  "male/weekday-2": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "화요일",
+   "slowTempo": 0.75,
+   "normal": "bcfa5c6511bfa1c273ceeeeaaae5679d7e43f127b4e22dbde7dd12653535cfbb",
+   "slow": "ba25c483b9c9a2f6d7caad9803e08c4d5a79420eaaeb1b3d13acbd867f1c605f",
+   "generated": "2026-12-20"
+  },
+  "female/weekday-3": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "수요일",
+   "slowTempo": 0.75,
+   "normal": "2c9c6f88fd00414aff23e6f87cf17c3f4a3e7b1f338cc4289c60c50665fd77fd",
+   "slow": "e4fb7432145631a1a98c4c597bbb544f02e2e6e5fc4512e696094a2d487d8c9e",
+   "generated": "2026-12-20"
+  },
+  "male/weekday-3": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "수요일",
+   "slowTempo": 0.75,
+   "normal": "7097bc18768d6c9f8c9d47f5ae77a9b8afd597714137cb4f2031b3d4f93e1c3a",
+   "slow": "43ae13806446f52bd0d0f21d48e67bcab2b2311602af4c4a1e6c67f2c67b4b74",
+   "generated": "2026-12-20"
+  },
+  "female/weekday-4": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "목요일",
+   "slowTempo": 0.75,
+   "normal": "38f1e6cfe11ab28a9cfcdc7b137d3e2e15bf8ec218bb1279c8df9773d85bbb13",
+   "slow": "c91f1f24b53b64ee3bb96b9f067c3d0670b346f1ea12453738b0d15d71ae2f24",
+   "generated": "2026-12-20"
+  },
+  "male/weekday-4": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "목요일",
+   "slowTempo": 0.75,
+   "normal": "0c5492c21d38ebed96cba0e49d26a1efbc391b3b8a3299e90fec62e3197bce3b",
+   "slow": "68eff416cba31f6c2843fc3de68c65ec3cfbbd9a706a2b0d1a9e7b40d8d4004a",
+   "generated": "2026-12-20"
+  },
+  "female/weekday-5": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "금요일",
+   "slowTempo": 0.75,
+   "normal": "80cc9a50e2b4c50c3016b399ee929aa83ded6c3ae5da865afde187cecc7a709e",
+   "slow": "52932f1edb365b78911ccf3aa5fa2a2a1c4fd2cde7e7d05e6ff25fd1417bdc7a",
+   "generated": "2026-12-20"
+  },
+  "male/weekday-5": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "금요일",
+   "slowTempo": 0.75,
+   "normal": "a506b39560151220848973294526453d153fe908eb3dec0b1f38911cc1151a8f",
+   "slow": "85f8645f0df1b4009cdd9397cd5abe525baeed0fd9455bcd21428d12d97ca32e",
+   "generated": "2026-12-20"
+  },
+  "female/weekday-6": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "토요일",
+   "slowTempo": 0.75,
+   "normal": "24f94a64a43940907266320b73ff8caf0335398e2ab1c68ccf0b86a22346ee45",
+   "slow": "9679e5d248feb909002e95dd114ddd1c3420e262898af5c11abe891bd9aa0a99",
+   "generated": "2026-12-20"
+  },
+  "male/weekday-6": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "토요일",
+   "slowTempo": 0.75,
+   "normal": "10542cae7ee813801e3406cab00fa5e5d0a2f992cd6cd74e752c4c09008caaa8",
+   "slow": "2cb9ef90206ea89010e854b5583f430980519b0408c3a419b650e95ebaaf9bac",
+   "generated": "2026-12-20"
+  },
+  "female/weekday-7": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "일요일",
+   "slowTempo": 0.75,
+   "normal": "9b1d81f30902e26d66fffeb715b8215b7a09a1c1cef9c2501f53db078a68b66f",
+   "slow": "68d1c90feb412d628cb82da0227642ee04a1a7d93d406b042d7baccae7795be1",
+   "generated": "2026-12-20"
+  },
+  "male/weekday-7": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "일요일",
+   "slowTempo": 0.75,
+   "normal": "1000b35c7b1ba78b09bda3ef27000bc0f971478437fa678171cfaa9c845c9e80",
+   "slow": "99d5c32754ecf59e236e69eb8464ce4c4e5d3936e9d3303feec860c8767ad104",
+   "generated": "2026-12-20"
+  },
+  "female/saturday-open-heard": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "토요일 오전 열 시에 열어요.",
+   "slowTempo": 0.75,
+   "normal": "956e52239017431cf4295e00293d6578a47bb68db727af74fdc9a922abde792c",
+   "slow": "56224341a9a3cd6efaf7d416508c0df81d596c8fe75cdc1a592bcf6cce62176c",
+   "generated": "2026-12-20"
+  },
+  "male/saturday-open-heard": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "토요일 오전 열 시에 열어요.",
+   "slowTempo": 0.75,
+   "normal": "afbb9824893c9a9497598a98831d355993a658ed51a9c1544546e79e0fb47df0",
+   "slow": "87c3d8373a27115cabf598262879f41b155fe11a85291dadac7d5f47c33b2fb7",
+   "generated": "2026-12-20"
+  },
+  "female/month-1": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "일월",
+   "slowTempo": 0.75,
+   "normal": "4f8af9d59af5dc02dad2fa9ca818b29a7b95f0da33187de9d388e96b9757b718",
+   "slow": "067bd076c9a19293e6dc9caa04ec71f5f2a969d4a5d9ff91846b4ca1fe606a89",
+   "generated": "2026-12-20"
+  },
+  "male/month-1": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "일월",
+   "slowTempo": 0.75,
+   "normal": "8dce1a7a3e63b9d6c5a6e5931192bcd27a389e68ad480065026522c09241908b",
+   "slow": "624f418ceebe51be69504c8c1aa0801f802f7580cc89b19b824237b3713cdd85",
+   "generated": "2026-12-20"
+  },
+  "female/month-2": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "이월",
+   "slowTempo": 0.75,
+   "normal": "24ad3173a37e7cb5107cf45f4801cef1314a4f7448f9f1ceb4d753ed22c202aa",
+   "slow": "8333403055e10f9d3948c08a2b3787741d023ae6e4b03af46eeb4f85204a069e",
+   "generated": "2026-12-20"
+  },
+  "male/month-2": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "이월",
+   "slowTempo": 0.75,
+   "normal": "264d5d1f995d5f3e5d33be2b9f0082141908d33ad070065d78427dbbd334d8fb",
+   "slow": "86aab47a43f1d90ceaa4b5c924a4f377479bae8a3c386dcf9e2e31cdf5c2b207",
+   "generated": "2026-12-20"
+  },
+  "female/month-3": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "삼월",
+   "slowTempo": 0.75,
+   "normal": "f8e760165082718025da02b048dd7e0cf69fbc655e03d2627d8fac96cde438e9",
+   "slow": "27b08b7066fc96ccdf2c0d52a5856e46117571dd451e47326406eea52f67d2de",
+   "generated": "2026-12-20"
+  },
+  "male/month-3": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "삼월",
+   "slowTempo": 0.75,
+   "normal": "2acec4d73acd42016d3304f108c9161cc8f84ba9130e129698f5f85375fa3c8c",
+   "slow": "c833cb3ea9195a405425a8149f4c0f458588588cb145b70d6bbd807ffdc50458",
+   "generated": "2026-12-20"
+  },
+  "female/month-4": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "사월",
+   "slowTempo": 0.75,
+   "normal": "d8547fdacc95250bad5e4e69524534efa6c3ec528ed9668a023d31e497cdae0e",
+   "slow": "7a0ceb50c2ba273b4b4d8852aa5b1d79abcecebecd98c4c094c9e6056f7e54e6",
+   "generated": "2026-12-20"
+  },
+  "male/month-4": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "사월",
+   "slowTempo": 0.75,
+   "normal": "0d8ea6f5ec704ce9e6368f113fcb9a7566de3896409cdc51ac017dfe8ff14760",
+   "slow": "70bf5dab9ff60596174549e8442e7bb9bd78c5654706fff3c54582f04519dacb",
+   "generated": "2026-12-20"
+  },
+  "female/month-5": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "오월",
+   "slowTempo": 0.75,
+   "normal": "4270c672a997f172beb09c24964dc65702a92fd5d10318e4642e39013d0d7f19",
+   "slow": "4fcadc43301348897f12c287a1044e8cba059af21ef60235101774c7e8248f91",
+   "generated": "2026-12-20"
+  },
+  "male/month-5": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "오월",
+   "slowTempo": 0.75,
+   "normal": "03d92a1c1cdbb978180d3c339913c13c230544247a558955d411e718ab7827ca",
+   "slow": "d57ce850d2585bca6213e52e9eab4613ab4eee676a8e090731752b5c54d6d7ae",
+   "generated": "2026-12-20"
+  },
+  "female/month-6": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "유월",
+   "slowTempo": 0.75,
+   "normal": "f02fcc52599bc6479aef89556240c1455cf6081db5706b97c4a492c797c1c1ce",
+   "slow": "fc6bcb8199cadbd512afb33d5735f73023467af374632564969262ec68d0d139",
+   "generated": "2026-12-20"
+  },
+  "male/month-6": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "유월",
+   "slowTempo": 0.75,
+   "normal": "e28b3b1aa8ac8c601b91fcbbd9dd509c6c41f714c6668341ec1eeb3caf5bd9b0",
+   "slow": "fe92e5f46d3ea68bae7f560ccd7162c4175c367086e02f6cfb3538ac6bc8f0e4",
+   "generated": "2026-12-20"
+  },
+  "female/month-7": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "칠월",
+   "slowTempo": 0.75,
+   "normal": "77a822540133dc842c69af3f9259805b62b7491c8b9fc7e4268dd418aaed0148",
+   "slow": "709727d8cba7ced05fa0f001b913a879b2525e66cc2449d101b373d0240676f4",
+   "generated": "2026-12-20"
+  },
+  "male/month-7": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "칠월",
+   "slowTempo": 0.75,
+   "normal": "cc2dad181931569c13e282b50e75ab6f2431bed5437d08c1ec4a88240f503d2a",
+   "slow": "f8b747096e54e1f082c9d8aff96671751a6adb190d8c618153e7a5c28632cbb4",
+   "generated": "2026-12-20"
+  },
+  "female/month-8": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "팔월",
+   "slowTempo": 0.75,
+   "normal": "367e5bff071e6e33583da2c4fa2b9dafb668f6ec4a849aa4fb2571ba1a5da0d5",
+   "slow": "27772b92e1737ee5e5ae77091bd1c6d065f94a9b81339f66f211de5d3e8154c9",
+   "generated": "2026-12-20"
+  },
+  "male/month-8": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "팔월",
+   "slowTempo": 0.75,
+   "normal": "029444ed6005b165a7136b11c5c3bfbf23459519a2e05cdf820033ee4b431c51",
+   "slow": "e8c6db4f111a28d95edc28624ea69858a51eace77144b059dd33121522119a2b",
+   "generated": "2026-12-20"
+  },
+  "female/month-9": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "구월",
+   "slowTempo": 0.75,
+   "normal": "53f2f7a861cd6ce156e4d71e1071a3fed8fba7b50257612999e50971f618b126",
+   "slow": "b3ba37cde5244505ce263f0ebd3d95e822f0178833556fb412b500c84b3dcae9",
+   "generated": "2026-12-20"
+  },
+  "male/month-9": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "구월",
+   "slowTempo": 0.75,
+   "normal": "eb129635daac01946620f14c8a6a12840604364d01cf824ebe415fe2430b23f1",
+   "slow": "33a6465384671d4cec8b7a06e0bf1e182fe225b71818a153ff8cbbf58bbd7ab2",
+   "generated": "2026-12-20"
+  },
+  "female/month-10": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "시월",
+   "slowTempo": 0.75,
+   "normal": "6288c2721b38a9f2a0623104c32a2f2f2e6bdc995cc3eb20c2b69ed83817c9d4",
+   "slow": "b76049776ad56db9751e88e521911e38c333afba95ad52f0dd6b9b7ce23438ff",
+   "generated": "2026-12-20"
+  },
+  "male/month-10": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "시월",
+   "slowTempo": 0.75,
+   "normal": "763fdefc767884de5bd069b2bac9c5574ad900c75100de9f194f0f5c31f6bf93",
+   "slow": "7cc38cad38d94b89d3a3714fc6a085acdee8361168179f8f555798039c836cda",
+   "generated": "2026-12-20"
+  },
+  "female/month-11": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십일월",
+   "slowTempo": 0.75,
+   "normal": "661cb22f764e9d762a55d8741b20f0ba2f96096b75ac3dfd8c0e0c304adf59b6",
+   "slow": "d713e5ebc2893f90bd9f95d24ca2e663bd6ec3cc42cd67ca5b21b95f687abbb0",
+   "generated": "2026-12-20"
+  },
+  "male/month-11": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십일월",
+   "slowTempo": 0.75,
+   "normal": "68ec70f8e0ae0e68b3a8e56c10640f28a28fe6e6335e48dd4cd361a6d4d83cb9",
+   "slow": "b7c4460c2a3c2c88bc7f1ec6c26f47b3ef03d644ab61ad6091b62b81688420ee",
+   "generated": "2026-12-20"
+  },
+  "female/month-12": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "십이월",
+   "slowTempo": 0.75,
+   "normal": "8ae761b4e977e3ca4a64b3fd4ef643c73cb0275a04bf1bc2dd7b3ce7f33d7518",
+   "slow": "4ee0b21b9e2cedad1f3a147592f443936ff18aec3bfc2e90ada5346d4af3bb6a",
+   "generated": "2026-12-20"
+  },
+  "male/month-12": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "십이월",
+   "slowTempo": 0.75,
+   "normal": "07668e9670b8c064904d4ed466ff81ccc19d2675afef3a5a18288db029272d67",
+   "slow": "41d0a7aa78f56ecbfc4fd16b1474f79f6325ddfb627c9b22e5abe2d0a164ac27",
+   "generated": "2026-12-20"
+  },
+  "female/july-arrival": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "칠월 십오일에 체크인해요.",
+   "slowTempo": 0.75,
+   "normal": "1a0b92a0276cca82f4a964a4b06776a0e89a5dd06e43f9f98b37efceba233225",
+   "slow": "29ec663ab8480ce1cf0954b642076fbaeb1ec970fd64d73b87cc7b855b549c88",
+   "generated": "2026-12-20"
+  },
+  "male/july-arrival": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "칠월 십오일에 체크인해요.",
+   "slowTempo": 0.75,
+   "normal": "75db9f6d44f1aec5c72045cc5556c65e11cc1d930cd85a8f5d20e26b2033c4b7",
+   "slow": "30d7453cd87c3435d7b1a1b953e51ec7332c9038283b70399d9d1c87c1a88067",
+   "generated": "2026-12-20"
+  },
+  "female/july-departure": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "칠월 십팔일에 체크아웃해요.",
+   "slowTempo": 0.75,
+   "normal": "75caf94470fc1833326a80ce8e61d388cbce9ce2f128cc6a9cddaf2adf299e81",
+   "slow": "8515fd031b6f8b991fdce2c9071cb7d70459ec79f613d543526230d3bfdfc50e",
+   "generated": "2026-12-20"
+  },
+  "male/july-departure": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "칠월 십팔일에 체크아웃해요.",
+   "slowTempo": 0.75,
+   "normal": "ea56d96728a4aa2e94f46224494ba46994a4f80fce14e0553b728c0b40ca64b1",
+   "slow": "36743537ae0252b0b1f7fe4e82d69cef6b2a65a344a728a8fc4a91b5f78dc20a",
+   "generated": "2026-12-20"
+  },
+  "female/confirm-arrival": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "체크인이 칠월 십오일 맞아요?",
+   "slowTempo": 0.75,
+   "normal": "4d73c315cae9542c4f4b31e7dfe629d9f5d535a054e8b24f6427bd4d1de9b09b",
+   "slow": "c1ca889be86ff67112bc12b5bfbf12cb44a16f5896fccfee0a9487b7f9838ea1",
+   "generated": "2026-12-20"
+  },
+  "male/confirm-arrival": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "체크인이 칠월 십오일 맞아요?",
+   "slowTempo": 0.75,
+   "normal": "65ab7dc061cf382cddee888b496bf5c531109c658d36203068e5e440c189c859",
+   "slow": "8d4b8b62aad4d76b48d0f78a64a3418a69251a8d827a567366e6fdba532abbf4",
+   "generated": "2026-12-20"
+  },
+  "female/confirm-departure": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmLady",
+   "input": "체크아웃이 칠월 십팔일 맞아요?",
+   "slowTempo": 0.75,
+   "normal": "32984a0613be893ea2539a0db7f153c98b21fdf99a28e1507a3c045d29202f11",
+   "slow": "19f9660bf6ddd1752d52ed757e20bcb62c44366468848d16cc75ec8a8192a7ef",
+   "generated": "2026-12-20"
+  },
+  "male/confirm-departure": {
+   "model": "minimax/speech-2.8-turbo",
+   "voice": "Korean_CalmGentleman",
+   "input": "체크아웃이 칠월 십팔일 맞아요?",
+   "slowTempo": 0.75,
+   "normal": "0fde14924f30d9f8ca787b9f99433a72b7b36e46e0191c1a9462a1f545b233e9",
+   "slow": "66d15e96f1c0ddbba59f0a6b57a2cdc8a4523adbae1215005eb662973fa7f3d1",
+   "generated": "2026-12-20"
+  }
+ }
+}

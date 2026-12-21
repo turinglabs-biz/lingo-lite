@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react'
-import { conversations } from '../../catalog/conversations.ts'
+import { useEffect, useRef, useState } from 'react'
+import { onHelpOpen } from '../help/Help.tsx'
+import { publicConversations, publicEssentials } from '../catalog/publicConversations.ts'
+import { learnable } from '../catalog/inventory.ts'
 import { playClip, playClipToEnd, stopClip } from '../audio/player.ts'
 import { VOICES } from '../audio/voices.ts'
 import { expressionById } from '../catalog/index.ts'
@@ -17,8 +19,8 @@ import type { PlayMode } from '../domain/types.ts'
 import type { Progress } from '../progress/useProgress.ts'
 
 /**
- * Every Conversation, in curated order (most frequent situations first), with whether it's ready to play, and the way
- * into one. Opened from Home.
+ * The Essentials Conversations, in Start Here order, with whether each is ready to play, and the way into one. Opened
+ * from Home and from a travel unit. The original scripts are retired and never listed (src/catalog/publicConversations.ts).
  */
 export function ConversationsPage({
   progress,
@@ -35,7 +37,8 @@ export function ConversationsPage({
   onPrepare: (batch: string[]) => void
   onClose: () => void
 }) {
-  const open = conversations.find((c) => c.id === openId)
+  // A retired or withheld Conversation (src/catalog/publicConversations.ts) is not listed and cannot be opened, even by id.
+  const open = publicConversations.find((c) => c.id === openId)
   if (open)
     return (
       <ConversationPage
@@ -55,21 +58,28 @@ export function ConversationsPage({
         <span className="session-title page-title">Conversations</span>
       </div>
       <p className="muted small">Short exchanges from everyday travel. You play yourself; listen first, then reply.</p>
-      <ul className="list">
-        {/* Due ones first; otherwise the curated order. */}
-        {[...conversations].sort((a, b) => Number(statusOf(b, progress) === 'due') - Number(statusOf(a, progress) === 'due')).map((c) => (
-          <li key={c.id}>
-            <button type="button" className="row conversation-row" onClick={() => onOpen(c.id)}>
-              <span className="topic-main">
-                <span>{c.title}</span>
-                <span className="muted small">{c.setting}</span>
-              </span>
-              <StatusLabel conversation={c} progress={progress} />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <h2>Essentials</h2>
+      <ConversationList conversations={publicEssentials} progress={progress} onOpen={onOpen} />
     </div>
+  )
+}
+
+function ConversationList({ conversations, progress, onOpen }: { conversations: Conversation[]; progress: Progress; onOpen: (id: string) => void }) {
+  return (
+    <ul className="list">
+      {/* Due ones first; otherwise the curated order. */}
+      {[...conversations].sort((a, b) => Number(statusOf(b, progress) === 'due') - Number(statusOf(a, progress) === 'due')).map((c) => (
+        <li key={c.id}>
+          <button type="button" className="row conversation-row" onClick={() => onOpen(c.id)}>
+            <span className="topic-main">
+              <span>{c.title}</span>
+              <span className="muted small">{c.setting}</span>
+            </span>
+            <StatusLabel conversation={c} progress={progress} />
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -119,7 +129,7 @@ function ConversationPage({
       </div>
       <p>{conversation.setting}</p>
       <p className="muted small">You'll talk to {conversation.role}. Their lines play as audio; show the text only if you need it.</p>
-      {fresh.length > 0 && (
+      {fresh.length > 0 && !conversation.essentials && (
         <button type="button" className={playable ? 'secondary-action' : 'primary-action'} onClick={onPrepare}>
           Prepare · {batch.length} new
         </button>
@@ -132,8 +142,17 @@ function ConversationPage({
           Practise with hints
         </button>
       )}
+      {/* An Essentials Conversation can be improvised from the start; a Free run only grades it once it's scheduled. */}
+      {!scheduled && conversation.essentials && (
+        <button type="button" className="secondary-action" onClick={() => onPlay('free')}>
+          Play without hints
+        </button>
+      )}
       {scheduled && <p className="muted small">Played without hints; a clean run brings it back later, a slip sooner. Practice with hints doesn't count.</p>}
       {!playable && <p className="muted small">Prepare first: you'll learn the replies this conversation asks for.</p>}
+      {conversation.essentials && !scheduled && (
+        <p className="muted small">No lessons needed. Playing never changes your phrase reviews or Learned count.</p>
+      )}
       <button type="button" className="secondary-action" onClick={() => setWatching(true)}>
         Watch
       </button>
@@ -142,7 +161,8 @@ function ConversationPage({
         {used.map((id) => (
           <li key={id} className="row">
             <ExpressionView expression={expressionById.get(id)!} size="compact" />
-            {!progress.introduced.has(id) && <span className="focus-not-met">New</span>}
+            {/* Only a course Expression can be met in Learn; a Conversation-only line is never marked New. */}
+            {learnable.has(id) && !progress.introduced.has(id) && <span className="focus-not-met">New</span>}
           </li>
         ))}
       </ul>
@@ -173,6 +193,8 @@ function ConversationWatch({ conversation, onClose }: { conversation: Conversati
   )
   const [playing, setPlaying] = useState<number | null>(null)
   const stop = useRef(false)
+  // Opening Help stops Play all after the current Clip, so Watch doesn't talk over Help. Play all starts it again.
+  useEffect(() => onHelpOpen(() => { stop.current = true }), [])
 
   async function playAll() {
     stop.current = false
