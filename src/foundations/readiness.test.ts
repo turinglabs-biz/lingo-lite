@@ -39,12 +39,33 @@ it('ships the actual four Catalog files for every currently accessible example a
   }
 })
 
+// A tracked copy of the review handoff (.scratch/lingo-lite-travel-essentials/foundation-recordings.csv), kept here
+// because .scratch is not in the Docker build context. Regenerate both with handoff() if the drafts change.
+const HANDOFF_FIXTURE = 'src/foundations/fixtures/foundation-recordings.csv'
+
 it('keeps the review handoff aligned with the missing spoken lines and clip paths', () => {
-  const csv = readFileSync('.scratch/lingo-lite-travel-essentials/foundation-recordings.csv', 'utf8')
+  const csv = readFileSync(HANDOFF_FIXTURE, 'utf8')
   expect(csv).toBe(handoff())
-  expect(csv.trim().split('\n')).toHaveLength(49)
-  for (const draft of drafts) {
-    expect(csv).toContain(draft.hangul)
-    for (const path of clipPaths(draft.id)) expect(csv).toContain('public/' + path)
-  }
+  expect(handoff()).toBe(handoff())
+  const lines = csv.trim().split('\n')
+  expect(lines).toHaveLength(49)
+  // Parsed on its own, not through handoff(): every cell is quoted, with "" for a literal quote.
+  const rows = lines.map(line => {
+    expect(line).toMatch(/^"(?:[^"]|"")*"(?:,"(?:[^"]|"")*")*$/)
+    return [...line.matchAll(/"((?:[^"]|"")*)"/g)].map(m => m[1].replaceAll('""', '"'))
+  })
+  expect(rows[0]).toEqual(['Status', 'Lesson', 'Context', 'ID', 'Role', 'English', 'Hangul', 'Spoken', 'Romanization',
+    'Female normal', 'Female slow', 'Male normal', 'Male slow', 'Text source', 'Audio source', 'Native review'])
+  expect(rows.slice(1).map(r => r[3])).toEqual(drafts.map(d => d.id))
+  drafts.forEach((draft, i) => {
+    const row = rows[i + 1]
+    expect(row, draft.id).toHaveLength(16)
+    expect(row[0]).toBe('AI draft · owner-accepted')
+    expect(row[1].length * row[2].length, draft.id).toBeGreaterThan(0)
+    expect(row[4]).toBe(draft.heard ? 'Listen only' : 'Say / show')
+    expect(row.slice(5, 9)).toEqual([draft.english, draft.hangul, draft.hangul, draft.romanization])
+    expect(row.slice(9, 13)).toEqual(clipPaths(draft.id).map(path => 'public/' + path))
+    expect(row.slice(13)).toEqual(['AI-drafted', 'AI TTS', 'None (owner decision 2026-12-20)'])
+    for (const path of row.slice(9, 13)) expect(readFileSync(path).length, path).toBeGreaterThan(1000)
+  })
 })
