@@ -7,10 +7,12 @@ import { clipUrl, pickVoice, type Speed, type Voice } from '../audio/voices.ts'
 import { expressionById, topics } from '../catalog/index.ts'
 // Only the public Catalog: withheld safety content (src/catalog/withheld.ts) is never shown, counted or played here.
 import { publicCatalog as catalog } from '../catalog/withheld.ts'
+import { BOARD, mountBoard } from './board.ts'
 import './welcome.css'
 
 const BASE = import.meta.env.BASE_URL
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+const reduced = motionQuery.matches
 const $ = <T extends Element>(selector: string, root: ParentNode = document) => root.querySelector<T>(selector)!
 const $$ = <T extends Element>(selector: string, root: ParentNode = document) => [...root.querySelectorAll<T>(selector)]
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
@@ -24,19 +26,52 @@ for (const el of $$('[data-count="topics"]')) el.textContent = String(topics.len
 
 // ---------- Audio: one element, a random Voice for Normal, the same Voice again for Slow ----------
 
-const audio = new Audio()
+// Created on first play, so loading the page fetches no Clip.
+let audio: HTMLAudioElement
 const lastVoice = new Map<string, Voice>()
 let onTick: ((progress: number) => void) | null = null
 let onStop: (() => void) | null = null
+let onFail: (() => void) | null = null
 
-function play(id: string, speed: Speed, tick?: (progress: number) => void, stop?: () => void) {
-  onStop?.()
+function finish() {
+  onTick = onFail = null
+  const stop = onStop
+  onStop = null
+  stop?.()
+}
+
+function stopAudio() {
+  audio?.pause()
+  finish()
+}
+
+function play(id: string, speed: Speed, tick?: (progress: number) => void, stop?: () => void, fail?: () => void) {
+  finish()
+  if (!audio) {
+    audio = new Audio()
+    audio.addEventListener('ended', () => {
+      onTick?.(1)
+      finish()
+    })
+    audio.addEventListener('error', () => {
+      const failed = onFail
+      finish()
+      failed?.()
+    })
+  }
   const voice = pickVoice(speed, lastVoice.get(id))
   lastVoice.set(id, voice)
-  audio.src = clipUrl(id, voice, speed)
   onTick = tick ?? null
   onStop = stop ?? null
-  audio.play().catch(() => onStop?.())
+  onFail = fail ?? null
+  audio.src = clipUrl(id, voice, speed)
+  audio.play().catch((error: unknown) => {
+    // A newer play() replaced this one: that is not a failure.
+    if (error instanceof DOMException && error.name === 'AbortError') return
+    const failed = onFail
+    finish()
+    failed?.()
+  })
   requestAnimationFrame(frame)
 }
 
@@ -45,13 +80,6 @@ function frame() {
   if (audio.duration > 0) onTick?.(audio.currentTime / audio.duration)
   requestAnimationFrame(frame)
 }
-
-audio.addEventListener('ended', () => {
-  onTick?.(1)
-  const stop = onStop
-  onStop = null
-  stop?.()
-})
 
 // ---------- Phrases set as syllables ----------
 
@@ -100,77 +128,31 @@ function syllables(el: HTMLElement, romanization: string): Syllables {
   }
 }
 
-// ---------- Hero: the phrase player ----------
+// ---------- Hero: the departures board ----------
 
-const HERO = ['bathroom-where', 'iced-americano', 'to-this-address', 'thank-you', 'card-ok', 'pharmacy-where']
-const phraseEl = $<HTMLElement>('.phrase')
-let heroIndex = 0
-let hero: Syllables
+const boardEl = $<HTMLElement>('.board')
+const board = mountBoard(boardEl, motionQuery)
+const boardError = $<HTMLElement>('.board-error')
+const playButtons = $$<HTMLButtonElement>('[data-play]', boardEl)
 
-function showHero(index: number, entrance: boolean) {
-  heroIndex = (index + HERO.length) % HERO.length
-  const e = expression(HERO[heroIndex])
-  $('.player-english').textContent = e.english
-  $('.player-count').textContent = `${heroIndex + 1} of ${HERO.length}`
-  $('.phrase-hangul').textContent = e.hangul
-  hero = syllables(phraseEl, e.romanization)
-  phraseEl.classList.remove('enter')
-  if (entrance && !reduced) {
-    void phraseEl.offsetWidth
-    phraseEl.classList.add('enter')
-  }
-}
-
-for (const b of $$<HTMLButtonElement>('[data-play]')) {
+// Listen and Slow stay where they are for every phrase; a failed Clip says so and can simply be tried again.
+for (const b of playButtons) {
   b.addEventListener('click', () => {
-    const player = $('.player')
-    player.classList.add('speaking')
-    hero.fill(0)
-    play(HERO[heroIndex], b.dataset.play as Speed, (p) => hero.fill(p), () => player.classList.remove('speaking'))
+    boardError.textContent = ''
+    for (const other of playButtons) other.classList.toggle('playing', other === b)
+    play(
+      BOARD[board.index],
+      b.dataset.play as Speed,
+      undefined,
+      () => b.classList.remove('playing'),
+      () => (boardError.textContent = 'Clip unavailable. Try again.'),
+    )
   })
 }
-for (const b of $$<HTMLButtonElement>('[data-step]')) {
-  b.addEventListener('click', () => {
-    audio.pause()
-    showHero(heroIndex + Number(b.dataset.step), true)
-  })
-}
-showHero(0, true)
-
-// ---------- Hero: the sky of phrases, in three layers of depth ----------
-
-const sky = $<HTMLElement>('.sky')
-const skyPhrases = catalog.filter((e) => !HERO.includes(e.id) && e.romanization.length <= 24).map((e) => e.romanization)
-let seed = 20260930
-const random = () => ((seed = (seed * 48271) % 2147483647) - 1) / 2147483646
-// A shuffled deck of phrases and a grid of slots (5 columns × 8 rows), dealt out across the three depths.
-const deck = skyPhrases.map((p) => ({ p, k: random() })).sort((a, b) => a.k - b.k).map(({ p }) => p)
-const slots = Array.from({ length: 40 }, (_, i) => ({ col: i % 5, row: Math.floor(i / 5), k: random() })).sort((a, b) => a.k - b.k)
-const layers = [1, 2, 3].map((depth) => {
-  const layer = document.createElement('div')
-  layer.className = `sky-layer d${depth}`
-  const drift = document.createElement('div')
-  drift.className = 'sky-drift'
-  for (let i = 0; i < 12 - depth * 2; i++) {
-    const slot = slots.pop()!
-    const s = document.createElement('span')
-    s.textContent = deck.pop()!
-    s.style.left = `${(slot.col * 20 + random() * 8).toFixed(1)}%`
-    s.style.top = `${(slot.row * 12.5 + random() * 5).toFixed(1)}%`
-    drift.append(s)
-  }
-  layer.append(drift)
-  sky.append(layer)
-  return { layer, depth }
-})
-
-let pointerX = 0
-let pointerY = 0
-addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse') return
-  pointerX = e.clientX / innerWidth - 0.5
-  pointerY = e.clientY / innerHeight - 0.5
-  schedule()
+$<HTMLButtonElement>('.board-next', boardEl).addEventListener('click', () => {
+  stopAudio()
+  boardError.textContent = ''
+  board.show(board.index + 1)
 })
 
 // ---------- Situations: rows of real phrases that slide as the page scrolls ----------
@@ -362,11 +344,6 @@ function update() {
   topbar.classList.toggle('solid', scrollY > heroEl.offsetHeight - 80)
 
   if (!reduced) {
-    const y = Math.min(scrollY, heroEl.offsetHeight)
-    for (const { layer, depth } of layers) {
-      const d = depth * 0.22
-      layer.style.transform = `translate3d(${(pointerX * 40 * d).toFixed(1)}px, ${(-y * d + pointerY * 40 * d).toFixed(1)}px, 0)`
-    }
     const r = situations.getBoundingClientRect()
     const progress = clamp01((vh - r.top) / (vh + r.height))
     for (const { track, direction } of rows) {

@@ -1,22 +1,24 @@
+/* Colors follow the public landing's departures board (src/welcome/welcome.css): charcoal, ivory and amber on cool
+   grey, never green. Only the values below changed with it; layout, navigation and controls are as they were. */
 :root {
-  --bg: #f6f5f9;
+  --bg: #eef0f3;
   --surface: #ffffff;
-  --text: #1c1826;
-  --muted: #625c70;
-  --line: #e0dce8;
-  --accent: #5b3f8c;
-  --accent-soft: #ece6f5;
-  --on-accent: #ffffff;
+  --text: #202328;
+  --muted: #5a606b;
+  --line: #d6d9df;
+  --accent: #2b2f36;
+  --accent-soft: #e2e4e9;
+  --on-accent: #fff9e9;
   --seal: #b3402c;
   --seal-soft: #f7e4df;
-  --gold: #c48a12;
+  --gold: #9a6200;
   --radius: 14px;
   --tabs-height: 62px;
-  --heat-0: #e9e6ee;
-  --heat-1: #d3c6e8;
-  --heat-2: #a98fd1;
-  --heat-3: #7d5fb3;
-  --heat-4: #5b3f8c;
+  --heat-0: #e3e5e9;
+  --heat-1: #f6dca6;
+  --heat-2: #f0bb5a;
+  --heat-3: #c98a1e;
+  --heat-4: #8a5800;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -27,22 +29,22 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #13111a;
-    --surface: #1c1924;
-    --text: #e9e6ef;
-    --muted: #9d96ab;
-    --line: #2e2a38;
-    --accent: #b39ddb;
-    --accent-soft: #2a2238;
-    --on-accent: #1a1226;
+    --bg: #16181c;
+    --surface: #202328;
+    --text: #eceef1;
+    --muted: #a3a9b3;
+    --line: #30343b;
+    --accent: #ffbd52;
+    --accent-soft: #2c3038;
+    --on-accent: #1b1e23;
     --seal: #f08a73;
     --seal-soft: #3b221c;
-    --gold: #e7b546;
-    --heat-0: #221e2a;
-    --heat-1: #352a4a;
-    --heat-2: #533f78;
-    --heat-3: #7d5fb3;
-    --heat-4: #b39ddb;
+    --gold: #ffbd52;
+    --heat-0: #22252b;
+    --heat-1: #4a3a1c;
+    --heat-2: #7a5a1f;
+    --heat-3: #c08a2c;
+    --heat-4: #ffbd52;
   }
 }
 
