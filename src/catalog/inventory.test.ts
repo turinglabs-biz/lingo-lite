@@ -1,3 +1,4 @@
+import { BOARD } from '../welcome/board.ts'
 import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -192,13 +193,13 @@ describe('practice paths', () => {
     }
   })
 
-  it('shows only course Expressions on the landing page', () => {
-    const source = readFileSync('src/welcome/main.ts', 'utf8')
-    expect(source).toContain("import { learnCatalog as catalog } from '../catalog/inventory.ts'")
-    for (const id of source.match(/expression\('([a-z0-9-]+)'\)/g)!.map((m) => m.slice(12, -2))) expect(course.has(id), id).toBe(true)
-    for (const id of source.match(/\['[a-z0-9-]+'(?:, '[a-z0-9-]+')+\]\.map\(expression\)/g)!.flatMap((m) => m.match(/[a-z0-9-]+(?=')/g)!)) {
-      expect(course.has(id), id).toBe(true)
-    }
+  it('shows only course Expressions on the landing page, and counts them right', () => {
+    for (const id of BOARD) expect(course.has(id), id).toBe(true)
+    // The page and its link previews are static HTML: every number of phrases in it is the course's.
+    const html = readFileSync('welcome/index.html', 'utf8')
+    const counts = [...html.matchAll(/(\d+) everyday travel phrases/g)].map((m) => Number(m[1]))
+    expect(counts).toEqual([learnCatalog.length, learnCatalog.length, learnCatalog.length])
+    expect(html.match(/Korean\s+only, for now/g)).toHaveLength(3)
   })
 })
 

@@ -1,5 +1,5 @@
-// The landing and the signed-in app share one neutral palette (spec: Visual direction). These read the real
-// stylesheets, so a color change that breaks contrast or drifts to green fails here.
+// The landing and the signed-in app share one cobalt and ice palette (spec: Visual direction). These read the real
+// stylesheets, so a color change that breaks contrast or drifts to green or yellow fails here.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -10,7 +10,8 @@ function palette(file: string): { light: Vars; dark: Vars } {
   const css = readFileSync(file, 'utf8')
   const vars = (block: string) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\b/gi)].map((m) => [m[1], m[2].toLowerCase()]))
   const light = vars(css.match(/:root\s*\{([^}]*)\}/)![1])
-  const dark = vars(css.match(/prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]*)\}/)![1])
+  // The landing is one dark board in both schemes.
+  const dark = vars(css.match(/prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]*)\}/)?.[1] ?? '')
   return { light, dark: { ...light, ...dark } }
 }
 
@@ -43,9 +44,9 @@ const appPairs: [string, string, number][] = [
   ['seal', 'seal-soft', 4.5], ['seal', 'surface', 4.5], ['gold', 'surface', 3], ['accent', 'line', 3],
 ]
 const landingPairs: [string, string, number][] = [
-  ['ink', 'paper', 4.5], ['muted', 'paper', 4.5], ['muted', 'soft', 4.5], ['accent', 'paper', 4.5], ['accent', 'soft', 4.5],
-  ['on-accent', 'accent', 4.5], ['on-deep', 'deep', 4.5], ['on-deep-muted', 'deep', 4.5], ['amber', 'deep', 4.5],
-  ['deep', 'amber', 4.5], ['on-deep', 'flap', 4.5],
+  // Glyphs on every shade of a flap, rail labels and text on the wall, and each button.
+  ['ice', 'flap', 4.5], ['ice', 'flap-top', 4.5], ['ice', 'flap-bottom', 4.5], ['ice', 'wall', 4.5], ['haze', 'wall', 4.5],
+  ['ink', 'ice', 4.5], ['ink', 'haze', 4.5],
 ]
 
 describe.each([
@@ -60,17 +61,26 @@ describe.each([
     }
   })
 
-  it('is neutral, with no green', () => {
+  it('has no green and no yellow', () => {
     for (const [name, value] of [...Object.entries(light), ...Object.entries(dark)]) {
       const { h, s } = hue(value)
-      expect(s > 0.25 && h >= 75 && h <= 195, `--${name} ${value} is green`).toBe(false)
+      expect(s > 0.25 && h >= 30 && h <= 195, `--${name} ${value} is green or yellow`).toBe(false)
     }
   })
 })
 
-it('shares the charcoal, ivory and amber of the board with the app', () => {
-  expect(app.light.accent).toBe(landing.light.accent)
-  expect(app.light['on-accent']).toBe(landing.light['on-accent'])
-  expect(app.light.bg).toBe(landing.light.paper)
-  expect(app.dark.accent).toBe(landing.light.amber)
+it('shares the cobalt and ice of the board with the app', () => {
+  const cobalt = hue(landing.light.flap).h
+  for (const app_ of [app.light, app.dark])
+    for (const name of ['accent', 'bg', 'line', 'gold', 'heat-4']) expect(Math.abs(hue(app_[name]).h - cobalt), name).toBeLessThan(15)
+  expect(app.light['on-accent']).toBe(landing.light.ice)
+  expect(app.light.text).toBe(landing.light.ink)
+})
+
+it('gives the browser and the installed app the same background as the page', () => {
+  const html = readFileSync('index.html', 'utf8')
+  expect(html).toContain(`content="${app.light.bg}" media="(prefers-color-scheme: light)"`)
+  expect(html).toContain(`content="${app.dark.bg}" media="(prefers-color-scheme: dark)"`)
+  expect(readFileSync('vite.config.ts', 'utf8')).toContain(`theme_color: '${app.light.bg}'`)
+  expect(readFileSync('welcome/index.html', 'utf8')).toContain(`name="theme-color" content="${landing.light.wall}"`)
 })

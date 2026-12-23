@@ -58,27 +58,55 @@ export function stepTime(reels: string[]): number {
   return Math.min(APPROVED_STEP_MS, MAX_TRIP_MS / longest)
 }
 
+/** The faces of a picture cut into `count` tiles, in reading order: one private-use character per tile. */
+export const TILE = 0xe000
+export const tiles = (count: number) => Array.from({ length: count }, (_, i) => String.fromCharCode(TILE + i))
+
 /**
- * Board lines of a fixed width: words are kept whole where they fit, and a word wider than a line is split. Always at
- * least one line, every line padded to the width.
+ * Board lines of a fixed width: words are kept whole where they fit; a wider one breaks after a hyphen, so syllables
+ * stay whole, and only a piece wider than a line is split. Always at least one line, every line padded to the width.
  */
 export function boardLines(text: string, width: number): string[] {
   const lines: string[] = []
   let line = ''
-  for (let word of text.split(' ')) {
-    while (word.length > width) {
-      if (line) lines.push(line)
-      lines.push(word.slice(0, width))
-      word = word.slice(width)
-      line = ''
-    }
-    if (!line) line = word
-    else if (line.length + 1 + word.length <= width) line += ' ' + word
-    else {
-      lines.push(line)
-      line = word
-    }
+  for (const word of text.split(' ')) {
+    const pieces = word.length <= width ? [word] : word.match(/[^-]*-|[^-]+/g)!
+    pieces.forEach((piece, i) => {
+      const joined = line && i === 0 ? `${line} ${piece}` : line + piece
+      if (line && joined.length > width) {
+        lines.push(line)
+        line = piece
+      } else line = joined
+      while (line.length > width) {
+        lines.push(line.slice(0, width))
+        line = line.slice(width)
+      }
+    })
   }
   if (line || !lines.length) lines.push(line)
   return lines.map((l) => l.padEnd(width))
+}
+
+/**
+ * When each flap of a Romanization is said, as a share (0–1) of the whole phrase: every flap of a syllable, its hyphen
+ * included, shares the moment the syllable starts, in proportion to the letters before it. Blanks are undefined.
+ */
+export function syllableStarts(lines: string[]): (number | undefined)[][] {
+  const letters = lines.join('').replace(/[ -]/g, '').length
+  let said = 0
+  let start = 0
+  return lines.map((line) => {
+    // Lines only ever break between syllables.
+    let fresh = true
+    return [...line].map((glyph) => {
+      if (glyph === ' ') {
+        fresh = true
+        return undefined
+      }
+      if (fresh) start = said / letters
+      fresh = glyph === '-'
+      if (!fresh) said++
+      return start
+    })
+  })
 }

@@ -44,8 +44,8 @@ export default defineConfig({
         short_name: 'Lingo Lite',
         description: 'The few hundred Korean expressions a traveller actually needs.',
         // The landing-aligned palette (src/styles.css). The icons are unchanged, so nobody has to reinstall.
-        theme_color: '#eef0f3',
-        background_color: '#eef0f3',
+        theme_color: '#eef2fb',
+        background_color: '#eef2fb',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '.',

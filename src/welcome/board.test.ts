@@ -1,9 +1,10 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { VOICES } from '../audio/voices.ts'
 import { withheld } from '../catalog/withheld.ts'
-import { BOARD, boardPhrases, boardRows, boardStepMs } from './board.ts'
-import { APPROVED_STEP_MS, boardLines, LATIN, MAX_TRIP_MS, reelClock, steps, turnClock } from './reels.ts'
+import { BOARD, boardPhrases, boardRows, boardStepMs, FLAG, flagReel, PHONE_COLUMNS } from './board.ts'
+import { localTime, SEOUL } from './destinations.ts'
+import { APPROVED_STEP_MS, boardLines, glyphReel, LATIN, MAX_TRIP_MS, reelClock, steps, syllableStarts, turnClock } from './reels.ts'
 
 const rows = boardRows()
 const stepMs = boardStepMs()
@@ -48,6 +49,24 @@ describe('the landing departures board', () => {
     expect(rows[0].lines[0].map((l) => l.trimEnd())).toEqual(['HELLO', ''])
     expect(rows[1].lines.map(([l]) => l.trimEnd())).toEqual(['AN-NYEONG-HA-SE-YO', 'GAM-SA-HAM-NI-DA', 'JOM DO-WA-JU-SE-YO'])
     expect(rows[2].lines.map(([l]) => l.trimEnd())).toEqual(['안녕하세요', '감사합니다', '좀 도와주세요'])
+  })
+
+  it('lays the same phrases out on a phone in ten columns, breaking a Romanization only between syllables', () => {
+    const phone = boardRows(boardPhrases, true)
+    expect(phone.map((r) => r.width)).toEqual([PHONE_COLUMNS.latin, PHONE_COLUMNS.latin, PHONE_COLUMNS.hangul])
+    expect(phone.map((r) => r.text)).toEqual(rows.map((r) => r.text))
+    expect(phone.map((r) => r.reel)).toEqual(rows.map((r) => r.reel))
+    const lines = (r: number) => phone[r].lines.map((p) => p.map((l) => l.trimEnd()))
+    expect(lines(0)).toEqual([['HELLO', '', ''], ['THANK YOU', '', ''], ['COULD YOU', 'HELP ME,', 'PLEASE?']])
+    expect(lines(1)).toEqual([['AN-NYEONG-', 'HA-SE-YO'], ['GAM-SA-', 'HAM-NI-DA'], ['JOM DO-WA-', 'JU-SE-YO']])
+    expect(lines(2)).toEqual([['안녕하세요', ''], ['감사합니다', ''], ['좀', '도와주세요']])
+  })
+
+  it('has every Hangul syllable of the board in its own font subset', () => {
+    const css = readFileSync('src/welcome/welcome.css', 'utf8')
+    const range = css.match(/unicode-range: ([^;]+);/)![1].split(', ').map((c) => String.fromCodePoint(parseInt(c.slice(2), 16)))
+    const shown = new Set([...boardPhrases.map((e) => e.hangul).join(''), ...SEOUL.native].filter((c) => c !== ' '))
+    expect(range.sort()).toEqual([...shown].sort())
   })
 
   it('flips A to Z, and any longer trip on any reel, in one second at most', () => {
@@ -105,5 +124,33 @@ describe('board lines', () => {
     expect(boardLines('HI', 4)).toEqual(['HI  '])
     expect(boardLines('', 3)).toEqual(['   '])
     expect(boardLines('ABCDEFGH IJ', 4)).toEqual(['ABCD', 'EFGH', 'IJ  '])
+    expect(boardLines('AB-CD-EF', 6)).toEqual(['AB-CD-', 'EF    '])
+  })
+})
+
+describe('the destination', () => {
+  it('spells its name on the reels it turns on', () => {
+    for (const glyph of SEOUL.place.toUpperCase()) expect(LATIN).toContain(glyph)
+    expect(boardPhrases.every((e) => /[가-힣]/.test(e.hangul))).toBe(true)
+    expect(SEOUL).toMatchObject({ native: '서울', lang: 'ko', flagName: 'Flag of South Korea', timeZone: 'Asia/Seoul' })
+  })
+
+  it('assembles the flag from every tile once, each trip within a second', () => {
+    expect(new Set(flagReel).size).toBe(FLAG.columns * FLAG.rows + 1)
+    for (const reel of [flagReel, glyphReel([...boardPhrases.map((e) => e.hangul), SEOUL.native])])
+      for (const to of reel) expect(steps(reel[0], to, reel).length * stepMs).toBeLessThanOrEqual(MAX_TRIP_MS)
+  })
+
+  it('tells Seoul time, nine hours ahead of UTC, on a 24-hour clock through midnight', () => {
+    expect(localTime('Asia/Seoul', new Date('2026-12-23T14:59:59Z'))).toBe('23:59')
+    expect(localTime('Asia/Seoul', new Date('2026-12-23T15:00:00Z'))).toBe('00:00')
+    expect(localTime('Asia/Seoul', new Date('2026-07-01T00:05:00Z'))).toBe('09:05')
+  })
+})
+
+describe('the syllables lit while a Clip plays', () => {
+  it('start together, hyphen included, in proportion to the letters before them, across lines', () => {
+    expect(syllableStarts(['AB-CD', 'E    '])).toEqual([[0, 0, 0, 0.4, 0.4], [0.8, undefined, undefined, undefined, undefined]])
+    expect(syllableStarts(['A BC'])).toEqual([[0, undefined, 1 / 3, 1 / 3]])
   })
 })

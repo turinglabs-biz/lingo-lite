@@ -1,5 +1,5 @@
 // Ticket 10 release blockers, end to end in the production build at 390×844 (loopback only):
-// - The landing page and the app show only the course (src/catalog/inventory.ts): its count, no omitted chip.
+// - The landing page and the app show only the course (src/catalog/inventory.ts): its count, no omitted phrase.
 // - With zero lessons, lookup finds the train/exit and payment phrases and plays them at both speeds.
 // - The two ported units, Buy and pay at a shop and Find the right train or exit, open directly from Topics, play at
 //   both speeds, and lead into their Essentials Conversations: Watch, Free (with the approved alternative), Guided
@@ -121,14 +121,18 @@ try {
     await button('Start Here · Say these first').waitFor()
   }
 
-  // 1. The landing page: the course's count and chips, and no omitted phrase.
+  // 1. The landing page: the course's count, and no omitted phrase on its board.
   await page.goto(base)
   await page.waitForURL(base + 'welcome/')
-  await page.locator('.rows .chip').first().waitFor()
-  for (const count of await page.locator('[data-count="phrases"]').allTextContents()) assert.equal(count, String(learnCatalog.length))
-  const chips = await page.locator('.rows .chip').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
-  assert.equal(chips.length, learnCatalog.length, 'one chip per course Expression')
-  for (const id of OMITTED) assert.ok(!chips.some(c => c.includes(english(id))), 'no landing chip for ' + id)
+  await page.locator('.board-rows li').first().waitFor()
+  assert.match(await page.locator('.about').textContent(), new RegExp(`\\b${learnCatalog.length} everyday travel phrases`))
+  const boardText = []
+  for (let i = 0; i < 3; i++) {
+    boardText.push(...await page.locator('.board-rows .sr').allTextContents())
+    await page.getByRole('button', { name: 'Next phrase', exact: true }).click()
+  }
+  assert.equal(new Set(boardText).size, 9, 'the board shows three phrases, in English, Romanization and Hangul')
+  for (const id of OMITTED) for (const text of [english(id), expressionById.get(id).romanization]) assert.ok(!boardText.includes(text), 'not on the landing board: ' + id)
   const landing = await page.locator('body').textContent()
   for (const id of OMITTED) assert.ok(!landing.includes(expressionById.get(id).romanization), 'not on the landing page: ' + id)
   await page.getByRole('link', { name: 'Start learning', exact: true }).click()
