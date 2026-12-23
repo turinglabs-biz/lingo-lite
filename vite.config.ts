@@ -38,21 +38,21 @@ export default defineConfig({
       // The app registers the service worker itself (src/main.tsx), so the landing page doesn't start precaching the
       // app and every Clip for someone who is only looking.
       injectRegister: false,
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.ico', 'flap.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Lingo Lite',
         short_name: 'Lingo Lite',
         description: 'The few hundred Korean expressions a traveller actually needs.',
-        // The landing-aligned palette (src/styles.css). The icons are unchanged, so nobody has to reinstall.
+        // The landing-aligned palette (src/styles.css). The icons are drawn by scripts/icons.mjs.
         theme_color: '#eef2fb',
         background_color: '#eef2fb',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '.',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'flap-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'flap-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'flap-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

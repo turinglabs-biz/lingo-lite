@@ -17,7 +17,7 @@ export default defineConfig({
     {
       name: 'train-assets',
       generateBundle() {
-        for (const fileName of [...audioFiles, 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) {
+        for (const fileName of [...audioFiles, 'flap-192.png', 'flap-512.png', 'apple-touch-icon.png']) {
           this.emitFile({ type: 'asset', fileName, source: readFileSync(resolve('public', fileName)) })
         }
       },
@@ -36,7 +36,7 @@ export default defineConfig({
         scope: base,
         background_color: '#f6f5ee',
         theme_color: '#122d32',
-        icons: [192, 512].map((size) => ({ src: 'icon-' + size + '.png', sizes: size + 'x' + size, type: 'image/png' })),
+        icons: [192, 512].map((size) => ({ src: 'flap-' + size + '.png', sizes: size + 'x' + size, type: 'image/png' })),
       },
     }),
   ],
