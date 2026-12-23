@@ -1,12 +1,14 @@
-// Ticket 10 in the production build, in Chromium at phone width (390×844 and 320×568). Local only: nothing leaves
-// loopback. Run after npm run build (npm run test:landing:browser does both).
-// - Signed-out visitors land on the public page with the departures board: three rows (English, Say it, Korean) of
-//   real split flaps, each cell turning through every glyph of its own reel and stopping by distance, one second at
-//   most for any change; fixed Listen and Slow with the Catalog's own Clips, a failure message and retry; static text
-//   under reduced motion, also when it is switched on mid-turn. Nothing is downloaded before a tap: no Clip, no
-//   service worker, no Echo.
+// Ticket 10 in the production build, in Chromium at phone, tablet, desktop and ultrawide sizes. Local only: nothing
+// leaves loopback. Run after npm run build (npm run test:landing:browser does both).
+// - Signed-out visitors land on the public page, one split-flap board to every edge of the screen: three rows
+//   (English, Say it, Korean) of real split flaps, each cell turning through every glyph of its own reel and stopping by
+//   distance, one second at most for any change; the destination's name, flag and local time on the same flaps; fixed
+//   Listen and Slow with the Catalog's own Clips, lighting the syllables as they play, a failure message and retry; no
+//   flap turns under reduced motion, also when it is switched on mid-turn. Nothing is downloaded before a tap: no Clip,
+//   no service worker, no Echo.
 // - Accessibility: a named region, real text for screen readers with the flaps hidden, lang on the Korean rows,
-//   keyboard order Listen → Slow → Next phrase, 44px targets, no sideways scroll, every glyph inside its flap.
+//   keyboard order Start learning → Listen → Slow → Next phrase, 44px targets, no sideways scroll, every glyph inside
+//   its flap, nothing overlapping.
 // - Entry: Start learning, a return visit, an installed start (standalone) and a direct ?start link all open the app,
 //   which never renders the board. The app keeps its tabs, header, Help and service worker, in the landing palette.
 // - Korean basics and the four gold-path lookups (restroom, card payment, station, repeat) from the ready home screen,
@@ -21,7 +23,8 @@ import { preview } from 'vite'
 import { expressionById } from '../src/catalog/index.ts'
 import { quickPhrases } from '../src/catalog/essentials.ts'
 import { findPhrases, phraseIds } from '../src/catalog/search.ts'
-import { BOARD, boardRows, boardStepMs } from '../src/welcome/board.ts'
+import { BOARD, boardPhrases, boardRows, boardStepMs, FLAG, flagReel } from '../src/welcome/board.ts'
+import { SEOUL } from '../src/welcome/destinations.ts'
 import { MAX_TRIP_MS, steps } from '../src/welcome/reels.ts'
 
 const OUT = '.cache/ticket-10'
@@ -29,10 +32,10 @@ mkdirSync(OUT, { recursive: true })
 const english = id => expressionById.get(id).english
 const hangul = id => expressionById.get(id).hangul
 const show = id => `Show ${english(id)} full screen`
-const rows = boardRows()
-const stepMs = boardStepMs(rows)
-/** Every cell in DOM order: its reel and its face for each board phrase. */
-const cells = rows.flatMap(r => r.lines[0].flatMap((line, l) => [...line].map((_, k) => ({ reel: r.reel, faces: r.lines.map(p => p[l][k]) }))))
+const stepMs = boardStepMs()
+/** Every phrase cell in DOM order, as laid out on a phone or not: its reel and its face for each board phrase. */
+const cellsFor = phone => boardRows(boardPhrases, phone).flatMap(r => r.lines[0].flatMap((line, l) => [...line].map((_, k) => ({ reel: r.reel, faces: r.lines.map(p => p[l][k]) }))))
+const LAYOUT = { phone: cellsFor(true), full: cellsFor(false) }
 const GOLD = [
   { task: 'restroom', query: 'restroom', id: 'bathroom-where' },
   { task: 'card payment', query: 'card', id: 'card-ok' },
@@ -62,20 +65,23 @@ try {
       if (!r.serviceWorker()) pageRequests.push(new URL(r.url()).pathname)
     })
     await context.addInitScript(() => {
-      // Every flap the board inserts, per cell.
+      // Every flap the phrase rows insert, per cell. The destination's flaps turn on a clock of their own.
+      const inRows = el => !!el?.closest?.('.board-rows')
       window.flips = new Map()
       window.flapCount = 0
       new MutationObserver(records => {
         for (const r of records)
           for (const n of r.addedNodes) {
             if (n.nodeType !== 1 || !n.classList.contains('flap')) continue
+            window.allFlaps = (window.allFlaps ?? 0) + 1
+            if (!inRows(r.target)) continue
             const cell = n.parentElement
             if (!window.flips.has(cell)) window.flips.set(cell, [])
             window.flips.get(cell).push(n.querySelector('.lower span').textContent)
             window.flapCount++
           }
       }).observe(document, { subtree: true, childList: true })
-      window.cellFlips = () => [...document.querySelectorAll('.board .cell')].map(c => window.flips.get(c) ?? [])
+      window.cellFlips = () => [...document.querySelectorAll('.board-rows .cell')].map(c => window.flips.get(c) ?? [])
 
       // Frames, by timestamp. A ticker of our own makes sure every rendered frame is counted, with or without the board.
       const nativeRaf = window.requestAnimationFrame.bind(window)
@@ -99,12 +105,12 @@ try {
       const nativeAppend = Element.prototype.append
       Element.prototype.append = function (...nodes) {
         for (const n of nodes)
-          if (n instanceof Element && n.classList.contains('flap')) turn.firstFrame = Math.min(turn.firstFrame, (n.shownFrom = paintFrame()))
+          if (n instanceof Element && n.classList.contains('flap') && inRows(this)) turn.firstFrame = Math.min(turn.firstFrame, (n.shownFrom = paintFrame()))
         return nativeAppend.apply(this, nodes)
       }
       const nativeRemove = Element.prototype.remove
       Element.prototype.remove = function () {
-        if (this.classList.contains('flap') && this.isConnected && paintFrame() <= this.shownFrom) turn.unpainted.push(this.querySelector('.lower span').textContent)
+        if (this.classList.contains('flap') && this.isConnected && inRows(this) && paintFrame() <= this.shownFrom) turn.unpainted.push(this.querySelector('.lower span').textContent)
         return nativeRemove.call(this)
       }
       window.requestAnimationFrame = cb => nativeRaf(ts => {
@@ -147,10 +153,8 @@ try {
   }
 
   const button = (page, name, scope = page) => scope.getByRole('button', { name, exact: typeof name === 'string' })
-  const settled = page => page.waitForFunction(() => document.querySelector('.board')?.dataset.settled === 'true')
+  const settled = page => page.waitForFunction(() => ['.board', '.destination'].every(s => document.querySelector(s)?.dataset.settled === 'true'))
   const box = async l => { const b = await l.boundingBox(); return [b.x, b.y, b.width, b.height].map(v => Math.round(v * 2) / 2) }
-  /** Where a control sits on the page, whatever the scroll: clicks and Tab scroll, a moving control is a layout change. */
-  const pageBox = l => l.evaluate(e => { const b = e.getBoundingClientRect(); return [b.x + scrollX, b.y + scrollY, b.width, b.height].map(v => Math.round(v * 2) / 2) })
   async function hear(page, control, file) {
     await page.evaluate(() => { window.endedClips = [] })
     await control.click()
@@ -161,12 +165,10 @@ try {
     const { scroll, width } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: innerWidth }))
     assert.ok(scroll <= width, `${where}: scrolls sideways (${scroll} > ${width})`)
   }
-  /** Board text as assistive technology gets it: the hidden real text, or the visible static text. */
+  /** Board text as assistive technology gets it. */
   const spokenRows = page => page.locator('.board-rows > li').evaluateAll(lis => lis.map(li => {
     const line = li.querySelector('.board-line')
-    const still = li.closest('.board').classList.contains('still')
-    const text = still ? [...line.querySelectorAll('.static > span')].find(s => s.getAttribute('aria-hidden') === 'false')?.textContent : line.querySelector('.sr').textContent
-    return { label: li.querySelector('small').textContent, lang: line.lang || null, text, flapsHidden: line.querySelector('.reels').getAttribute('aria-hidden') === 'true' }
+    return { label: li.querySelector('small').textContent, lang: line.lang || null, text: line.querySelector('.sr').textContent, flapsHidden: line.querySelector('.reels').getAttribute('aria-hidden') === 'true' }
   }))
   async function expectPhrase(page, index, where) {
     const e = expressionById.get(BOARD[index])
@@ -175,12 +177,12 @@ try {
       { label: 'Say it', lang: 'ko-Latn', text: e.romanization, flapsHidden: true },
       { label: 'Korean', lang: 'ko', text: e.hangul, flapsHidden: true },
     ], where)
-    assert.equal(await page.locator('.board-count').textContent(), `0${index + 1} / 03`)
+    assert.equal(await page.locator('.board-count').textContent(), `${index + 1} of 3`)
   }
-  const faces = page => page.locator('.board .cell').evaluateAll(cs => cs.map(c => c.dataset.face))
+  const faces = page => page.locator('.board-rows .cell').evaluateAll(cs => cs.map(c => c.dataset.face))
 
   /** Every cell turned through each glyph from its last face to its new one, then stopped; within a second. */
-  async function expectFlips(page, from, to, where) {
+  async function expectFlips(page, from, to, where, cells = LAYOUT.phone) {
     const flips = await page.evaluate(() => window.cellFlips())
     const trips = cells.map(c => steps(from === null ? (c.faces[to] === ' ' ? ' ' : c.reel[0]) : c.faces[from], c.faces[to], c.reel))
     assert.equal(flips.length, cells.length, `${where}: one record per cell`)
@@ -205,10 +207,12 @@ try {
   async function boardFits(page, where, minCell = 8) {
     const problems = await page.evaluate(minCell => {
       const out = []
+      const ink = document.createElement('canvas').getContext('2d')
       const board = document.querySelector('.board').getBoundingClientRect()
       if (board.left < 0 || board.right > innerWidth) out.push(`board ${board.left}–${board.right}`)
       document.querySelectorAll('.board .cell').forEach((cell, i) => {
         const c = cell.getBoundingClientRect()
+        if (!c.width) return // The Latin name, not shown on a phone.
         if (c.left < board.left || c.right > board.right) out.push(`cell ${i} outside the board`)
         if (c.width < minCell) out.push(`cell ${i} is ${c.width}px wide`)
         const glyph = cell.querySelector('.lower span')
@@ -216,11 +220,37 @@ try {
         const range = document.createRange()
         range.selectNodeContents(glyph)
         const g = range.getBoundingClientRect()
+        // The drawn glyph, not its line box: top and bottom of the ink against the flap.
+        ink.font = getComputedStyle(glyph).font
+        const m = ink.measureText(glyph.textContent)
+        const baseline = g.top + m.fontBoundingBoxAscent
+        const [top, bottom] = [baseline - m.actualBoundingBoxAscent, baseline + m.actualBoundingBoxDescent]
+        if (top < c.top || bottom > c.bottom) out.push(`cell ${i} glyph ${glyph.textContent} is drawn at ${top.toFixed(1)}–${bottom.toFixed(1)} on a flap at ${c.top.toFixed(1)}–${c.bottom.toFixed(1)}`)
         if (g.width > c.width + 0.5) out.push(`cell ${i} glyph ${glyph.textContent} is ${g.width.toFixed(1)}px in ${c.width.toFixed(1)}px`)
       })
       return out
     }, minCell)
     assert.deepEqual(problems, [], where)
+  }
+
+  /** The place, its flag whole and in order, and the time there, for eyes and for screen readers. */
+  async function expectDestination(page, where) {
+    const d = await page.locator('.destination').evaluate(el => {
+      const faces = s => [...el.querySelectorAll(s + ' .cell')].map(c => c.dataset.face).join('')
+      const flag = el.querySelector('.stop-flag')
+      const tiles = [...flag.querySelectorAll('.cell')].map(c => ({ box: c.getBoundingClientRect(), at: c.querySelector('.upper span').style.backgroundPosition, image: getComputedStyle(c.querySelector('.upper span')).backgroundImage }))
+      const [a, z] = [tiles[0].box, tiles.at(-1).box]
+      return {
+        place: faces('.stop-place'), native: faces('.stop-native'), clock: faces('.stop-clock'), flag: faces('.stop-flag'),
+        ratio: (z.right - a.left) / (z.bottom - a.top), whole: tiles.every(t => t.box.width % 2 === 0 && t.box.height === t.box.width && t.image.includes('url(')), positions: new Set(tiles.map(t => t.at)).size,
+        role: flag.getAttribute('role'), name: flag.getAttribute('aria-label'), spoken: el.querySelector('p.sr').textContent, time: el.querySelector('time').textContent, dateTime: el.querySelector('time').dateTime,
+      }
+    })
+    assert.match(d.clock, /^([01]\d|2[0-3]):[0-5]\d$/, `${where}: a 24-hour clock`)
+    assert.deepEqual(d, {
+      place: 'SEOUL', native: SEOUL.native, clock: d.dateTime, flag: flagReel.slice(1), ratio: 1.5, whole: true, positions: FLAG.columns * FLAG.rows,
+      role: 'img', name: 'Flag of South Korea', spoken: 'Destination: Seoul, 서울', time: 'Local time in Seoul: ' + d.clock, dateTime: d.dateTime,
+    }, where)
   }
 
   // ---------- 1. Signed-out: the landing and its board, at two phone widths ----------
@@ -243,7 +273,7 @@ try {
     v.landingRequests = requests.length
 
     // Accessibility: a named region with a list of three rows; the controls by name; keyboard order.
-    const region = page.getByRole('region', { name: 'Departures · Korean' })
+    const region = page.getByRole('region', { name: 'Korean phrase board' })
     await region.waitFor()
     assert.equal(await region.getByRole('listitem').count(), 3)
     assert.equal(await page.locator('.board-rows').getAttribute('aria-live'), 'polite')
@@ -254,14 +284,12 @@ try {
       const [, , w, h] = await box(control)
       assert.ok(w >= 44 && h >= 44, `${tag}: ${await control.textContent()} is a 44px target`)
     }
-    await page.locator('h1').click()
     const order = []
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Tab')
-      order.push(await page.evaluate(() => document.activeElement.textContent.trim()))
+      order.push(await page.evaluate(() => document.activeElement.textContent.trim().replace(/\s+/g, ' ')))
     }
-    const at = order.indexOf('▶ Listen')
-    assert.ok(at >= 0 && order[at + 1] === 'Slow 0.75×' && order[at + 2] === 'Next phrase →', `${tag}: keyboard order ${order}`)
+    assert.deepEqual(order, ['Start learning', 'Listen', 'Slow 0.75×', 'Next phrase 1 of 3'], `${tag}: keyboard order`)
     assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'solid', 'focus is visible')
 
     // Layout: no sideways scroll; every glyph inside its flap; the board's first row and controls on the first screen.
@@ -269,17 +297,18 @@ try {
     await page.evaluate(() => scrollTo(0, 0))
     await noSidewaysScroll(page, tag)
     await boardFits(page, `${tag} board`)
-    const [, boardTop] = await pageBox(region)
-    const slowBox = await pageBox(slow)
+    await expectDestination(page, tag)
+    const [, boardTop] = await box(region)
+    const slowBox = await box(slow)
     v.boardTop = boardTop
     v.controlsBottom = slowBox[1] + slowBox[3]
-    v.controlsOnFirstScreen = v.controlsBottom <= viewport.height
+    assert.ok(v.controlsBottom <= viewport.height, `${tag}: the controls are on the first screen`)
     assert.ok(boardTop >= 0 && boardTop < viewport.height, `${tag}: the board starts on the first screen`)
     await page.screenshot({ path: `${OUT}/landing-${tag}.png` })
     await page.screenshot({ path: `${OUT}/landing-${tag}-full.png`, fullPage: true })
 
     // Listen and Slow play the phrase's own Clips, Slow in the Voice just heard; neither moves for any phrase.
-    const fixed = [await pageBox(listen), await pageBox(slow)]
+    const fixed = [await box(listen), await box(slow)]
     const normal = await hear(page, listen, 'hello.mp3')
     const slowClip = await hear(page, slow, 'hello.slow.mp3')
     assert.equal(slowClip.split('/').at(-2), normal.split('/').at(-2), 'Slow replays the Voice just heard')
@@ -288,11 +317,11 @@ try {
       await page.evaluate(() => window.resetFlips())
       // Mid-turn, the controls are already where they always are.
       await next.click()
-      assert.deepEqual([await pageBox(listen), await pageBox(slow)], fixed, `${tag}: controls fixed while ${id} turns`)
+      assert.deepEqual([await box(listen), await box(slow)], fixed, `${tag}: controls fixed while ${id} turns`)
       await settled(page)
       v.changes.push(await expectFlips(page, (i + 2) % 3, i, `${tag} next → ${id}`))
       await expectPhrase(page, i, `${tag} ${id}`)
-      assert.deepEqual([await pageBox(listen), await pageBox(slow)], fixed, `${tag}: controls fixed on ${id}`)
+      assert.deepEqual([await box(listen), await box(slow)], fixed, `${tag}: controls fixed on ${id}`)
       await boardFits(page, `${tag} ${id}`)
       await noSidewaysScroll(page, `${tag} ${id}`)
       if (i === 2) {
@@ -319,12 +348,11 @@ try {
       await next.click()
       assert.ok(await page.locator('.board .flap').count() > 0, 'flaps are turning')
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.waitForFunction(() => document.querySelector('.board').classList.contains('still'))
+      await settled(page)
       assert.equal(await page.locator('.board .flap').count(), 0, 'no flap under reduced motion')
-      assert.equal(await page.locator('.board').getAttribute('data-settled'), 'true')
+      assert.deepEqual(await faces(page), LAYOUT.phone.map(c => c.faces[2]), 'every flap settled on its glyph')
       await expectPhrase(page, 2, 'reduced motion mid-turn')
       await page.emulateMedia({ reducedMotion: 'no-preference' })
-      await page.waitForFunction(() => !document.querySelector('.board').classList.contains('still'))
 
       // Start learning: into the app, which never shows the board.
       await page.getByRole('link', { name: 'Start learning', exact: true }).click()
@@ -338,24 +366,21 @@ try {
   // ---------- 1b. A slow page load: the first frame comes long after the board started turning ----------
   {
     const { context, page } = await open()
-    // The board starts turning while src/welcome/main.ts is still building the rest of the page, in the same task (up
-    // to 80 ms measured in desktop Chromium). Here that build takes 150 ms longer, as on a slow phone (held at the
-    // page's first IntersectionObserver, built after the board), and the first frame's timestamp comes 100 ms after
+    // The phrases start turning while src/welcome/main.ts is still building the destination, in the same task. Here that
+    // build takes 150 ms longer, as on a slow phone (held where the destination listens for the tab being shown again,
+    // after the phrases are built), and the first frame's timestamp comes 100 ms after
     // the board started: Chromium stamps the first frame with its earlier begin time, a late or 30 Hz display does not.
     // A board that started its clock when it started turning skips its first flip of every cell here (checked: 25
     // unpainted flips); the board must show that flip and take its full second from the frame it first appears in.
     await page.addInitScript(() => {
-      const Native = window.IntersectionObserver
-      let slowed = false
-      window.IntersectionObserver = class extends Native {
-        constructor(...args) {
-          if (!slowed && document.querySelector('.board')?.dataset.settled === 'false') {
-            slowed = true
-            const end = performance.now() + 150
-            while (performance.now() < end);
-          }
-          super(...args)
+      const listen = document.addEventListener
+      document.addEventListener = function (type, ...rest) {
+        if (type === 'visibilitychange' && document.querySelector('.board')?.dataset.settled === 'false') {
+          window.heldBuild = true
+          const end = performance.now() + 150
+          while (performance.now() < end);
         }
+        return listen.call(this, type, ...rest)
       }
       // The page sees every frame 100 ms later than Chromium stamps it; the checks above measure Chromium's own stamps.
       const stamped = window.requestAnimationFrame
@@ -364,15 +389,15 @@ try {
     await page.goto(base)
     await page.waitForURL(base + 'welcome/')
     await settled(page)
+    assert.equal(await page.evaluate(() => window.heldBuild), true, 'the page build was held')
     results.slowFirstFrame = await expectFlips(page, null, 0, 'first board after a slow load and a late first frame')
     await context.close()
   }
 
   // ---------- 1c. Large text: page zoom, the way Safari's text size control enlarges this px-sized page ----------
   // A phone at 150% or 200% lays the landing out 1.5 or 2 times narrower in CSS px. The page must not scroll sideways
-  // or put anything off screen (the situation tracks scroll sideways by design and the app mock-ups crop their own
-  // screens); every glyph stays in its flap, Listen, Slow and Next stay whole 44 px targets, and the fixed top bar,
-  // however many lines it takes, stays clear of the hero. Not covered: how readable the flaps are (see Ticket 10).
+  // or put anything off screen; every glyph stays in its flap, Listen, Slow and Next stay whole 44 px targets, and the
+  // top bar, however many lines it takes, stays clear of the title. Not covered: how readable the flaps are (see Ticket 10).
   results.zoom = []
   for (const [phone, phoneHeight] of [[390, 844], [320, 568]])
     for (const zoom of [1.5, 2]) {
@@ -386,7 +411,7 @@ try {
       await boardFits(page, where, 0)
       const offScreen = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => {
         const b = el.getBoundingClientRect()
-        return b.width && (b.left < -0.5 || b.right > innerWidth + 0.5) && !el.closest('.track, .phone-screen')
+        return b.width && !el.closest('.sr') && (b.left < -0.5 || b.right > innerWidth + 0.5)
       }).map(el => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`))
       assert.deepEqual(offScreen, [], `${where}: everything on screen`)
       const controls = []
@@ -398,7 +423,7 @@ try {
         assert.ok(h <= 56, `${where}: ${name} is on one line (${h}px tall)`)
         controls.push(`${name} ${w}×${h}`)
       }
-      const [topbarBottom, heroTitleTop] = await page.evaluate(() => [document.querySelector('.topbar').getBoundingClientRect().bottom, document.querySelector('.hero h1').getBoundingClientRect().top])
+      const [topbarBottom, heroTitleTop] = await page.evaluate(() => [document.querySelector('.topbar').getBoundingClientRect().bottom, document.querySelector('h1').getBoundingClientRect().top])
       assert.ok(topbarBottom <= heroTitleTop, `${where}: the top bar (to ${topbarBottom}) clears the title (from ${heroTitleTop})`)
       const minCell = await page.locator('.board .cell').evaluateAll(cs => Math.min(...cs.map(c => c.getBoundingClientRect().width)))
       await page.screenshot({ path: `${OUT}/landing-${phone}-zoom${zoom * 100}.png` })
@@ -406,32 +431,126 @@ try {
       await context.close()
     }
 
-  // ---------- 2. Reduced motion from the start: static, readable, never a flap ----------
+  // ---------- 1d. Tablet, desktop and ultrawide: the board is the whole screen ----------
+  await Promise.all([[768, 1024], [844, 390], [1024, 768], [1280, 720], [1440, 900], [1920, 1080], [2048, 880], [3440, 1440]].map(async ([width, height]) => {
+    const tag = `${width}x${height}`
+    const { context, page } = await open({ viewport: { width, height } })
+    await page.goto(base + 'welcome/')
+    await settled(page)
+    await expectDestination(page, tag)
+    const sideways = height < 500 // A phone on its side may scroll down a little.
+    for (const i of [0, 1, 2]) {
+      if (i) {
+        await button(page, 'Next phrase').click()
+        await settled(page)
+      }
+      await expectPhrase(page, i, `${tag} ${BOARD[i]}`)
+      assert.deepEqual(await faces(page), LAYOUT.full.map(c => c.faces[i]), `${tag}: every flap stops on its glyph`)
+      await boardFits(page, `${tag} ${BOARD[i]}`)
+      await noSidewaysScroll(page, tag)
+    }
+    const layout = await page.evaluate(() => {
+      const box = s => { const { left, right, top, bottom } = document.querySelector(s).getBoundingClientRect(); return { left, right, top, bottom } }
+      const text = s => { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); const { left, right, top, bottom } = r.getBoundingClientRect(); return { left, right, top, bottom } }
+      const parts = { wordmark: text('.wordmark'), title: text('h1'), start: box('.start'), destination: box('.destination'), rows: box('.board-rows'), listen: box('[data-play=normal]'), slow: box('[data-play=slow]'), next: box('.board-next'), about: text('.about') }
+      const names = Object.keys(parts)
+      const overlaps = names.flatMap((a, i) => names.slice(i + 1).filter(b => parts[a].left < parts[b].right - 0.5 && parts[b].left < parts[a].right - 0.5 && parts[a].top < parts[b].bottom - 0.5 && parts[b].top < parts[a].bottom - 0.5).map(b => `${a} on ${b}`))
+      const field = box('.field')
+      const live = { width: Math.max(parts.destination.right, parts.rows.right) - Math.min(parts.destination.left, parts.rows.left), height: Math.max(parts.destination.bottom, parts.rows.bottom) - Math.min(parts.destination.top, parts.rows.top) }
+      return { overlaps, field: [field.left, field.right], lowest: Math.max(...names.map(n => parts[n].bottom)), scrollHeight: document.documentElement.scrollHeight, share: (live.width * live.height) / (innerWidth * innerHeight), flap: document.querySelector('.board-rows .cell').getBoundingClientRect().width }
+    })
+    assert.deepEqual(layout.overlaps, [], `${tag}: nothing overlaps`)
+    assert.deepEqual(layout.field, [0, width], `${tag}: the flaps run to both edges`)
+    if (!sideways) {
+      assert.ok(layout.scrollHeight <= height, `${tag}: one screen, no scrolling (${layout.scrollHeight})`)
+      assert.ok(layout.lowest <= height, `${tag}: everything is on it`)
+      // The old board covered 22% of 2048×880 and 8% of 3440×1440.
+      assert.ok(layout.share > 0.45, `${tag}: live flaps cover ${(layout.share * 100).toFixed(0)}% of the screen`)
+    }
+    await page.screenshot({ path: `${OUT}/landing-${tag}.png` })
+    results.viewports[tag] = { liveShare: +layout.share.toFixed(2), flapPx: +layout.flap.toFixed(1) }
+    await context.close()
+  }))
+
+  // ---------- 1e. The syllables light as a Clip plays; the clock turns through midnight; a window made narrow ----------
+  {
+    const { context, page } = await open({ viewport: { width: 1440, height: 900 } })
+    // Three seconds to midnight in Seoul.
+    await page.addInitScript(() => {
+      const Native = Date
+      const offset = Native.parse('2026-12-23T14:59:57Z') - Native.now()
+      window.Date = class extends Native {
+        constructor(...args) { args.length ? super(...args) : super(Native.now() + offset) }
+        static now() { return Native.now() + offset }
+      }
+    })
+    await page.goto(base + 'welcome/')
+    await settled(page)
+    const clock = () => page.locator('.stop-clock .cell').evaluateAll(cs => cs.map(c => c.dataset.face).join(''))
+    assert.equal(await clock(), '23:59')
+    const phraseFlips = await page.evaluate(() => window.flapCount)
+    await page.waitForFunction(() => document.querySelector('.destination time').dateTime === '00:00')
+    await settled(page)
+    assert.equal(await clock(), '00:00', 'the clock turns to midnight')
+    assert.equal(await page.evaluate(() => window.flapCount), phraseFlips, 'the phrase stays still when the clock turns')
+    results.clock = '23:59 → 00:00 in Seoul, on its own flaps'
+
+    // Slow: the lit flaps only ever grow, whole syllables at a time, and go out at the end.
+    await page.evaluate(() => {
+      window.litSteps = []
+      const watch = () => {
+        const lit = [...document.querySelectorAll('.board-rows .cell.lit')].map(c => c.dataset.face).join('')
+        if (lit !== window.litSteps.at(-1)) window.litSteps.push(lit)
+        requestAnimationFrame(watch)
+      }
+      watch()
+    })
+    await hear(page, button(page, 'Slow'), 'hello.slow.mp3')
+    await page.waitForFunction(() => !document.querySelector('.lit, .playing'))
+    results.lit = await page.evaluate(() => window.litSteps)
+    assert.deepEqual(results.lit.filter(Boolean), ['AN-', 'AN-NYEONG-', 'AN-NYEONG-HA-', 'AN-NYEONG-HA-SE-', 'AN-NYEONG-HA-SE-YO'])
+    // Next stops the Clip and puts them out.
+    await button(page, 'Slow').click()
+    await page.waitForFunction(() => document.querySelector('.lit'))
+    await button(page, 'Next phrase').click()
+    assert.equal(await page.locator('.lit, .playing').count(), 0, 'Next puts the syllables out')
+    await settled(page)
+
+    // Narrowed to a phone and back, the same phrase is laid out again, settled.
+    for (const [size, cells] of [[{ width: 390, height: 844 }, LAYOUT.phone], [{ width: 1440, height: 900 }, LAYOUT.full]]) {
+      await page.setViewportSize(size)
+      await page.waitForFunction(n => document.querySelectorAll('.board-rows .cell').length === n, cells.length)
+      assert.deepEqual(await faces(page), cells.map(c => c.faces[1]), 'the phrase survives a resize')
+      await expectPhrase(page, 1, 'after a resize')
+      await boardFits(page, 'after a resize')
+    }
+    await context.close()
+  }
+
+  // ---------- 2. Reduced motion from the start: every flap in place, none ever turning ----------
   for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
     const tag = `${viewport.width}x${viewport.height}`
     const { context, page } = await open({ viewport, reducedMotion: 'reduce' })
     await page.goto(base)
     await page.waitForURL(base + 'welcome/')
-    await page.locator('.board.still').waitFor()
+    await settled(page)
     await expectPhrase(page, 0, `${tag} reduced`)
-    assert.equal(await page.locator('.board .static > span:not([aria-hidden="true"])').first().isVisible(), true)
-    assert.equal(await page.locator('.board .reels').first().isVisible(), false)
+    await expectDestination(page, `${tag} reduced`)
     for (const [i, id] of [[1, 'thank-you'], [2, 'help-me-please']]) {
       await button(page, 'Next phrase').click()
       await expectPhrase(page, i, `${tag} reduced ${id}`)
-      // Only the current phrase is visible; the others only hold the row's height.
-      const visibleText = await page.locator('.board .static > span').evaluateAll(s => s.filter(x => getComputedStyle(x).visibility === 'visible').map(x => x.textContent))
-      assert.deepEqual(visibleText, [english(id), expressionById.get(id).romanization, hangul(id)])
+      assert.deepEqual(await faces(page), LAYOUT.phone.map(c => c.faces[i]))
+      await boardFits(page, `${tag} reduced ${id}`)
     }
-    assert.equal(await page.evaluate(() => window.flapCount), 0, `${tag}: no flap ever rendered under reduced motion`)
+    assert.equal(await page.evaluate(() => window.allFlaps ?? 0), 0, `${tag}: no flap ever rendered under reduced motion`)
     await hear(page, button(page, 'Listen'), 'help-me-please.mp3')
     await noSidewaysScroll(page, `${tag} reduced`)
     await page.screenshot({ path: `${OUT}/landing-${tag}-reduced.png` })
-    results.viewports[tag].reducedMotion = 'static text, 0 flaps, Listen plays'
+    results.viewports[tag].reducedMotion = 'every face in place, 0 flaps turned, Listen plays'
     await context.close()
   }
 
-  // ---------- 3. Dark scheme: the same neutral board and app ----------
+  // ---------- 3. Dark scheme: the same board, and the dark app ----------
   {
     const { context, page } = await open({ colorScheme: 'dark' })
     await page.goto(base)
@@ -440,7 +559,7 @@ try {
     await page.screenshot({ path: `${OUT}/landing-390x844-dark.png` })
     await page.getByRole('link', { name: 'Start learning', exact: true }).click()
     await button(page, 'Start Here · Say these first').waitFor()
-    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.primary-action')).backgroundColor), 'rgb(255, 189, 82)', 'dark primary is amber')
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.primary-action')).backgroundColor), 'rgb(157, 181, 255)', 'dark primary is light cobalt')
     await page.screenshot({ path: `${OUT}/app-home-390x844-dark.png` })
     await context.close()
   }
@@ -479,7 +598,7 @@ try {
         theme: document.querySelector('meta[name="theme-color"]').content,
       }
     })
-    assert.deepEqual(style, { bg: 'rgb(238, 240, 243)', primary: ['rgb(43, 47, 54)', 'rgb(255, 249, 233)'], brand: 'rgb(43, 47, 54)', theme: '#eef0f3' })
+    assert.deepEqual(style, { bg: 'rgb(238, 242, 251)', primary: ['rgb(36, 70, 166)', 'rgb(242, 246, 255)'], brand: 'rgb(36, 70, 166)', theme: '#eef2fb' })
     out.colors = style
     assert.deepEqual(await page.locator('nav.tabs button').allTextContents(), ['Home', 'Topics', 'Phrasebook', 'Stats', 'Settings'])
     await button(page, 'Help').waitFor()
@@ -569,10 +688,10 @@ try {
   assert.deepEqual(outside, [], 'nothing outside loopback')
   writeFileSync(`${OUT}/landing-results.json`, JSON.stringify(results, null, 2) + '\n')
   console.log(JSON.stringify(results, null, 2))
-  const allChanges = [...Object.values(results.viewports).flatMap(v => v.changes), results.slowFirstFrame]
+  const allChanges = [...Object.values(results.viewports).flatMap(v => v.changes ?? []), results.slowFirstFrame]
   const steady = allChanges.filter(c => c.stallMs === 0).map(c => c.settledMs)
   const stalled = allChanges.filter(c => c.stallMs > 0).map(c => `${c.settledMs} ms with ${c.stallMs} ms of frame stall`)
-  console.log(`Landing browser checks passed in ${results.browser}: board flips (${stepMs.toFixed(2)} ms per flip, longest trip ${MAX_TRIP_MS} ms of flips, every flip painted in ${allChanges.length} changes; steady frames settled in ${Math.min(...steady)}–${Math.max(...steady)} ms; after stalls ${stalled.join(', ') || 'none'}), static under reduced motion, a11y and layout at 390×844 and 320×568, entry bypass (started, returning, installed ×2, ?start), app palette, Korean basics and four gold-path lookups with storage unchanged. Artifacts: ${OUT}/`)
+  console.log(`Landing browser checks passed in ${results.browser}: board flips (${stepMs.toFixed(2)} ms per flip, longest trip ${MAX_TRIP_MS} ms of flips, every flip painted in ${allChanges.length} changes; steady frames settled in ${Math.min(...steady)}–${Math.max(...steady)} ms; after stalls ${stalled.join(', ') || 'none'}), still under reduced motion, a11y and layout from 320×568 to 3440×1440, Seoul's flag and clock, syllables lit by the Clip, entry bypass (started, returning, installed ×2, ?start), app palette, Korean basics and four gold-path lookups with storage unchanged. Artifacts: ${OUT}/`)
 } finally {
   await browser?.close()
   await server.close()

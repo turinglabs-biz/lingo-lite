@@ -1,24 +1,24 @@
-/* Colors follow the public landing's departures board (src/welcome/welcome.css): charcoal, ivory and amber on cool
-   grey, never green. Only the values below changed with it; layout, navigation and controls are as they were. */
+/* Colors follow the public landing's split-flap board (src/welcome/welcome.css): cobalt and ice, never green or yellow.
+   Only the values below follow it; layout, navigation and controls are the app's own. */
 :root {
-  --bg: #eef0f3;
+  --bg: #eef2fb;
   --surface: #ffffff;
-  --text: #202328;
-  --muted: #5a606b;
-  --line: #d6d9df;
-  --accent: #2b2f36;
-  --accent-soft: #e2e4e9;
-  --on-accent: #fff9e9;
+  --text: #101936;
+  --muted: #55607f;
+  --line: #d2dbef;
+  --accent: #2446a6;
+  --accent-soft: #dde6fa;
+  --on-accent: #f2f6ff;
   --seal: #b3402c;
   --seal-soft: #f7e4df;
-  --gold: #9a6200;
+  --gold: #2f5cc8;
   --radius: 14px;
   --tabs-height: 62px;
-  --heat-0: #e3e5e9;
-  --heat-1: #f6dca6;
-  --heat-2: #f0bb5a;
-  --heat-3: #c98a1e;
-  --heat-4: #8a5800;
+  --heat-0: #e0e7f5;
+  --heat-1: #bccdf3;
+  --heat-2: #86a3e8;
+  --heat-3: #4a6fd0;
+  --heat-4: #2446a6;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -29,22 +29,22 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #16181c;
-    --surface: #202328;
-    --text: #eceef1;
-    --muted: #a3a9b3;
-    --line: #30343b;
-    --accent: #ffbd52;
-    --accent-soft: #2c3038;
-    --on-accent: #1b1e23;
+    --bg: #0f1530;
+    --surface: #18204a;
+    --text: #eaf0ff;
+    --muted: #a6b3db;
+    --line: #2c376b;
+    --accent: #9db5ff;
+    --accent-soft: #26326c;
+    --on-accent: #101936;
     --seal: #f08a73;
     --seal-soft: #3b221c;
-    --gold: #ffbd52;
-    --heat-0: #22252b;
-    --heat-1: #4a3a1c;
-    --heat-2: #7a5a1f;
-    --heat-3: #c08a2c;
-    --heat-4: #ffbd52;
+    --gold: #9db5ff;
+    --heat-0: #1b2450;
+    --heat-1: #2b3d85;
+    --heat-2: #4560bd;
+    --heat-3: #7090ec;
+    --heat-4: #9db5ff;
   }
 }
 

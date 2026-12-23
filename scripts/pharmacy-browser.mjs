@@ -141,15 +141,16 @@ try {
   // npm run test:foundations checks the production worker serves every pharmacy Clip with the network off.
   await page.goto(base)
   await page.waitForURL(base + 'welcome/')
-  // The landing page counts, floats and plays only the public Catalog: no withheld line, by text or by Clip.
-  await page.locator('.rows .chip').first().waitFor()
-  for (const count of await page.locator('[data-count="phrases"]').allTextContents()) assert.equal(count, String(learnCatalog.length))
-  const landingChips = await page.locator('.rows .chip').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
-  assert.equal(landingChips.length, learnCatalog.length, 'one chip per course Expression')
+  // The landing page counts and shows only the public Catalog: no withheld line on its board.
+  await page.locator('.board-rows li').first().waitFor()
+  assert.match(await page.locator('.about').textContent(), new RegExp(`\\b${learnCatalog.length} everyday travel phrases`))
+  const boardText = []
+  for (let i = 0; i < 3; i++) {
+    boardText.push(...await page.locator('.board-rows .sr').allTextContents())
+    await page.getByRole('button', { name: 'Next phrase', exact: true }).click()
+  }
+  assert.equal(new Set(boardText).size, 9, 'the board shows three phrases, in English, Romanization and Hangul')
   const heldRomanization = new Set([...held].map(id => expressionById.get(id).romanization))
-  for (const id of held) assert.ok(!landingChips.includes(`Play ${english(id)}: ${expressionById.get(id).romanization}`), 'landing offers withheld ' + id)
-  const boardText = await page.locator('.board .sr, .board .static span').allTextContents()
-  assert.ok(boardText.length >= 3, 'the landing board shows its phrases')
   for (const text of boardText) assert.ok(!heldRomanization.has(text), 'landing board shows withheld ' + text)
   await noWithheldOnScreen('landing')
   await page.getByRole('link', { name: 'Start learning', exact: true }).click()

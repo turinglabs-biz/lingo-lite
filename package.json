@@ -19,6 +19,7 @@
     "test:landing:browser": "npm run build && node scripts/landing-browser.mjs",
     "build:packs": "tsc -p . && LINGO_PRIVATE_PACKS=lab vite build --outDir dist-packs --emptyOutDir && node scripts/lab-pack.ts dist-packs",
     "test:packs:browser": "npm run build && npm run build:packs && node scripts/packs-browser.mjs",
+    "icons": "node scripts/icons.mjs",
     "catalog:check": "node scripts/catalog-check.ts",
     "catalog:review": "node scripts/catalog-review.ts",
     "audio": "node --env-file=.env scripts/audio.ts",
@@ -36,7 +37,7 @@
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.1",
-    "@fontsource-variable/unbounded": "^5.3.0",
+    "@fontsource/barlow-semi-condensed": "^5.3.1",
     "dexie": "^4.4.6",
     "dexie-react-hooks": "^4.4.0",
     "onnxruntime-web": "^1.30.0",
