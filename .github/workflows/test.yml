@@ -48,10 +48,34 @@ jobs:
           # Echo verification only uses the bundled CPU runtime.
           ONNXRUNTIME_NODE_INSTALL: skip
 
-      - name: Install audio tools
+      - name: Install production Alpine audio tools
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          # Match the Alpine 3.25 package repository used by node:24-alpine.
+          archive=alpine-minirootfs-3.25.0-x86_64.tar.gz
+          alpine_root=$(mktemp -d "$RUNNER_TEMP/alpine-audio.XXXXXX")
+          curl --fail --silent --show-error --retry 3 \
+            "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/$archive" \
+            --output "$alpine_root/$archive"
+          printf '%s  %s\n' 2ca566adec81d9e0002c2a50366c3a139236bfc9b5763165fd02809613bab568 \
+            "$alpine_root/$archive" | sha256sum --check
+          tar -xzf "$alpine_root/$archive" -C "$alpine_root"
+          cp -L /etc/resolv.conf "$alpine_root/etc/resolv.conf"
+          sudo chroot "$alpine_root" /sbin/apk add --no-cache ffmpeg
+
+          # Use Alpine's binaries and libraries from the Ubuntu Node process.
+          mkdir "$alpine_root/tools"
+          libraries="$alpine_root/lib:$alpine_root/usr/lib:$alpine_root/usr/lib/pulseaudio"
+          for tool in ffmpeg ffprobe; do
+            cat > "$alpine_root/tools/$tool" <<EOF
+          #!/bin/sh
+          exec "$alpine_root/lib/ld-musl-x86_64.so.1" \
+            --library-path "$libraries" "$alpine_root/usr/bin/$tool" "\$@"
+          EOF
+            chmod +x "$alpine_root/tools/$tool"
+            "$alpine_root/tools/$tool" -version
+          done
+          echo "$alpine_root/tools" >> "$GITHUB_PATH"
 
       - name: Verify catalogs and committed audio
         run: |
