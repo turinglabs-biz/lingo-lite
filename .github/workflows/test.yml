@@ -1,0 +1,110 @@
+name: Tests
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  release-helper:
+    name: Release helper
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout the event SHA with release history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Test release helper
+        run: python3 -B -m unittest discover -s .github/release -v
+
+      - name: Verify the pull request release plan
+        if: github.event_name == 'pull_request'
+        run: python3 .github/release/release.py plan --allow-missing-baseline
+
+  product:
+    name: Catalog, audio, Echo, build, and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout the event SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+        env:
+          # Echo verification only uses the bundled CPU runtime.
+          ONNXRUNTIME_NODE_INSTALL: skip
+
+      - name: Install production Alpine audio tools
+        shell: bash
+        run: |
+          # Match the Alpine 3.25 package repository used by node:24-alpine.
+          archive=alpine-minirootfs-3.25.0-x86_64.tar.gz
+          alpine_root=$(mktemp -d "$RUNNER_TEMP/alpine-audio.XXXXXX")
+          curl --fail --silent --show-error --retry 3 \
+            "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/$archive" \
+            --output "$alpine_root/$archive"
+          printf '%s  %s\n' 2ca566adec81d9e0002c2a50366c3a139236bfc9b5763165fd02809613bab568 \
+            "$alpine_root/$archive" | sha256sum --check
+          tar -xzf "$alpine_root/$archive" -C "$alpine_root"
+          cp -L /etc/resolv.conf "$alpine_root/etc/resolv.conf"
+          sudo chroot "$alpine_root" /sbin/apk add --no-cache ffmpeg
+
+          # Use Alpine's binaries and libraries from the Ubuntu Node process.
+          mkdir "$alpine_root/tools"
+          libraries="$alpine_root/lib:$alpine_root/usr/lib:$alpine_root/usr/lib/pulseaudio"
+          for tool in ffmpeg ffprobe; do
+            cat > "$alpine_root/tools/$tool" <<EOF
+          #!/bin/sh
+          exec "$alpine_root/lib/ld-musl-x86_64.so.1" \
+            --library-path "$libraries" "$alpine_root/usr/bin/$tool" "\$@"
+          EOF
+            chmod +x "$alpine_root/tools/$tool"
+            "$alpine_root/tools/$tool" -version
+          done
+          echo "$alpine_root/tools" >> "$GITHUB_PATH"
+
+      - name: Verify catalogs and committed audio
+        run: |
+          npm run catalog:check
+          npm run audio:check
+          npm run audio:foundations:verify
+
+      - name: Fetch and verify pinned public Echo assets
+        run: |
+          npm run echo:models
+          npm run echo:check
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build production PWA and check its offline cache
+        run: npm run test:foundations
+
+      - name: Install Playwright Chromium
+        run: npm exec -- playwright install --with-deps chromium
+
+      - name: Run production browser checks
+        run: |
+          for suite in foundation meal taxi hotel pharmacy help essentials landing; do
+            node "scripts/${suite}-browser.mjs"
+          done
+
+      - name: Check optional pack and train preview builds in Chromium
+        run: |
+          npm run build:packs
+          node scripts/packs-browser.mjs
+          npm run test:train:browser
