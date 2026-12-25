@@ -15,11 +15,12 @@
     ".github/release/release.py",
     ".github/release/test_release.py",
     ".github/release/test_bootstrap.py",
-    ".github/release/README.md"
+    ".github/release/README.md",
+    "scripts/packs-browser.mjs"
   ],
   "reviewed_build_context": {
     "dockerfile_blob": "58a177275f0c9487e9814a878b66e82a788072b6",
     "previous_dockerignore_blob": "65bfd731a5af68144d315fec8e0e395cb2b3c19c",
-    "dockerignore_blob": "09bd64641ed19d05e877d390078bb30abeb1c416"
+    "dockerignore_blob": "178cd1610805bcdd0c385fab150943ebe24dfe3d"
   }
 }

@@ -24,3 +24,4 @@ public/models
 .github/release/test_release.py
 .github/release/test_bootstrap.py
 .github/release/README.md
+scripts/packs-browser.mjs

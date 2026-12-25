@@ -45,14 +45,21 @@ const hangul = id => expressionById.get(id).hangul
 // Faults on the local pack server, by path: cut the connection, hold the response until released, or send wrong bytes.
 // (Faults live in the server, not in Playwright routing: routing makes Chromium bypass the service worker.)
 const faults = new Map()
+// What the server really saw: every pack file asked for, each request it is holding, each damaged answer it sent.
+const asked = []
+const holding = []
+const damagedSent = []
 const faulty = {
   name: 'pack-faults',
   configurePreviewServer(s) {
     s.middlewares.use((req, res, next) => {
-      const fault = faults.get(new URL(req.url, 'http://x').pathname)
+      const path = new URL(req.url, 'http://x').pathname
+      const fault = faults.get(path)
+      if (path.startsWith('/packs/lab/1/')) asked.push(path)
       if (!fault) return next()
       if (fault === 'drop') return req.socket.destroy()
-      if (fault === 'damage') return res.end('not the clip')
+      if (fault === 'damage') return res.end('not the clip', () => damagedSent.push(path))
+      holding.push(path)
       fault.then(() => req.socket.destroy())
     })
   },
@@ -141,6 +148,31 @@ try {
   const KO = 'lingo-lite'
   const LAB = 'lingo-lite.pack.lab'
   const status = id => page.locator(`li[data-pack="${id}"] .pack-status`).textContent()
+  // Retries the Lab download and waits until `reached(status)`. A retry covers many files, so its deadline is on
+  // progress: 15 s without another file finishing fails, and so does 90 s in all. Ending any other way fails at once.
+  const STALLED_MS = 15_000
+  const CAP_MS = 90_000
+  async function retryUntil(goal, reached) {
+    const before = await status('lab')
+    await click('Retry Lab test pack')
+    const started = Date.now()
+    let progressed = started
+    let most = -1
+    for (;;) {
+      const text = await status('lab')
+      if (reached(text)) return
+      if (text !== before && !text.startsWith('Downloading')) throw new Error(`Waiting for ${goal}, the download ended: ${text}`)
+      const done = Number(/^Downloading · (\d+) of /.exec(text)?.[1] ?? -1)
+      const now = Date.now()
+      if (done > most) {
+        most = done
+        progressed = now
+      }
+      if (now - progressed > STALLED_MS) throw new Error(`Waiting for ${goal}, no file finished in ${STALLED_MS} ms: ${text}`)
+      if (now - started > CAP_MS) throw new Error(`Waiting for ${goal}, not there after ${CAP_MS} ms: ${text}`)
+      await page.waitForTimeout(50)
+    }
+  }
   const hero = () => page.locator('.home-hero h1').textContent()
   async function settings() {
     await tab('Settings')
@@ -229,9 +261,14 @@ try {
   const held = new Promise(resolve => { release = resolve })
   const slow = '/packs/lab/1/audio/female/stop-here.wav'
   faults.set(slow, held)
-  await click('Retry Lab test pack')
-  await page.waitForFunction(() => document.querySelector('li[data-pack="lab"] .pack-status')?.textContent.startsWith('Downloading ·'))
+  // Files come one at a time, so with this one held exactly the files before it are done.
+  const doneBefore = manifest.files.findIndex(f => '/packs/lab/1/' + f.path === slow)
+  const midway = `Downloading · ${doneBefore} of ${manifest.files.length} files`
+  assert.equal(midway, 'Downloading · 61 of 77 files')
+  await retryUntil('the held file', text => text === midway && holding.includes(slow))
   out.midDownload = await status('lab')
+  assert.equal(out.midDownload, midway)
+  assert.deepEqual(holding, [slow], 'the server is holding that one request')
   // The app is closed outright mid-download, then opened again.
   await page.close()
   page = await open()
@@ -249,19 +286,32 @@ try {
   const last = manifest.files.at(-1).path
   const damaged = '/packs/lab/1/' + last
   faults.set(damaged, 'damage')
-  await click('Retry Lab test pack')
-  await page.waitForFunction(() => document.querySelector('li[data-pack="lab"] .pack-status')?.textContent.startsWith('Download failed'))
-  assert.equal(await status('lab'), `Download failed · A file failed its check (${last}). Retry the download.`)
+  const failedCheck = `Download failed · A file failed its check (${last}). Retry the download.`
+  await retryUntil('the damaged file to fail its check', text => text === failedCheck)
+  assert.equal(await status('lab'), failedCheck)
   assert.equal(await button('Use Lab test pack').count(), 0)
+  assert.deepEqual(damagedSent, [damaged], 'the server sent the wrong bytes, once')
+  // Every other file is kept with its right bytes; the damaged one is not kept.
+  const kept = await page.evaluate(async () => {
+    const cache = await caches.open('lingo-lite-pack-lab-1')
+    return Promise.all((await cache.keys()).map(async r => {
+      const digest = await crypto.subtle.digest('SHA-256', await (await cache.match(r)).arrayBuffer())
+      return [new URL(r.url).pathname, [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('')]
+    }))
+  })
+  assert.equal(kept.length, 76)
+  assert.deepEqual(Object.fromEntries(kept), Object.fromEntries(manifest.files.slice(0, -1).map(f => ['/packs/lab/1/' + f.path, f.sha256])))
   faults.delete(damaged)
 
   // 7. Retry completes: ready offline only now, after every file passed its check. Files that already passed are kept.
   const before = requests.length
+  const askedBefore = asked.length
   await click('Retry Lab test pack')
   await button('Use Lab test pack').waitFor()
   assert.match(await status('lab'), /^Ready offline · \d+ KB$/)
   const fetched = requests.slice(before).filter(p => p.startsWith('/packs/lab/1/'))
   assert.ok(fetched.length < files.size, `the retry fetched only what was missing (${fetched.length} of ${files.size})`)
+  assert.deepEqual(asked.slice(askedBefore), [damaged], 'the retry asked the server for exactly the missing file')
   out.retryFetched = `${fetched.length} of ${files.size} files`
   const cached = await page.evaluate(async () => (await (await caches.open('lingo-lite-pack-lab-1')).keys()).map(r => new URL(r.url).pathname))
   for (const f of manifest.files) assert.ok(cached.includes('/packs/lab/1/' + f.path), f.path)
