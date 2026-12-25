@@ -1,0 +1,25 @@
+{
+  "app": "lingo-lite",
+  "infra_repo": "turinglabs-biz/vps-infrastructure",
+  "infra_workflow": "deploy-apps.yml",
+  "baseline_tag": "v1.0.0",
+  "public_urls": [
+    "https://lingolite.turinglabs.online/"
+  ],
+  "public_title": "Lingo Lite",
+  "non_runtime_paths": [
+    ".github/workflows/release.yml",
+    ".github/workflows/test.yml",
+    ".github/workflows/e2e.yml",
+    ".github/release/config.json",
+    ".github/release/release.py",
+    ".github/release/test_release.py",
+    ".github/release/test_bootstrap.py",
+    ".github/release/README.md"
+  ],
+  "reviewed_build_context": {
+    "dockerfile_blob": "58a177275f0c9487e9814a878b66e82a788072b6",
+    "previous_dockerignore_blob": "65bfd731a5af68144d315fec8e0e395cb2b3c19c",
+    "dockerignore_blob": "09bd64641ed19d05e877d390078bb30abeb1c416"
+  }
+}
