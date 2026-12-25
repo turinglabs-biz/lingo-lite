@@ -671,6 +671,10 @@ h1 {
   .about {
     overflow-wrap: anywhere;
   }
+  /* The Hangul is as tall as its flap here: any offset pushes its last row of pixels out. */
+  .board-rows [lang='ko'] .half > span {
+    padding-top: 0;
+  }
   .board-controls {
     position: relative;
     flex-direction: column;

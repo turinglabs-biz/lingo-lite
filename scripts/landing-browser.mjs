@@ -203,11 +203,95 @@ try {
     return { change: where, flips: flips.flat().length, longestTrip: longest, tripMs: +trip.toFixed(1), settledMs: +ms.toFixed(1), stallMs: +stallMs.toFixed(1), frames, longestFrameMs: +longestFrameMs.toFixed(1), unpaintedFlips: 0 }
   }
 
+  /**
+   * How far each glyph's painted ink reaches past its flap's painted edges, in rows of physical pixels: 0 ends on the
+   * flap's own last row, 1 has one row cut off, negative is inside. Layout and font metrics are fractions of a pixel
+   * that Chromium rounds as it paints, so only painted rows tell. One screenshot shows the flaps as they clip, one the
+   * glyphs let out of them; only the rows each occupies are compared, never their pixels.
+   */
+  async function inkPastFlaps(page, where) {
+    const room = 8 // CSS px past an edge where ink is looked for. The rails between rows of flaps are at least 20.
+    const at = () => page.evaluate(() => JSON.stringify([...document.querySelectorAll('.board .cell')].map(c => c.getBoundingClientRect())))
+    const paint = what => page.evaluate(what => { document.documentElement.dataset.paint = what }, what)
+    const scroll = await page.evaluate(() => [scrollX, scrollY])
+    const was = await at()
+    let pending = await page.evaluate(() => [...document.querySelectorAll('.board .cell')].flatMap((c, i) => {
+      if (!c.getBoundingClientRect().width || !c.querySelector(':scope > .lower > span').textContent.trim()) return []
+      c.dataset.ink = ''
+      return [i]
+    }))
+    // Each half is let out of its outer edge only, and so is the field, whose edge the last row can share.
+    const style = await page.addStyleTag({ content: `
+      html[data-paint] { background: #000 !important }
+      [data-paint] body * { visibility: hidden !important }
+      [data-paint] .cell[data-ink] > .half { visibility: visible !important; background: #00f !important }
+      [data-paint='ink'] .field { overflow: clip visible !important }
+      [data-paint='ink'] .cell[data-ink] > .half { overflow: visible !important; background: none !important }
+      [data-paint='ink'] .cell[data-ink] > .upper { clip-path: inset(-${room}px 0 0) !important }
+      [data-paint='ink'] .cell[data-ink] > .lower { clip-path: inset(0 0 -${room}px) !important }
+      [data-paint='ink'] .cell[data-ink] > .half > span { visibility: visible !important; color: #f00 !important }` })
+    const measured = []
+    try {
+      for (const what of ['flaps', 'ink']) {
+        await paint(what)
+        assert.equal(await at(), was, `${where}: the flaps stay put while their ${what} are measured`)
+      }
+      while (pending.length) {
+        // By even CSS px, which are whole physical pixels at 1.5 too.
+        const cells = await page.evaluate(({ pending, room }) => {
+          const all = document.querySelectorAll('.board .cell')
+          const box = i => all[i].getBoundingClientRect()
+          scrollTo({ top: Math.floor((scrollY + Math.min(...pending.map(i => box(i).top)) - room) / 2) * 2, behavior: 'instant' })
+          return pending.map(cell => {
+            const { left, right, top, bottom } = box(cell)
+            return { cell, glyph: all[cell].querySelector(':scope > .lower > span').textContent, left, right, top: top - room, bottom: bottom + room }
+          }).filter(c => c.top >= 0 && c.bottom <= innerHeight)
+        }, { pending, room })
+        assert.ok(cells.length, `${where}: flaps ${pending} can be scrolled on screen with ${room}px around them`)
+        const shots = []
+        for (const what of ['flaps', 'ink']) {
+          await paint(what)
+          shots.push((await page.screenshot()).toString('base64'))
+        }
+        measured.push(...await page.evaluate(async ({ shots, cells }) => {
+          const [flaps, inks] = await Promise.all(shots.map(async png => {
+            const image = await createImageBitmap(new Blob([Uint8Array.from(atob(png), c => c.charCodeAt(0))], { type: 'image/png' }))
+            const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d')
+            canvas.drawImage(image, 0, 0)
+            return canvas.getImageData(0, 0, image.width, image.height)
+          }))
+          const px = devicePixelRatio
+          return cells.map(({ cell, glyph, left, right, top, bottom }) => {
+            const rows = ({ data, width, height }, on) => {
+              const found = []
+              for (let y = Math.floor(top * px); y < Math.min(height, Math.ceil(bottom * px)); y++)
+                for (let x = Math.ceil(left * px); x < Math.floor(right * px); x++)
+                  if (on(data, (y * width + x) * 4)) { found.push(y); break }
+              return found
+            }
+            const flap = rows(flaps, (d, i) => d[i + 2] === 255) // Only a fully painted row is flap.
+            const ink = rows(inks, (d, i) => d[i] > 0) // The faintest ink counts.
+            return { cell, glyph, painted: ink.length > 0 && flap.length > 0, top: flap[0] - ink[0], bottom: ink.at(-1) - flap.at(-1) }
+          })
+        }, { shots, cells }))
+        pending = pending.filter(i => !cells.some(c => c.cell === i))
+      }
+    } finally {
+      await style.evaluate(s => s.remove())
+      await page.evaluate(([left, top]) => {
+        delete document.documentElement.dataset.paint
+        document.querySelectorAll('.cell[data-ink]').forEach(c => delete c.dataset.ink)
+        scrollTo({ left, top, behavior: 'instant' })
+      }, scroll)
+    }
+    assert.deepEqual(measured.filter(m => !m.painted), [], `${where}: every glyph and its flap are painted`)
+    return measured
+  }
+
   /** Each glyph sits inside its flap, every flap inside the board, the board inside the screen. */
-  async function boardFits(page, where, minCell = 8) {
+  async function boardProblems(page, where, minCell = 8) {
     const problems = await page.evaluate(minCell => {
       const out = []
-      const ink = document.createElement('canvas').getContext('2d')
       const board = document.querySelector('.board').getBoundingClientRect()
       if (board.left < 0 || board.right > innerWidth) out.push(`board ${board.left}–${board.right}`)
       document.querySelectorAll('.board .cell').forEach((cell, i) => {
@@ -220,17 +304,34 @@ try {
         const range = document.createRange()
         range.selectNodeContents(glyph)
         const g = range.getBoundingClientRect()
-        // The drawn glyph, not its line box: top and bottom of the ink against the flap.
-        ink.font = getComputedStyle(glyph).font
-        const m = ink.measureText(glyph.textContent)
-        const baseline = g.top + m.fontBoundingBoxAscent
-        const [top, bottom] = [baseline - m.actualBoundingBoxAscent, baseline + m.actualBoundingBoxDescent]
-        if (top < c.top || bottom > c.bottom) out.push(`cell ${i} glyph ${glyph.textContent} is drawn at ${top.toFixed(1)}–${bottom.toFixed(1)} on a flap at ${c.top.toFixed(1)}–${c.bottom.toFixed(1)}`)
         if (g.width > c.width + 0.5) out.push(`cell ${i} glyph ${glyph.textContent} is ${g.width.toFixed(1)}px in ${c.width.toFixed(1)}px`)
       })
       return out
     }, minCell)
-    assert.deepEqual(problems, [], where)
+    for (const { cell, glyph, ...past } of await inkPastFlaps(page, where))
+      for (const edge of ['top', 'bottom']) if (past[edge] > 0) problems.push(`cell ${cell} glyph ${glyph} is cut off at the ${edge} (${past[edge]} px)`)
+    return problems
+  }
+  const boardFits = async (page, where, minCell) => assert.deepEqual(await boardProblems(page, where, minCell), [], where)
+
+  /** boardFits to the pixel: 세 fails with one row of its ink over an edge, and passes with its ink one row inside. */
+  async function boardFitsSeesClipping(page, where, minCell) {
+    const glyphs = page.locator('.board-rows .cell[data-face="세"] > .half > span')
+    assert.equal(await glyphs.count(), 2, `${where}: one 세, on two halves`)
+    const push = rows => glyphs.evaluateAll((spans, rows) => spans.forEach(s => { s.style.transform = `translateY(${rows / devicePixelRatio}px)` }), rows)
+    await push(0)
+    const { cell, ...past } = (await inkPastFlaps(page, where)).find(m => m.glyph === '세')
+    for (const [edge, outward] of [['top', -1], ['bottom', 1]]) {
+      await push(outward * (1 - past[edge]))
+      await assert.rejects(boardFits(page, `${where} 1 px over the ${edge}`, minCell), err => {
+        assert.deepEqual(err.actual, [`cell ${cell} glyph 세 is cut off at the ${edge} (1 px)`])
+        return true
+      })
+      await push(outward * (-1 - past[edge]))
+      await boardFits(page, `${where} 1 px inside the ${edge}`, minCell)
+    }
+    await glyphs.evaluateAll(spans => spans.forEach(s => s.style.removeProperty('transform')))
+    await boardFits(page, `${where} after the clipping control`, minCell)
   }
 
   /** The place, its flag whole and in order, and the time there, for eyes and for screen readers. */
@@ -297,6 +398,7 @@ try {
     await page.evaluate(() => scrollTo(0, 0))
     await noSidewaysScroll(page, tag)
     await boardFits(page, `${tag} board`)
+    await boardFitsSeesClipping(page, `${tag} board`)
     await expectDestination(page, tag)
     const [, boardTop] = await box(region)
     const slowBox = await box(slow)
@@ -396,9 +498,10 @@ try {
 
   // ---------- 1c. Large text: page zoom, the way Safari's text size control enlarges this px-sized page ----------
   // A phone at 150% or 200% lays the landing out 1.5 or 2 times narrower in CSS px. The page must not scroll sideways
-  // or put anything off screen; every glyph stays in its flap, Listen, Slow and Next stay whole 44 px targets, and the
+  // or put anything off screen; every glyph of all three phrases stays in its flap, Listen, Slow and Next stay whole 44 px targets, and the
   // top bar, however many lines it takes, stays clear of the title. Not covered: how readable the flaps are (see Ticket 10).
   results.zoom = []
+  const cutOff = []
   for (const [phone, phoneHeight] of [[390, 844], [320, 568]])
     for (const zoom of [1.5, 2]) {
       const viewport = { width: Math.round(phone / zoom), height: Math.round(phoneHeight / zoom) }
@@ -408,7 +511,6 @@ try {
       await page.waitForURL(base + 'welcome/')
       await settled(page)
       await noSidewaysScroll(page, where)
-      await boardFits(page, where, 0)
       const offScreen = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => {
         const b = el.getBoundingClientRect()
         return b.width && !el.closest('.sr') && (b.left < -0.5 || b.right > innerWidth + 0.5)
@@ -428,8 +530,23 @@ try {
       const minCell = await page.locator('.board .cell').evaluateAll(cs => Math.min(...cs.map(c => c.getBoundingClientRect().width)))
       await page.screenshot({ path: `${OUT}/landing-${phone}-zoom${zoom * 100}.png` })
       results.zoom.push({ where, css: `${viewport.width}x${viewport.height}`, controls, narrowestFlapCssPx: +minCell.toFixed(1) })
+      // Every phrase, as it is painted. Cuts are gathered from all four sizes, so one run names them all.
+      for (const i of [0, 1, 2]) {
+        if (i) {
+          await button(page, 'Next phrase').click()
+          await settled(page)
+        }
+        const shown = `${where} ${BOARD[i]}`
+        await expectPhrase(page, i, shown)
+        await noSidewaysScroll(page, shown)
+        const cut = await boardProblems(page, shown, 0)
+        cutOff.push(...cut.map(problem => `${shown}: ${problem}`))
+        // Only a board that fits can show that one row more would not.
+        if (!i && !cut.length) await boardFitsSeesClipping(page, shown, 0)
+      }
       await context.close()
     }
+  assert.equal(cutOff.length, 0, `cut off when zoomed:\n${cutOff.join('\n')}`)
 
   // ---------- 1d. Tablet, desktop and ultrawide: the board is the whole screen ----------
   await Promise.all([[768, 1024], [844, 390], [1024, 768], [1280, 720], [1440, 900], [1920, 1080], [2048, 880], [3440, 1440]].map(async ([width, height]) => {
