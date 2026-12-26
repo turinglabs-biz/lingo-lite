@@ -66,7 +66,8 @@ with tempfile.TemporaryDirectory() as directory:
     release = module_from_spec(spec)
     spec.loader.exec_module(release)
 
-FAST = {"RETRY_SECONDS": 0, "LOOKUP_SECONDS": 0.05, "POLL_SECONDS": 0.01, "DEPLOY_SECONDS": 3,
+INFRA_URL = "https://github.test/example-team/fixture-infra/actions/runs/"
+FAST = {"RETRY_SECONDS": 0, "LOOKUP_SECONDS": 0.05, "CONFIRM_SECONDS": 2, "POLL_SECONDS": 0.01, "DEPLOY_SECONDS": 3,
         "OUTAGE_SECONDS": 1, "SITE_SECONDS": 0.05}
 
 
@@ -88,6 +89,9 @@ class World(unittest.TestCase):
         self.writes, self.releases, self.runs, self.faults = [], {}, [], []
         self.outcomes = []       # conclusions of the next deploys; default success
         self.keep_running = False
+        self.dispatches = 0      # every dispatch request, answered or not
+        self.view = lambda run: run    # what one read of a run shows
+        self.listed = lambda run: run  # what the list of runs shows
         self.live = {"/site/": (200, self.page("baseline"), [("Content-Type", "text/html")])}
         self.stuck = False      # public response stays as configured by the test
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), self.handler())
@@ -172,6 +176,7 @@ class World(unittest.TestCase):
                 assert self.headers["Authorization"] == "Bearer " + ("infra-token" if infra else "repo-token")
                 assert self.headers["X-GitHub-Api-Version"] == "2026-03-10"
                 path = self.path.split("/", 4)[4]
+                test.dispatches += self.command == "POST" and path.endswith("/dispatches")
                 fault = next((f for f in test.faults if f["method"] == self.command and f["match"] in path), None)
                 if fault:
                     test.faults.remove(fault)
@@ -182,16 +187,16 @@ class World(unittest.TestCase):
                     if fault["status"] is None:  # hang up without an answer
                         self.close_connection = True
                         return None
-                    return self.answer(fault["status"], {"message": "injected"}, fault["headers"])
+                    return self.answer(fault["status"], fault["body"], fault["headers"])
                 if self.command == "POST":
                     test.writes.append((path, body))
                 return self.answer(*test.serve(self.command, path, body))
         return Handler
 
-    def fault(self, method, match, status=None, effect=False, times=1, headers=(), before=None):
+    def fault(self, method, match, status=None, effect=False, times=1, headers=(), before=None, body=None):
         """Next matching calls fail; with `effect` the server acted on them anyway."""
-        self.faults += [dict(method=method, match=match, status=status, effect=effect, headers=headers,
-                             before=before) for _ in range(times)]
+        self.faults += [dict(method=method, match=match, status=status, effect=effect, headers=headers, before=before,
+                             body={"message": "injected"} if body is None else body) for _ in range(times)]
 
     def serve(self, method, path, body):
         if method == "POST" and path == "git/refs":
@@ -221,14 +226,14 @@ class World(unittest.TestCase):
         if path == "actions/workflows/deploy-apps.yml/dispatches":
             return 200, self.start_run(body)
         if path.startswith("actions/workflows/deploy-apps.yml/runs?event=workflow_dispatch"):
-            return 200, {"workflow_runs": [self.shown(run) for run in reversed(self.runs)]}
+            return 200, {"workflow_runs": [self.listed(self.shown(run)) for run in reversed(self.runs)]}
         match = re.fullmatch(r"actions/runs/(\d+)", path)
         if match:
             run = self.runs[int(match.group(1)) - 1]
             if run["status"] != "completed" and not self.keep_running:
                 self.finish(run)
-                return 200, dict(self.shown(run), status="in_progress", conclusion=None)
-            return 200, self.shown(run)
+                return 200, self.view(dict(self.shown(run), status="in_progress", conclusion=None))
+            return 200, self.view(self.shown(run))
         raise AssertionError(method + " " + path)
 
     @staticmethod
@@ -244,7 +249,9 @@ class World(unittest.TestCase):
         number = len(self.runs) + 1
         self.runs.append({
             "id": number, "status": "queued", "conclusion": None, "run_attempt": 1, "inputs": inputs,
-            "html_url": "https://github.test/run/%d" % number,
+            "html_url": INFRA_URL + str(number), "repository": {"full_name": release.INFRA},
+            "path": ".github/workflows/deploy-apps.yml", "event": "workflow_dispatch", "head_branch": "main",
+            "head_sha": "c" * 40,
             "display_title": "Deploy {app} {release_tag} {release_sha} [{request_id}]".format(**inputs)})
         return {"workflow_run_id": number, "run_url": "x", "html_url": "x"}
 
@@ -643,7 +650,7 @@ class Deploying(World):
         self.deploy()
         self.assertEqual([self.name + " [fixture-5-1]"], self.titles())
         summary = self.summary.read_text()
-        for text in (self.name + " [fixture-5-1]", "https://github.test/run/1", "**success**", "Infrastructure deployment succeeded for v1.0.1", "Public app health passed"):
+        for text in (self.name + " [fixture-5-1]", INFRA_URL + "1", "**success**", "Infrastructure deployment succeeded for v1.0.1", "Public app health passed"):
             self.assertIn(text, summary)
 
     def test_receipt_for_a_different_release_is_rejected(self):
@@ -751,7 +758,7 @@ class Deploying(World):
                 self.deploy(ok=False)
                 self.assertEqual(1, len(self.runs))
                 self.assertIn("**%s**" % outcome, self.summary.read_text())
-                self.assertIn("https://github.test/run/1", self.log)
+                self.assertIn(INFRA_URL + "1", self.log)
 
     def test_outage_while_waiting(self):
         self.fault("GET", "actions/runs/1", 502, times=7)
@@ -792,6 +799,214 @@ class Deploying(World):
                 self.live["/elsewhere/"] = (200, self.page("redirect target"), html)
                 self.deploy(ok=False)
                 self.assertIn("although the infrastructure run succeeded", self.log)
+
+    # --- confirming which run is ours ---
+
+    WRONG = {
+        "id": 999, "display_title": "Deploy fixture v9.9.9 " + "d" * 40 + " [secret-value]",
+        "repository": {"full_name": "secret-value/infra"}, "path": ".github/workflows/secret-value.yml",
+        "event": "secret-value", "head_branch": "secret-value"}
+
+    def existing_run(self, suffix="", **changes):
+        """A run of this release that somebody requested before us."""
+        self.start_run({"ref": "main", "inputs": {"app": "fixture", "release_tag": "v1.0.1",
+                                                  "release_sha": self.a, "request_id": "x"}})
+        self.runs[-1].update(dict({"display_title": self.name + suffix}, **changes))
+
+    def for_reads(self, count, **changes):
+        """The first `count` reads of a run show `changes`; None removes a field."""
+        left = [count]
+
+        def view(run):
+            left[0] -= 1
+            run = dict(run, **changes) if left[0] >= 0 else run
+            return {key: value for key, value in run.items() if value is not None}
+        self.view = view
+
+    def when_completed(self, **changes):
+        self.view = lambda run: dict(run, **changes) if run["status"] == "completed" else run
+
+    def assertDispatched(self, count):
+        self.assertEqual(count, self.dispatches, self.log)
+
+    def test_details_that_arrive_late_are_waited_for(self):
+        for changes in ({"display_title": "Deploy apps"}, {"display_title": None}, {"display_title": ""},
+                        {"display_title": ".github/workflows/deploy-apps.yml"}, {"repository": None},
+                        {"repository": {}}, {"path": None}, {"event": None}, {"head_branch": None},
+                        {"head_sha": None}, {"status": None}, {"id": None}, {key: None for key in self.WRONG}):
+            with self.subTest(changes=changes):
+                self.runs.clear()
+                self.dispatches = 0
+                self.for_reads(4, **changes)
+                self.deploy()
+                self.assertDispatched(1)
+                self.assertEqual([self.name + " [fixture-5-1]"], self.titles())
+                self.assertEqual(1, self.log.count("waiting for its"))
+
+    def test_run_that_is_not_readable_yet_is_waited_for(self):
+        self.fault("GET", "actions/runs/1", 404, times=4)
+        self.deploy()
+        self.assertDispatched(1)
+
+    def test_late_conclusion_is_waited_for(self):
+        reads = []
+
+        def view(run):
+            reads.append(run)
+            return dict(run, conclusion=None) if len(reads) < 5 else run
+        self.view = view
+        self.deploy()
+        self.assertDispatched(1)
+        self.assertIn("waiting for its conclusion", self.log)
+
+    def test_details_that_never_arrive_fail_without_another_request(self):
+        for changes in ({"display_title": "Deploy apps"}, {"display_title": None}, {"repository": None},
+                        {"path": None}, {"event": None}, {"head_branch": None}, {"head_sha": None}, {"status": None}):
+            with self.subTest(changes=changes), mock.patch.object(release, "CONFIRM_SECONDS", 0.05):
+                self.runs.clear()
+                self.dispatches = 0
+                self.for_reads(10 ** 6, **changes)
+                self.deploy(ok=False)
+                self.assertDispatched(1)
+                self.assertIn("could not confirm infrastructure run 1", self.log)
+                self.assertIn(list(changes)[0], self.log)
+                self.assertNotIn("succeeded", self.log)
+
+    def test_run_that_never_becomes_readable_fails(self):
+        self.fault("GET", "actions/runs/1", 404, times=2000)
+        with mock.patch.object(release, "CONFIRM_SECONDS", 0.05):
+            self.deploy(ok=False)
+        self.assertDispatched(1)
+        self.assertIn("could not confirm", self.log)
+
+    def test_wrong_identity_is_final_and_says_only_which_field(self):
+        for field, value in self.WRONG.items():
+            for when in ("first", "completed"):
+                with self.subTest(field=field, when=when):
+                    self.runs.clear()
+                    self.dispatches = 0
+                    if when == "first":
+                        self.for_reads(1, **{field: value})  # not given a second chance
+                    else:
+                        self.when_completed(**{field: value})
+                    self.deploy(ok=False)
+                    self.assertDispatched(1)
+                    self.assertIn("unexpected " + field, self.log)
+                    self.assertNotIn("secret-value", self.log + self.summary.read_text())
+                    self.assertNotIn("Public health passed", self.log)
+
+    def test_run_of_another_request_is_not_our_receipt(self):
+        for title in (self.name, self.name + " [fixture-5-2]", self.name + " [fixture-5-1] [x]"):
+            with self.subTest(title=title):
+                self.runs.clear()
+                self.for_reads(1, display_title=title)
+                self.deploy(ok=False)
+                self.assertIn("unexpected display_title", self.log)
+
+    def test_infra_commit_may_not_change_under_a_run(self):
+        self.when_completed(head_sha="d" * 40)
+        self.deploy(ok=False)
+        self.assertIn("unexpected head_sha", self.log)
+
+    def test_completed_answer_must_be_complete_too(self):
+        for field in ("display_title", "event", "conclusion"):
+            with self.subTest(field=field), mock.patch.object(release, "CONFIRM_SECONDS", 0.05):
+                self.runs.clear()
+                self.when_completed(**{field: None})
+                self.deploy(ok=False)
+                self.assertIn("could not confirm", self.log)
+
+    def test_workflow_path_may_name_main_only(self):
+        for ref, ok in (("@main", True), ("@refs/heads/main", True), ("@refs/heads/other", False),
+                        ("@refs/tags/main", False)):
+            with self.subTest(ref=ref):
+                self.runs.clear()
+                self.view = lambda run: dict(run, path=run["path"] + ref)
+                self.deploy(ok=ok)
+
+    def test_exact_existing_runs_are_adopted(self):
+        for suffix in ("", " [fixture-4-1]", " [other]"):  # a person's request has no suffix
+            for state in ({}, {"status": "completed", "conclusion": "success"}):
+                with self.subTest(suffix=suffix, state=state):
+                    self.runs.clear()
+                    self.existing_run(suffix, **state)
+                    self.deploy()
+                    self.assertDispatched(0)
+                    self.assertEqual([self.name + suffix], self.titles())
+
+    def test_adopted_run_with_late_details_is_not_requested_again(self):
+        self.existing_run()
+        self.listed = lambda run: {key: run[key] for key in ("id", "display_title")}
+        self.for_reads(4, event=None, path=None)
+        self.deploy()
+        self.assertDispatched(0)
+
+    def test_completed_run_without_conclusion_is_followed(self):
+        self.existing_run(status="completed", conclusion="success")
+        self.listed = lambda run: dict(run, conclusion=None)
+        self.deploy()
+        self.assertDispatched(0)
+
+    def test_adopted_run_must_keep_its_identity(self):
+        for changes in ({"display_title": self.name + " [other]"}, {"event": "push"}):
+            with self.subTest(changes=changes):
+                self.runs.clear()
+                self.existing_run()
+                self.when_completed(**changes)
+                self.deploy(ok=False)
+                self.assertDispatched(0)
+                self.assertIn("unexpected " + list(changes)[0], self.log)
+
+    def test_same_title_from_elsewhere_is_not_adopted(self):
+        for field in ("repository", "path", "event", "head_branch"):
+            with self.subTest(field=field):
+                self.runs.clear()
+                self.dispatches = 0
+                self.existing_run(status="completed", conclusion="success", **{field: self.WRONG[field]})
+                self.deploy()
+                self.assertDispatched(1)
+                self.assertIn("run 2 attempt", self.log)
+                self.assertNotIn("run 1 attempt", self.log)
+                self.assertNotIn("secret-value", self.log)
+
+    def test_untitled_runs_in_the_list_are_harmless(self):
+        self.existing_run(display_title=None)
+        self.deploy()
+        self.assertDispatched(1)
+        self.assertIn("run 2 attempt", self.log)
+
+    def test_accepted_request_without_a_usable_id_is_looked_up_not_repeated(self):
+        for body in ({}, {"workflow_run_id": None}, {"workflow_run_id": "1"}, {"workflow_run_id": True}, b"{cut"):
+            for shows_up in (True, False):
+                with self.subTest(body=body, shows_up=shows_up), \
+                        mock.patch.object(release, "CONFIRM_SECONDS", 2 if shows_up else 0.05):
+                    self.runs.clear()
+                    self.dispatches = 0
+                    lists = []
+
+                    def listed(run):
+                        lists.append(run)
+                        # Longer than a lost request is looked for.
+                        ready = shows_up and len(lists) > 15
+                        return run if ready else dict(run, display_title="Deploy apps")
+                    self.listed = listed
+                    self.fault("POST", "dispatches", 200, effect=True, body=body)
+                    self.deploy(ok=shows_up)
+                    self.assertDispatched(1)
+                    if not shows_up:
+                        self.assertIn("accepted the request, but no run", self.log)
+
+    def test_success_answer_cut_short_is_not_repeated(self):
+        real = release.request
+
+        def cut(method, path, token, body=None):
+            answer = real(method, path, token, body)
+            if method == "POST":
+                raise release.Unclear("IncompleteRead", accepted=True)
+            return answer
+        with mock.patch.object(release, "request", cut):
+            self.deploy()
+        self.assertDispatched(1)
 
     def test_tag_and_commit_must_agree(self):
         self.assertEqual(1, self.call("deploy", "v1.0.0", commit=self.a, run_id=5))

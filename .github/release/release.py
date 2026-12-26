@@ -43,6 +43,7 @@ TRIES = 3              # attempts at one API call, including the deploy request
 RETRY_SECONDS = 5
 MAX_RETRY_AFTER = 60   # longest wait GitHub may ask for before we give up
 LOOKUP_SECONDS = 60    # how long an unconfirmed request may take to show up
+CONFIRM_SECONDS = 180  # how long an accepted run's details may stay incomplete
 POLL_SECONDS = 10
 DEPLOY_SECONDS = 3000  # the app token lasts an hour
 OUTAGE_SECONDS = 300   # API outage to sit out while a deploy is running
@@ -65,7 +66,12 @@ class BaselineMissing(ReleaseError):
 
 
 class Unclear(Exception):
-    """No usable answer: the request may or may not have taken effect."""
+    """No usable answer: the request may or may not have taken effect, unless
+    `accepted` says a success status arrived before the answer became unusable."""
+
+    def __init__(self, message, accepted=False):
+        super().__init__(message)
+        self.accepted = accepted
 
 
 def report(message):
@@ -323,22 +329,25 @@ def request(method, path, token, body=None):
         headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
                  "Content-Type": "application/json", "X-GitHub-Api-Version": API_VERSION,
                  "User-Agent": APP + "-release"})
+    status = None
     try:
         try:
             with urllib.request.urlopen(call, timeout=30) as answer:
-                status, headers, data = answer.status, answer.headers, answer.read()
+                status, headers = answer.status, answer.headers
+                data = answer.read()
         except urllib.error.HTTPError as error:
             with error:
-                status, headers, data = error.code, error.headers, error.read()
+                status, headers = error.code, error.headers
+                data = error.read()
     except (OSError, http.client.HTTPException) as error:
-        raise Unclear("%s: %s" % (error.__class__.__name__, error))
+        raise Unclear("%s: %s" % (error.__class__.__name__, error), status is not None and status < 300)
     if status >= 500:
         raise Unclear("HTTP %d" % status)
     try:
         parsed = json.loads(data) if data else {}
     except ValueError:
         if status < 300:
-            raise Unclear("HTTP %d with an unreadable body" % status)
+            raise Unclear("HTTP %d with an unreadable body" % status, accepted=True)
         parsed = {}
     return status, parsed, headers
 
@@ -483,33 +492,104 @@ def deploy_runs(name, token):
     status, data = get(path, token)
     if status != 200:
         raise ReleaseError("cannot list infrastructure runs: " + explain(status, data))
-    return [run for run in data["workflow_runs"] if matches_run(run["display_title"], name)]
+    if not isinstance(data, dict) or not isinstance(data.get("workflow_runs"), list):
+        raise ReleaseError("cannot list infrastructure runs: the answer has no list of runs")
+    found = []
+    for run in data["workflow_runs"]:
+        if not isinstance(run, dict) or not matches_run(run.get("display_title"), name):
+            continue
+        if not is_run_id(run.get("id")):
+            raise ReleaseError("a matching infrastructure run has no usable ID; not requesting another")
+        wrong, _ = origin_problems(run)
+        if wrong:
+            print("ignoring run %d: unexpected %s" % (run["id"], ", ".join(wrong)), flush=True)
+        else:  # incomplete is fine here: follow() confirms the rest
+            found.append(run)
+    return found
+
+
+def is_run_id(value):
+    return type(value) is int and value > 0
 
 
 def matches_run(title, name):
-    return title == name or bool(re.fullmatch(re.escape(name) + r" \[[0-9A-Za-z][0-9A-Za-z._-]{0,63}\]", title))
+    return isinstance(title, str) and (title == name or bool(
+        re.fullmatch(re.escape(name) + r" \[[0-9A-Za-z][0-9A-Za-z._-]{0,63}\]", title)))
+
+
+def origin_problems(run):
+    """([wrong], [not ready]) names of the fields telling where a run came from."""
+    workflow = ".github/workflows/" + INFRA_WORKFLOW
+    repository = run.get("repository")
+    wrong, pending = [], []
+    for field, value, allowed in (
+            ("repository", repository.get("full_name") if isinstance(repository, dict) else None, (INFRA,)),
+            ("path", run.get("path"), (workflow, workflow + "@main", workflow + "@refs/heads/main")),
+            ("event", run.get("event"), ("workflow_dispatch",)),
+            ("head_branch", run.get("head_branch"), ("main",))):
+        if not isinstance(value, str) or not value:
+            pending.append(field)
+        elif value not in allowed:
+            wrong.append(field)
+    return wrong, pending
+
+
+def run_problems(run, run_id, title, head_sha=None):
+    """([wrong], [not ready]) field names of one answer about run `run_id`.
+
+    GitHub can return a new run before its details are filled in, with the
+    workflow's own name as the title. Absent details and such a title may still
+    change. A title naming some release, or any other contradiction, is final.
+    `head_sha` is the infra commit an earlier answer gave for this run, if any."""
+    if not isinstance(run, dict):
+        return [], ["response"]
+    wrong, pending = origin_problems(run)
+    if run.get("id") is None:
+        pending.append("id")
+    elif not is_run_id(run["id"]) or run["id"] != run_id:
+        wrong.append("id")
+    shown = run.get("display_title")
+    if shown != title:
+        final = isinstance(shown, str) and re.match(r"Deploy \S+ v[0-9]\S* [0-9a-f]{40}", shown)
+        (wrong if final else pending).append("display_title")
+    sha = run.get("head_sha")
+    if not isinstance(sha, str) or not SHA_RE.fullmatch(sha):
+        pending.append("head_sha")
+    elif head_sha and sha != head_sha:
+        wrong.append("head_sha")
+    if not isinstance(run.get("status"), str) or not run["status"]:
+        pending.append("status")
+    elif run["status"] == "completed" and not run.get("conclusion"):
+        pending.append("conclusion")
+    return wrong, pending
 
 
 def request_deploy(tag, commit, name, token):
-    """Ask for the deploy; return the IDs of the runs that came of it.
+    """Ask for the deploy; return {ID: title} of the runs that came of it.
 
     A request whose answer got lost is looked up by its ID before it is sent
     again, unchanged. It could still arrive twice; the infra side then only
-    checks the health of what is already running."""
+    checks the health of what is already running. A request GitHub accepted is
+    never sent again, however long its run takes to show up."""
     request_id = "%s-%s-%s" % (APP, os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"])
     title = "%s [%s]" % (name, request_id)
     report("Requesting `%s`" % title)
     path = "/repos/%s/actions/workflows/%s/dispatches" % (INFRA, INFRA_WORKFLOW)
     body = {"ref": "main", "inputs": {"app": APP, "release_tag": tag, "release_sha": commit,
                                       "request_id": request_id}}
+
+    def own_runs():
+        return {run["id"]: title for run in deploy_runs(title, token) if run["display_title"] == title}
+
     for attempt in range(TRIES):
         try:
             status, data, headers = request("POST", path, token, body)
-            if status in (200, 201) and isinstance(data, dict) and data.get("workflow_run_id"):
-                ids = {data["workflow_run_id"]}
+            run_id = data.get("workflow_run_id") if isinstance(data, dict) else None
+            if status < 300 and is_run_id(run_id):
+                runs = {run_id: title}
                 if attempt:  # an earlier copy may have shown up meanwhile
-                    ids |= {run["id"] for run in deploy_runs(title, token)}
-                return ids
+                    runs.update(own_runs())
+                return runs
             wait = rate_limit_wait(status, data, headers)
             if wait is not None:
                 print("rate limited, waiting %d s" % wait, flush=True)
@@ -517,26 +597,37 @@ def request_deploy(tag, commit, name, token):
                 continue
             if status >= 300:
                 raise ReleaseError("the infrastructure repo refused the request: " + explain(status, data))
-            problem = "HTTP %d without a run ID" % status
+            problem, accepted = "HTTP %d without a run ID" % status, True
         except Unclear as error:
-            problem = str(error)
+            problem, accepted = str(error), error.accepted
         print("no clear answer (%s); looking for the run" % problem, flush=True)
-        deadline = time.monotonic() + LOOKUP_SECONDS
+        deadline = time.monotonic() + (CONFIRM_SECONDS if accepted else LOOKUP_SECONDS)
         while True:
-            ids = {run["id"] for run in deploy_runs(title, token)}
-            if ids:
-                return ids
+            runs = own_runs()
+            if runs:
+                return runs
             if time.monotonic() >= deadline:
                 break
             time.sleep(POLL_SECONDS)
+        if accepted:
+            raise ReleaseError("GitHub accepted the request, but no run named `%s` appeared within %d s. It was not "
+                               "sent again and may still start late; re-running the failed jobs is safe"
+                               % (title, CONFIRM_SECONDS))
     raise ReleaseError("no run named `%s` appeared after %d attempts. It may still start late; "
                        "re-running the failed jobs is safe" % (title, TRIES))
 
 
-def follow(ids, name, token):
-    """Wait until all these runs are done; at least one must have succeeded."""
+def run_link(run_id):
+    return "%s/%s/actions/runs/%d" % (os.environ.get("GITHUB_SERVER_URL", "https://github.com"), INFRA, run_id)
+
+
+def follow(runs, token):
+    """Wait until all of `runs`, {ID: title}, are done; at least one must have
+    succeeded. Every answer, the final one included, must identify its run."""
+    ids = set(runs)
     deadline = time.monotonic() + DEPLOY_SECONDS
     done, seen, last_answer = {}, {}, time.monotonic()
+    heads, unready = {}, {}  # confirmed infra commits; when details went missing
     while True:
         for run_id in sorted(ids - set(done)):
             try:
@@ -547,14 +638,28 @@ def follow(ids, name, token):
                 continue  # the deploy goes on without us; keep asking
             last_answer = time.monotonic()
             if status == 404 and run_id not in seen:
-                continue  # just created, not readable yet
-            if status != 200:
+                wrong, pending = [], ["run"]  # just created, not readable yet
+            elif status != 200:
                 raise ReleaseError("lost track of infrastructure run %d: %s. Its outcome is unknown"
                                    % (run_id, explain(status, run)))
-            if not matches_run(run["display_title"], name):
-                raise ReleaseError("infrastructure run %d does not match %s" % (run_id, name))
+            else:
+                wrong, pending = run_problems(run, run_id, runs[run_id], heads.get(run_id))
+            if wrong:  # name the fields only; their values are not ours to print
+                raise ReleaseError("infrastructure run %d does not match `%s`: unexpected %s. See %s"
+                                   % (run_id, runs[run_id], ", ".join(wrong), run_link(run_id)))
+            if pending:
+                if run_id not in unready:
+                    unready[run_id] = last_answer
+                    print("run %d: waiting for its %s" % (run_id, ", ".join(pending)), flush=True)
+                if last_answer - unready[run_id] >= CONFIRM_SECONDS:
+                    raise ReleaseError("could not confirm infrastructure run %d as `%s` within %d s: no usable %s. "
+                                       "It was not requested again and may still deploy; see %s"
+                                       % (run_id, runs[run_id], CONFIRM_SECONDS, ", ".join(pending), run_link(run_id)))
+                continue
+            unready.pop(run_id, None)
+            heads[run_id] = run["head_sha"]
             if run_id not in seen:
-                report("Infrastructure run: [%s](%s)" % (run["display_title"], run["html_url"]))
+                report("Infrastructure run: [%s](%s)" % (runs[run_id], run_link(run_id)))
             if seen.get(run_id) != run["status"]:
                 print("run %d: %s" % (run_id, run["status"]), flush=True)
             seen[run_id] = run["status"]
@@ -570,7 +675,7 @@ def follow(ids, name, token):
     for run_id, run in sorted(done.items()):
         report("Infrastructure run %d attempt %s: **%s**" % (run_id, run.get("run_attempt", "?"), run["conclusion"]))
     if not any(run["conclusion"] == "success" for run in done.values()):
-        raise ReleaseError("the deploy did not succeed; see " + ", ".join(run["html_url"] for run in done.values()))
+        raise ReleaseError("the deploy did not succeed; see " + ", ".join(run_link(run_id) for run_id in sorted(done)))
 
 
 class PageTitle(HTMLParser):
@@ -640,17 +745,19 @@ def cmd_deploy(tag):
         return
     name = "Deploy %s %s %s" % (APP, tag, commit)
     runs = deploy_runs(name, token)
-    active = {run["id"] for run in runs if run["status"] != "completed"}
-    succeeded = [run["id"] for run in runs if run["conclusion"] == "success"]
+    # A run without a conclusion yet counts as active, whatever its status says.
+    active = {run["id"]: run["display_title"] for run in runs
+              if run.get("status") != "completed" or not run.get("conclusion")}
+    succeeded = [run for run in runs if run.get("conclusion") == "success"]
     if active:
         report("%s is already being deployed." % tag)
-        ids = active
+        wanted = active
     elif succeeded:
         report("%s was already deployed." % tag)
-        ids = {succeeded[0]}
+        wanted = {succeeded[0]["id"]: succeeded[0]["display_title"]}
     else:
-        ids = request_deploy(tag, commit, name, token)
-    follow(ids, name, token)
+        wanted = request_deploy(tag, commit, name, token)
+    follow(wanted, token)
     for url in SITES:
         check_site(url)
     report("**Infrastructure deployment succeeded for %s** (`%s`). Public app health passed." % (tag, commit))
