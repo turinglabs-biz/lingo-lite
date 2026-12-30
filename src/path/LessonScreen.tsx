@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { reportProblem } from '../analytics/analytics.ts'
 import { playRecording, stopClip } from '../audio/player.ts'
 import type { Speed } from '../audio/voices.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
@@ -35,7 +36,10 @@ function useSave(onGone: () => void) {
       setState('idle')
     } catch (err) {
       if (isGone(err)) onGone()
-      else setState('failed')
+      else {
+        setState('failed')
+        reportProblem('save_failed')
+      }
     } finally {
       busy.current = false
     }
@@ -245,7 +249,10 @@ function Question({ runId, index, challenge: c, map, standalone, saved, response
       setUnsaved(null)
     } catch (err) {
       if (isGone(err)) gone.current()
-      else setUnsaved((now) => ({ ...now, ...more }))
+      else {
+        setUnsaved((now) => ({ ...now, ...more }))
+        reportProblem('save_failed')
+      }
     }
   }, [runId, index])
 
@@ -273,7 +280,10 @@ function Question({ runId, index, challenge: c, map, standalone, saved, response
     const outcome = await playRecording(given, speed)
     if (outcome === 'ended') await add({ heard: true })
     // A replay that fails after the recording was heard changes nothing.
-    if (outcome === 'failed' && !marks.heard) setPlayFailed(true)
+    if (outcome === 'failed' && !marks.heard) {
+      setPlayFailed(true)
+      reportProblem('audio_failed')
+    }
   }
   const check = (choice: string | null) => {
     if (!choice) return

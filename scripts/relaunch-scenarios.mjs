@@ -63,8 +63,19 @@ export async function toSummary(page) {
   for (let i = 0; i < 600; i++) {
     await summary.or(onward).or(option).first().waitFor()
     if (await summary.count()) break
-    if (await onward.count()) await onward.first().click()
-    else await option.nth(i % Math.max(1, await option.count())).click()
+    // Finishing saves first, so the summary can replace the screen between any two of these calls. Handles are only of
+    // what is there now: a locator's click would wait for a button that is gone for good.
+    const [main] = await onward.elementHandles()
+    const options = main ? [] : await option.elementHandles()
+    const target = main ?? options[i % options.length]
+    // Neither: the screen moved on since the wait, so wait for what it shows next.
+    if (!target) continue
+    try {
+      await target.click()
+    } catch (err) {
+      // Only a button that left the page is expected. One that is still there and can't be clicked is a failure.
+      if (await target.evaluate((el) => el.isConnected)) throw err
+    }
     await page.waitForTimeout(20)
   }
   await summary.waitFor()

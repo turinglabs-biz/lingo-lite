@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SharingSettings } from '../analytics/SharingSettings.tsx'
 import { ResetProgress } from '../cutover/ResetProgress.tsx'
 import { EchoSettings } from '../echo/EchoSettings.tsx'
 import { activePack } from '../packs/active.ts'
@@ -49,6 +50,7 @@ export function SettingsScreen({ onOpenEchoLab }: { onOpenEchoLab: () => void })
             </span>
           </button>
         </li>}
+        <SharingSettings />
         {__R12_ENABLED__ ? <ResetProgress /> : !__LEARNING_LOOP__ && <li className="row danger-zone">
           <span>
             Reset Progress
@@ -77,7 +79,7 @@ export function SettingsScreen({ onOpenEchoLab }: { onOpenEchoLab: () => void })
           )}
         </li>}
       </ul>
-      <p className="muted small about">Lingo Lite · everything stays on this device.</p>
+      <p className="muted small about">Lingo Lite · your learning progress stays on this device.</p>
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import { practiceFinished, practiceStarted } from '../analytics/analytics.ts'
 import { assertCurrentStudy, guardProgressWrites, studyGeneration } from '../cutover/reset.ts'
 import { db as current } from '../db.ts'
 import { learnedDirection } from '../domain/directions.ts'
@@ -269,6 +270,8 @@ function recommendation(cards: DirectionCard[], focus: ReadonlySet<string>, now:
 async function saveRun(plan: Plan, now: number, recallBefore?: string): Promise<Run> {
   const run: Run = { id: crypto.randomUUID(), epoch: EPOCH, startedAt: now, plan, at: 0, ...(recallBefore ? { recallBefore } : {}) }
   await loopDb.runs.add(run)
+  // Only once it is really saved (ADR 0012). Every caller saves inside a transaction.
+  Dexie.currentTransaction?.on('complete', () => practiceStarted(plan.kind ? 'review' : 'lesson'))
   return run
 }
 
@@ -483,6 +486,7 @@ export async function finishRun(runId: string, now = new Date()): Promise<Finish
     }
     if (typeof __R12_ENABLED__ !== 'undefined' && __R12_ENABLED__) made.resetGeneration = studyGeneration()
     await loopDb.finishes.add(made)
+    Dexie.currentTransaction?.on('complete', () => void practiceFinished(kind ? 'review' : 'lesson', now))
     return made
   })
 }

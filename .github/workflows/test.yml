@@ -177,6 +177,9 @@ jobs:
           - group: lessons
             commands: |
               node scripts/loop-browser.mjs --relaunch chromium
+          - group: analytics
+            commands: |
+              node scripts/analytics-browser.mjs
     steps:
       - name: Checkout the event SHA
         uses: actions/checkout@v4

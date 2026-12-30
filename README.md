@@ -147,4 +147,13 @@ To try the production image locally:
 docker build -t lingo-lite . && docker run --rm -p 8080:80 lingo-lite   # http://localhost:8080
 ```
 
+### Usage counts
+
+Voluntary and off by default (ADR 0012). Without `POSTHOG_PROJECT_TOKEN` in the container's environment, nothing is sent and Settings doesn't offer the switch. No token is set today. ADR 0012 lists every event, and the ticket in [`.scratch/usage-counts/`](.scratch/usage-counts) lists what to settle before setting one.
+
+```sh
+npx vitest run src/analytics                               # the client
+npm run build && node scripts/analytics-browser.mjs        # the real nginx image and app against a stand-in (needs Docker)
+```
+
 Open the URL on your phone once, add it to the Home Screen (Safari: Share, then Add to Home Screen), and it works offline from then on.
