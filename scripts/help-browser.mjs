@@ -287,6 +287,7 @@ try {
 
   // 6. Every tab, then the Echo lab.
   await click('Topics')
+  await page.getByRole('heading', { name: 'Topics', level: 1, exact: true }).waitFor()
   await helpFrom('Topics', { snapshot: () => page.locator('h1').textContent() })
   await click('Stats')
   await helpFrom('Stats', { snapshot: () => page.locator('h1').textContent() })
@@ -318,6 +319,7 @@ try {
   // 8. Conversations, a Conversation's page, and Watch: Help stops Play all instead of talking over it.
   await click('Home')
   await click('Conversations')
+  await page.locator('.conversations-page').waitFor()
   await helpFrom('Conversations', { snapshot: () => page.locator('.conversations-page').textContent() })
   await page.locator('.conversations-page').getByText(pharmacy.title, { exact: true }).click()
   await button('Play with hints').waitFor()
