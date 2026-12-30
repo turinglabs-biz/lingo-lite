@@ -1,0 +1,52 @@
+{
+ "id": "numbers-1-to-3",
+ "title": "Numbers 1 to 3",
+ "teach": [
+  { "expressionId": "sino-1", "why": "Il is 1. This Sino-Korean set is for exits, floors, room and bus numbers, prices and minutes." },
+  { "expressionId": "sino-2", "why": "I, said like “ee”, is 2." },
+  { "expressionId": "sino-3", "why": "Sam is 3." }
+ ],
+ "slots": {
+  "hear-1": { "kind": "listening", "target": "sino-1", "options": "text" },
+  "say-1": { "kind": "recall", "target": "sino-1", "options": "korean" },
+  "hear-2": { "kind": "listening", "target": "sino-2", "options": "text" },
+  "say-2": { "kind": "context", "target": "sino-2", "options": "korean" },
+  "read-3": { "kind": "recognition", "target": "sino-3", "options": "text" },
+  "say-3": { "kind": "recall", "target": "sino-3", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-1", "scene": "You ask which station exit leads to the museum and hear this.", "ask": "Which exit do you take?", "right": "1", "options": ["sino-1", "2", "3", "4"] },
+    { "slot": "say-2", "scene": "In a crowded lift, someone by the buttons waits for your floor. You’re going to floor 2.", "ask": "What number do you say?", "options": ["sino-1", "sino-2", "sino-3", "native-2"] },
+    { "slot": "read-3", "scene": "A sign by the stairs shows this for the floor with the food court.", "ask": "Which floor is it?", "right": "3", "options": ["1", "2", "sino-3", "4"] },
+    { "slot": "say-1", "scene": "A taxi driver asks which terminal you need. Your booking says Terminal 1.", "ask": "What number do you say?", "options": ["sino-3", "native-1", "sino-2", "sino-1"] },
+    { "slot": "hear-2", "scene": "You ask which platform your train uses and hear this.", "ask": "Which platform do you go to?", "right": "2", "options": ["sino-2", "1", "3", "5"] },
+    { "slot": "say-3", "scene": "The bus you want is number 3, and a helper asks which one you’re looking for.", "ask": "What number do you say?", "options": ["sino-2", "sino-3", "sino-1", "native-3"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "hear-2", "scene": "Lifts 1 to 4 stand in a row. You ask which reaches the roof and hear this.", "ask": "Which lift do you wait for?", "right": "Lift 2", "options": ["Lift 1", "sino-2", "Lift 3", "Lift 4"] },
+    { "slot": "say-3", "scene": "At a clinic desk you’re asked which floor you came from. It was floor 3.", "ask": "How do you say the number?", "options": ["sino-3", "sino-1", "native-3", "sino-2"] },
+    { "slot": "say-1", "scene": "A guard asks which gate is on your ticket. It shows gate 1.", "ask": "What do you answer?", "options": ["sino-2", "native-1", "sino-1", "sino-3"] },
+    { "slot": "read-3", "scene": "Your locker slip has this written on it for the locker row.", "ask": "Which row do you walk to?", "right": "Row 3", "options": ["Row 1", "Row 2", "Row 4", "sino-3"] },
+    { "slot": "hear-1", "scene": "Your bus leaves in 5 minutes. You ask how many minutes the walk to the stop takes and hear this.", "ask": "How many minutes will you have spare?", "right": "4", "options": ["sino-1", "3", "2", "1"] },
+    { "slot": "say-2", "scene": "You’re at the information desk and need to name exit 2 to check it’s the right one.", "ask": "What number do you say?", "options": ["native-2", "sino-2", "sino-3", "sino-1"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "say-2", "scene": "A delivery caller asks your building number. You’re staying in building 2.", "ask": "What do you tell them?", "options": ["sino-2", "sino-1", "native-2", "sino-3"] },
+    { "slot": "read-3", "scene": "Your map app shows the way in Korean, with this beside the bus stop.", "ask": "Which bus number is it?", "right": "3", "options": ["2", "sino-3", "1", "5"] },
+    { "slot": "hear-1", "scene": "You’re on floor 3. You ask where the café is and hear this as the floor.", "ask": "How many floors apart are you and the café?", "right": "2", "options": ["1", "4", "sino-1", "None"] },
+    { "slot": "say-3", "scene": "The hotel porter asks which floor your bags go to. Your key folder says floor 3.", "ask": "What number do you say?", "options": ["sino-1", "sino-2", "native-3", "sino-3"] },
+    { "slot": "hear-2", "scene": "A train leaves in 3 minutes. You ask when the airport coach leaves and hear this many minutes.", "ask": "Which leaves first?", "right": "The coach, by a minute", "options": ["sino-2", "The train, by a minute", "Both together", "The coach, by two minutes"] },
+    { "slot": "say-1", "scene": "A passer-by asks which subway line you want. You want line 1.", "ask": "What number do you say?", "options": ["sino-3", "sino-1", "sino-2", "native-1"] }
+   ]
+  }
+ ]
+}

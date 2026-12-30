@@ -17,6 +17,7 @@ import {
 } from '../domain/conversation.ts'
 import type { PlayMode } from '../domain/types.ts'
 import type { Progress } from '../progress/useProgress.ts'
+import { isQuiet, onQuietChange } from '../quiet.ts'
 
 /**
  * The Essentials Conversations, in Start Here order, with whether each is ready to play, and the way into one. Opened
@@ -45,7 +46,7 @@ export function ConversationsPage({
         conversation={open}
         progress={progress}
         onPlay={(mode) => onPlay(open, mode)}
-        onPrepare={() => onPrepare(prepareBatch(open, progress.practiceCatalog, progress.introduced, progress.ignored))}
+        onPrepare={() => onPrepare(prepareBatch(open, progress.practiceCatalog, progress.introduced))}
         onClose={() => onOpen(null)}
       />
     )
@@ -84,13 +85,13 @@ function ConversationList({ conversations, progress, onOpen }: { conversations: 
 }
 
 const statusOf = (c: Conversation, progress: Progress) =>
-  conversationStatus(progress.conversationCards.get(c.id), canPlay(c, progress.introduced, progress.ignored), progress.now)
+  conversationStatus(progress.conversationCards.get(c.id), canPlay(c, progress.introduced), progress.now)
 
 /** Where a Conversation stands: "Needs N new", Ready, Due, Played or Fluent. */
 function StatusLabel({ conversation, progress }: { conversation: Conversation; progress: Progress }) {
   const status = statusOf(conversation, progress)
   if (status === 'needs') {
-    const fresh = newExpressionsOf(conversation, progress.practiceCatalog, progress.introduced, progress.ignored).length
+    const fresh = newExpressionsOf(conversation, progress.practiceCatalog, progress.introduced).length
     return <span className="status-label">Needs {fresh} new</span>
   }
   const text = { ready: 'Ready', due: 'Due', played: 'Played', fluent: 'Fluent' }[status]
@@ -115,10 +116,10 @@ function ConversationPage({
   // Guided until the Conversation is in its schedule; then Free, with Guided still there for practice.
   const scheduled = progress.conversationCards.has(conversation.id)
   if (watching) return <ConversationWatch conversation={conversation} onClose={() => setWatching(false)} />
-  const used = expressionsOf(conversation).filter((id) => !progress.ignored.has(id))
-  const fresh = newExpressionsOf(conversation, progress.practiceCatalog, progress.introduced, progress.ignored)
-  const playable = canPlay(conversation, progress.introduced, progress.ignored)
-  const batch = prepareBatch(conversation, progress.practiceCatalog, progress.introduced, progress.ignored)
+  const used = expressionsOf(conversation)
+  const fresh = newExpressionsOf(conversation, progress.practiceCatalog, progress.introduced)
+  const playable = canPlay(conversation, progress.introduced)
+  const batch = prepareBatch(conversation, progress.practiceCatalog, progress.introduced)
   return (
     <div className="session conversation-page">
       <div className="session-head">
@@ -195,6 +196,8 @@ function ConversationWatch({ conversation, onClose }: { conversation: Conversati
   const stop = useRef(false)
   // Opening Help stops Play all after the current Clip, so Watch doesn't talk over Help. Play all starts it again.
   useEffect(() => onHelpOpen(() => { stop.current = true }), [])
+  // So does turning Quiet on. Pressing Play all in Quiet still plays: the learner asked for it.
+  useEffect(() => onQuietChange(() => { if (isQuiet()) stop.current = true }), [])
 
   async function playAll() {
     stop.current = false

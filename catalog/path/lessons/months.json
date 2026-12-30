@@ -1,0 +1,66 @@
+{
+ "id": "months",
+ "title": "Name the month",
+ "teach": [
+  { "expressionId": "month-7", "why": "Say the month’s number, then wol for month. This is seven and wol." },
+  { "expressionId": "month-6", "why": "Six loses its last sound before wol. Only two months change like this." },
+  { "expressionId": "month-10", "why": "Ten loses its last sound before wol. Only two months change like this." }
+ ],
+ "builds": ["month-8", "month-9", "month-12"],
+ "reasons": {
+  "month-8": "Eight, then wol.",
+  "month-9": "Nine, then wol.",
+  "month-12": "Twelve is ten and two. Then wol."
+ },
+ "slots": {
+  "recall-july": { "kind": "recall", "target": "month-7", "options": "korean" },
+  "hear-june": { "kind": "listening", "target": "month-6", "options": "text" },
+  "read-october": { "kind": "recognition", "target": "month-10", "options": "text" },
+  "recall-june": { "kind": "recall", "target": "month-6", "options": "korean" },
+  "hear-september": { "kind": "listening", "target": "month-9", "options": "text" },
+  "recall-october": { "kind": "recall", "target": "month-10", "options": "korean" },
+  "use-august": { "kind": "context", "target": "month-8", "options": "korean" },
+  "use-december": { "kind": "context", "target": "month-12", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "recall-july", "scene": "You’re telling a new friend your birthday month: July.", "ask": "How do you say it?", "options": ["sino-7", "month-7", "month-6", "month-8"] },
+    { "slot": "hear-june", "scene": "You ask a guide when the roses are at their best.", "ask": "Which month is it?", "right": "June", "options": ["July", "May", "month-6", "September"] },
+    { "slot": "use-december", "scene": "You’re planning a trip for Christmas, and the travel desk asks which month.", "ask": "What do you say?", "options": ["month-10", "sino-10", "month-8", "month-12"] },
+    { "slot": "recall-october", "scene": "Your course in Seoul starts in October.", "ask": "How do you say the month?", "options": ["month-10", "month-12", "sino-10", "month-6"] },
+    { "slot": "hear-september", "scene": "You ask when the film festival is.", "ask": "Which month is it?", "right": "September", "options": ["August", "October", "month-9", "June"] },
+    { "slot": "recall-june", "scene": "Your visa runs out in June.", "ask": "How do you say the month?", "options": ["sino-6", "month-6", "month-7", "month-9"] },
+    { "slot": "use-august", "scene": "You’ll be back in Korea the month after July. Your host asks when.", "ask": "What do you say?", "options": ["month-6", "month-9", "month-7", "month-8"] },
+    { "slot": "read-october", "scene": "This word is at the top of a wall calendar.", "ask": "Which month is showing?", "right": "October", "options": ["month-10", "November", "December", "April"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "hear-september", "scene": "You ask when a friend is moving to Busan. It’s the start of June now.", "ask": "How long until they move?", "right": "About three months", "options": ["About one month", "month-9", "About two months", "About six months"] },
+    { "slot": "recall-june", "scene": "You’re choosing between June and July for a hike, and June wins.", "ask": "How do you say the month you chose?", "options": ["month-7", "month-10", "month-6", "sino-6"] },
+    { "slot": "read-october", "scene": "Your train pass has this word on its last day.", "ask": "When does it run out?", "right": "In October", "options": ["In November", "In January", "In September", "month-10"] },
+    { "slot": "recall-july", "scene": "You were in Korea last July and want to say which month.", "ask": "How do you say it?", "options": ["month-7", "month-9", "sino-7", "month-6"] },
+    { "slot": "use-december", "scene": "Your lease ends in the last month of the year, and your landlord asks which one that is.", "ask": "What do you say?", "options": ["month-9", "month-12", "month-10", "sino-2"] },
+    { "slot": "use-august", "scene": "The sea is warm enough for you in August. A diving shop asks which month you want.", "ask": "What do you say?", "options": ["sino-8", "month-10", "month-8", "month-6"] },
+    { "slot": "hear-june", "scene": "The rainy season starts the month after the one you hear.", "ask": "When does the rain start?", "right": "In July", "options": ["In August", "In June", "In October", "month-6"] },
+    { "slot": "recall-october", "scene": "You’d like to come back for the autumn leaves in October.", "ask": "How do you say the month?", "options": ["month-10", "sino-10", "month-9", "month-12"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "recall-june", "scene": "You’re writing the date on a form with a clerk’s help. The month is June.", "ask": "How do you say it?", "options": ["month-10", "sino-6", "month-8", "month-6"] },
+    { "slot": "use-august", "scene": "You’re booking a campsite for the eighth month of the year, and the owner asks which month.", "ask": "What do you say?", "options": ["month-8", "month-12", "month-7", "sino-8"] },
+    { "slot": "recall-october", "scene": "Your sister lands in October, and you’re asking for a room for her.", "ask": "How do you say the month?", "options": ["month-6", "month-12", "month-10", "sino-10"] },
+    { "slot": "hear-june", "scene": "You’re free in May, June and July, and you hear the month a concert is on.", "ask": "Can you go?", "right": "Yes, it’s in June", "options": ["Yes, it’s in July", "month-6", "Yes, it’s in May", "No, it’s in September"] },
+    { "slot": "use-december", "scene": "You want to ski in the month just before January. The ski school asks when.", "ask": "What do you say?", "options": ["month-8", "month-10", "month-12", "sino-10"] },
+    { "slot": "read-october", "scene": "A poster shows this word. You go home at the end of September.", "ask": "Will you still be here for the event?", "right": "No, it’s the month after you leave", "options": ["month-10", "Yes, it’s in June", "Yes, it’s the month you leave", "No, it was in January"] },
+    { "slot": "recall-july", "scene": "You’re swapping holiday plans, and yours are for July.", "ask": "How do you say the month?", "options": ["month-6", "sino-7", "month-10", "month-7"] },
+    { "slot": "hear-september", "scene": "You ask when the pear harvest is. You can visit in April or in September.", "ask": "Which trip should you book?", "right": "The September one", "options": ["The April one", "month-9", "Neither, it’s in July", "Neither, it’s in November"] }
+   ]
+  }
+ ]
+}

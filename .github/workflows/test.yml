@@ -103,8 +103,16 @@ jobs:
             node "scripts/${suite}-browser.mjs"
           done
 
-      - name: Check optional pack and train preview builds in Chromium
+      - name: Check optional packs in Chromium
         run: |
           npm run build:packs
           node scripts/packs-browser.mjs
-          npm run test:train:browser
+
+      - name: Check the relaunch, its recovery build and the lessons in Chromium
+        run: |
+          npm run build:recovery
+          node scripts/relaunch-browser.mjs chromium
+          node scripts/loop-browser.mjs --relaunch chromium
+
+      - name: Check the train preview build in Chromium
+        run: npm run test:train:browser

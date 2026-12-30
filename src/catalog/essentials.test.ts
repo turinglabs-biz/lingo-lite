@@ -161,7 +161,7 @@ it('holds only everyday assistance in Help: no withheld line, no Heard line, no 
     expect(html, id).not.toContain(`>${expressionById.get(id)!.hangul}<`)
     expect(html, id).not.toContain(`>${english(id).replace(/'/g, '&#x27;')}<`)
   }
-  // Help shows and plays; it never puts a phrase in Focus, Ignores it or starts an Echo.
+  // Help shows and plays; it never puts a phrase in Focus or starts an Echo.
   expect(html).not.toMatch(/Put in Focus|Ignore \(|ignore-toggle|focus-pin|echo/i)
   // Named by aria-label, so it keeps its name while a show card replaces the heading.
   expect(html).toContain('aria-label="Help"')

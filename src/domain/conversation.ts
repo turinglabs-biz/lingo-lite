@@ -71,13 +71,12 @@ export interface Candidate {
  * Replies when there are two: the first the learner has met, and one other at random (met ones preferred), so every
  * branch can come up, each leading its own way. The rest are the authored distractors, then
  * other ordinary Expressions of the Conversation's Topic. Never an accepted Reply presented as wrong, never a Heard
- * Expression (the learner never says one), never an Ignored one.
+ * Expression (the learner never says one).
  */
 export function replyOptions(
   turn: Extract<Turn, { kind: 'reply' }>,
   topic: string,
   candidates: Candidate[],
-  ignored: Set<string>,
   random = Math.random,
   count = 4,
   mode: PlayMode = 'guided',
@@ -85,14 +84,13 @@ export function replyOptions(
 ): string[] {
   const accepted = new Set(turn.accepted.map((a) => a.expressionId))
   const byId = new Map(candidates.map((c) => [c.id, c]))
-  const usable = (id: string) => !accepted.has(id) && !ignored.has(id) && !byId.get(id)?.heard
-  const open = turn.accepted.map((a) => a.expressionId).filter((id) => !ignored.has(id))
-  const intended = open[0] ?? turn.accepted[0].expressionId
+  const usable = (id: string) => !accepted.has(id) && !byId.get(id)?.heard
+  const open = turn.accepted.map((a) => a.expressionId)
   const met = open.filter((id) => introduced.has(id))
   const ordered = [...met, ...open.filter((id) => !introduced.has(id))]
   const others = ordered.slice(1).filter((id) => met.length < 2 || met.includes(id))
   const right =
-    mode === 'guided' || ordered.length < 2 ? [ordered[0] ?? intended] : [ordered[0], others[Math.floor(random() * others.length)] ?? ordered[1]]
+    mode === 'guided' || ordered.length < 2 ? [ordered[0]] : [ordered[0], others[Math.floor(random() * others.length)] ?? ordered[1]]
   const wrong: string[] = []
   for (const id of shuffle((turn.distractors ?? []).filter(usable), random)) if (wrong.length < count - right.length) wrong.push(id)
   const fill = shuffle(
@@ -235,37 +233,32 @@ export function validateConversation(c: Conversation, expressions: Map<string, {
 const replyTurns = (c: Conversation) => Object.values(c.turns).filter((t): t is Extract<Turn, { kind: 'reply' }> => t.kind === 'reply')
 
 /**
- * Whether the learner can play: every Reply Turn has at least one introduced, non-Ignored accepted Reply, so they're
- * never asked to say something they've never seen. A Turn whose accepted Replies are all Ignored doesn't count (it is
- * played as in Watch: shown, not asked).
+ * Whether the learner can play: every Reply Turn has at least one introduced accepted Reply, so they're never asked to
+ * say something they've never seen.
  */
-export function canPlay(c: Conversation, introduced: Set<string>, ignored: Set<string>): boolean {
+export function canPlay(c: Conversation, introduced: Set<string>): boolean {
   // Essentials are taught by their Start Here unit and Watch, which schedule nothing; playing needs no Learn session.
   if (c.essentials) return true
-  return replyTurns(c).every((t) => {
-    const usable = t.accepted.filter((a) => !ignored.has(a.expressionId))
-    return usable.length === 0 || usable.some((a) => introduced.has(a.expressionId))
-  })
+  return replyTurns(c).every((t) => t.accepted.some((a) => introduced.has(a.expressionId)))
 }
 
-/** The Conversation's Expressions the learner hasn't met yet (Ignored ones left out), in Catalog order. */
-export function newExpressionsOf(c: Conversation, ordered: { id: string }[], introduced: Set<string>, ignored: Set<string>): string[] {
+/** The Conversation's Expressions the learner hasn't met yet, in Catalog order. */
+export function newExpressionsOf(c: Conversation, ordered: { id: string }[], introduced: Set<string>): string[] {
   const used = new Set(expressionsOf(c))
-  return ordered.map((e) => e.id).filter((id) => used.has(id) && !introduced.has(id) && !ignored.has(id))
+  return ordered.map((e) => e.id).filter((id) => used.has(id) && !introduced.has(id))
 }
 
 /**
- * Prepare: up to `size` of the Conversation's not-yet-introduced, non-Ignored Expressions for a Learn session. First
- * the Replies Play needs (each Reply Turn's first usable accepted Reply, when none is introduced yet), then the rest
- * (Heard Expressions, other accepted Replies), each group in Catalog order.
+ * Prepare: up to `size` of the Conversation's not-yet-introduced Expressions for a Learn session. First the Replies
+ * Play needs (each Reply Turn's first accepted Reply, when none is introduced yet), then the rest (Heard Expressions,
+ * other accepted Replies), each group in Catalog order.
  */
-export function prepareBatch(c: Conversation, ordered: { id: string }[], introduced: Set<string>, ignored: Set<string>, size = 15): string[] {
+export function prepareBatch(c: Conversation, ordered: { id: string }[], introduced: Set<string>, size = 15): string[] {
   const needed = new Set<string>()
   for (const t of replyTurns(c)) {
-    const usable = t.accepted.filter((a) => !ignored.has(a.expressionId))
-    if (usable.length && !usable.some((a) => introduced.has(a.expressionId))) needed.add(usable[0].expressionId)
+    if (!t.accepted.some((a) => introduced.has(a.expressionId))) needed.add(t.accepted[0].expressionId)
   }
-  const fresh = newExpressionsOf(c, ordered, introduced, ignored)
+  const fresh = newExpressionsOf(c, ordered, introduced)
   return [...fresh.filter((id) => needed.has(id)), ...fresh.filter((id) => !needed.has(id))].slice(0, size)
 }
 

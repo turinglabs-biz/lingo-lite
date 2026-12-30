@@ -1,5 +1,9 @@
+import { checkPath } from '../path/check.ts'
+import { PREVIEW, stored } from '../preview.ts'
 import type { InstallState, PackContent, PackDescriptor, PackManifest } from './types.ts'
 import { validatePack } from './validate.ts'
+
+const fixture = typeof __R12_ENABLED__ !== 'undefined' && __R12_ENABLED__
 
 // Per-pack download and cache boundary (spec: Fresh start, persistence and downloads). Each pack version gets its own
 // Cache Storage cache. A pack is reported ready offline only after every file arrived, matched its manifest byte for
@@ -21,10 +25,11 @@ export interface InstallDeps {
   base: string
 }
 
-export const cacheName = (id: string, version: string) => `lingo-lite-pack-${id}-${version}`
+/** The preview's caches keep this prefix, because public/pack-sw.js serves packs by it, but never share a name. */
+export const cacheName = (id: string, version: string) => `lingo-lite-pack-${PREVIEW && !fixture ? 'preview.' : ''}${id}-${version}`
 export const packFileUrl = (base: string, id: string, version: string, path: string) => new URL(`packs/${id}/${version}/${path}`, base).href
 
-const INSTALLS = 'lingo-lite.packs'
+const INSTALLS = stored('lingo-lite.packs')
 
 /** Install states in localStorage, shared by every tab of the app. */
 export function localStore(): InstallStore {
@@ -136,7 +141,7 @@ export async function installPack(desc: PackDescriptor, deps: InstallDeps): Prom
     }
     // The pack's own checks, on what is now on the device.
     const content: PackContent = await (await cache.match(packFileUrl(deps.base, desc.id, manifest.version, 'content.json')))!.json()
-    const problems = validatePack(content, manifest)
+    const problems = [...validatePack(content, manifest), ...(__LEARNING_LOOP__ ? checkPath(content) : [])]
     if (problems.length) throw new PackError(`The pack failed its check: ${problems[0]}`)
     await cache.put(packFileUrl(deps.base, desc.id, manifest.version, 'manifest.json'), new Response(JSON.stringify(manifest)))
     deps.store.set(desc.id, { state: 'ready', version: manifest.version, bytes })

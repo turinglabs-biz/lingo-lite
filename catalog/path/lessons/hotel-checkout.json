@@ -1,0 +1,64 @@
+{
+ "id": "hotel-checkout",
+ "title": "Leave your luggage, check out",
+ "teach": [
+  { "expressionId": "keep-luggage", "why": "Jim is luggage. Ma-ta ju-se-yo asks them to look after it." },
+  { "expressionId": "checkout-time", "why": "Myeot ssi asks what time. Use it to learn when you must leave the room." },
+  { "expressionId": "checkout-heard", "why": "Yeol-han si is eleven o’clock." }
+ ],
+ "reasons": {
+  "here-you-are": "Say this as you hand something over.",
+  "goodbye-staying": "You’re leaving and they’re staying, so wish them a good stay with ge-se-yo."
+ },
+ "slots": {
+  "recall-bags": { "kind": "recall", "target": "keep-luggage", "options": "korean" },
+  "use-bags": { "kind": "context", "target": "keep-luggage", "options": "korean" },
+  "recall-time": { "kind": "recall", "target": "checkout-time", "options": "korean" },
+  "use-time": { "kind": "context", "target": "checkout-time", "options": "korean" },
+  "hear-time": { "kind": "listening", "target": "checkout-heard", "options": "text" },
+  "plan-time": { "kind": "listening", "target": "checkout-heard", "options": "text" },
+  "give-back": { "kind": "recall", "target": "here-you-are", "options": "korean" },
+  "leave": { "kind": "context", "target": "goodbye-staying", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "recall-bags", "scene": "You’ve given up your room, but your flight is tonight and your case is heavy.", "ask": "What do you ask at the desk?", "options": ["keep-luggage", "checkout-time", "water-please", "card-ok"] },
+    { "slot": "recall-time", "scene": "You’d like a lie-in tomorrow and need to know when the room must be empty.", "ask": "What do you ask?", "options": ["what-time-close", "checkout-time", "keep-luggage", "how-long"] },
+    { "slot": "hear-time", "scene": "You’ve asked about leaving tomorrow, and the receptionist says this.", "ask": "What time is check-out?", "right": "11 o’clock", "options": ["1 o’clock", "10 o’clock", "checkout-heard", "12 o’clock"] },
+    { "slot": "use-bags", "scene": "Your bus isn’t until evening, and you don’t want to drag two bags round town.", "ask": "What do you ask the hotel desk?", "options": ["how-much", "bathroom-where", "checkout-time", "keep-luggage"] },
+    { "slot": "give-back", "scene": "You’re settling up and placing your key card in the clerk’s hand.", "ask": "What do you say?", "options": ["here-you-are", "how-much", "water-please", "checkout-time"] },
+    { "slot": "plan-time", "scene": "You’d like a long walk and to check out at noon. At the desk, you hear this.", "ask": "Does your plan work?", "right": "No, noon is an hour too late", "options": ["Yes, with an hour to spare", "checkout-heard", "Yes, noon is just in time", "No, noon is three hours too late"] },
+    { "slot": "use-time", "scene": "You’re collecting your key, and you’d like to keep the room as late as you can tomorrow.", "ask": "What do you ask?", "options": ["what-time-open", "keep-luggage", "checkout-time", "how-long"] },
+    { "slot": "leave", "scene": "Your bill is paid and you’re heading out of the door. The clerk stays at the desk.", "ask": "What do you say?", "options": ["hello", "goodbye-leaving", "sorry", "goodbye-staying"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "use-time", "scene": "Your friend wants to eat out tomorrow before packing. You go to the desk to find the deadline.", "ask": "What do you ask?", "options": ["how-much", "what-time-close", "checkout-time", "keep-luggage"] },
+    { "slot": "hear-time", "scene": "It’s nine in the morning, you’re still in bed, and reception tells you this.", "ask": "How long do you have left?", "right": "Two hours", "options": ["checkout-heard", "One hour", "Three hours", "Half an hour"] },
+    { "slot": "use-bags", "scene": "The lockers at your guesthouse are all full, and you want to sightsee without your rucksack.", "ask": "What do you ask the owner?", "options": ["keep-luggage", "how-much", "checkout-time", "bathroom-where"] },
+    { "slot": "give-back", "scene": "The clerk needs your key card back, and you’ve just fished it out of your pocket.", "ask": "What do you say as you offer it?", "options": ["how-long", "here-you-are", "once-more", "bathroom-where"] },
+    { "slot": "plan-time", "scene": "Your morning tour gets back at ten. Before booking it, you hear this at the desk.", "ask": "Can you check out after the tour?", "right": "Yes, with an hour to spare", "options": ["No, you’d be an hour late", "Yes, with two hours to spare", "checkout-heard", "Yes, but with no time at all"] },
+    { "slot": "leave", "scene": "You wheel your suitcase to the exit and turn to the guesthouse owner, who isn’t going anywhere.", "ask": "How do you take your leave?", "options": ["goodbye-leaving", "sorry", "hello", "goodbye-staying"] },
+    { "slot": "recall-bags", "scene": "You’ve arrived before your room is ready and want to explore with empty hands.", "ask": "What do you ask?", "options": ["card-ok", "checkout-time", "water-please", "keep-luggage"] },
+    { "slot": "recall-time", "scene": "You’re planning your last morning and aren’t sure how late the room is yours.", "ask": "What do you ask reception?", "options": ["keep-luggage", "checkout-time", "how-long", "what-time-open"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "give-back", "scene": "The porter wants your luggage ticket before fetching your case, so you hold it out.", "ask": "What do you say?", "options": ["how-much", "here-you-are", "water-please", "bathroom-where"] },
+    { "slot": "use-bags", "scene": "You’ve paid your hotel bill and want to collect your suitcase after lunch.", "ask": "What do you ask first?", "options": ["how-much", "checkout-time", "keep-luggage", "bathroom-where"] },
+    { "slot": "hear-time", "scene": "You need half an hour to pack, and you’ve just been told this.", "ask": "When is the latest you can start packing?", "right": "At 10:30", "options": ["At 9:30", "At 11:30", "At 12:30", "checkout-heard"] },
+    { "slot": "recall-time", "scene": "While checking in, you want to find out the hour you have to hand the room back.", "ask": "What do you ask?", "options": ["checkout-time", "what-time-close", "keep-luggage", "how-long"] },
+    { "slot": "leave", "scene": "The taxi is outside. You thank the clerk, pick up your bags and walk to the door.", "ask": "What do you say on the way out?", "options": ["hello", "goodbye-staying", "goodbye-leaving", "sorry"] },
+    { "slot": "plan-time", "scene": "Your train goes at half past twelve and the station is an hour away. You hear this.", "ask": "Can you stay until check-out?", "right": "Yes, you’d arrive half an hour early", "options": ["No, you’d miss it by half an hour", "Yes, you’d arrive as it leaves", "checkout-heard", "No, check-out is after your train"] },
+    { "slot": "recall-bags", "scene": "You have a museum visit this afternoon, and your big bag would be in the way.", "ask": "What do you ask at your hotel?", "options": ["water-please", "card-ok", "checkout-time", "keep-luggage"] },
+    { "slot": "use-time", "scene": "There’s no notice in your room about when to leave, so you go downstairs.", "ask": "What do you ask?", "options": ["checkout-time", "keep-luggage", "what-time-open", "how-much"] }
+   ]
+  }
+ ]
+}

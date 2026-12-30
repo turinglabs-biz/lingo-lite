@@ -1,0 +1,64 @@
+{
+ "id": "hotel-reservation",
+ "title": "Show your reservation",
+ "teach": [
+  { "expressionId": "have-reservation", "why": "Ye-yak is a booking. Say this at the desk so they can look yours up." },
+  { "expressionId": "reservation-heard", "why": "Staff are asking whether you’ve booked. It starts with the same word for a booking." },
+  { "expressionId": "passport-heard", "why": "Yeo-kkwon is a passport. They’re asking to see yours." }
+ ],
+ "reasons": {
+  "slowly-please": "This asks them to speak more slowly.",
+  "bathroom-where": "Hwa-jang-sil is the bathroom, and eo-di-e-yo asks where it is."
+ },
+ "slots": {
+  "hear-booking": { "kind": "listening", "target": "reservation-heard", "options": "text" },
+  "act-booking": { "kind": "listening", "target": "reservation-heard", "options": "text" },
+  "reply-booking": { "kind": "context", "target": "have-reservation", "options": "korean", "cue": "reservation-heard" },
+  "recall-booking": { "kind": "recall", "target": "have-reservation", "options": "korean" },
+  "hear-passport": { "kind": "listening", "target": "passport-heard", "options": "text" },
+  "act-passport": { "kind": "listening", "target": "passport-heard", "options": "text" },
+  "slow-down": { "kind": "context", "target": "slowly-please", "options": "korean", "cue": "passport-heard" },
+  "find-bathroom": { "kind": "recall", "target": "bathroom-where", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-booking", "scene": "You walk up to a hotel front desk with your bags and hear this.", "ask": "What do they want to know?", "right": "Whether you’ve booked", "options": ["Whether you’ve eaten", "reservation-heard", "How many nights you want", "Whether you’ve paid"] },
+    { "slot": "reply-booking", "scene": "Your room has been booked for weeks, and you’ve just reached the desk.", "ask": "What do you answer?", "options": ["have-reservation", "card-ok", "goodbye-staying", "sorry"] },
+    { "slot": "hear-passport", "scene": "The clerk has found your name on the screen and now says this.", "ask": "What do they want to see?", "right": "Your passport", "options": ["Your booking email", "Your bank card", "passport-heard", "Your room key"] },
+    { "slot": "find-bathroom", "scene": "You’re in the hotel lobby after a long journey and badly need the toilet.", "ask": "What do you ask?", "options": ["how-much", "water-please", "card-ok", "bathroom-where"] },
+    { "slot": "act-booking", "scene": "You booked a room online last week. At the desk, you hear this.", "ask": "Which reply would be true?", "right": "“Yes, I’ve booked”", "options": ["reservation-heard", "“No, I haven’t booked”", "“I’m checking out”", "“Two people, please”"] },
+    { "slot": "slow-down", "scene": "The clerk rattles this off much too fast for you to follow.", "ask": "What do you ask them?", "options": ["have-reservation", "thank-you", "slowly-please", "card-ok"] },
+    { "slot": "recall-booking", "scene": "You’re at the hotel counter and want them to look you up on their system.", "ask": "What do you tell them?", "options": ["card-ok", "have-reservation", "how-much", "goodbye-staying"] },
+    { "slot": "act-passport", "scene": "Your passport is zipped inside your suitcase when you hear this.", "ask": "What do you need to do?", "right": "Open your suitcase", "options": ["Go to a cash machine", "Show your booking email", "Hand back your key", "passport-heard"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "recall-booking", "scene": "A packed restaurant is turning people away, but you booked a table this morning.", "ask": "What do you tell the staff?", "options": ["how-much", "water-please", "have-reservation", "card-ok"] },
+    { "slot": "hear-passport", "scene": "You’ve given your name at a guesthouse, and the owner says this.", "ask": "Which thing should you get out?", "right": "The passport in your bag", "options": ["passport-heard", "The card in your wallet", "The map in your pocket", "The ticket on your phone"] },
+    { "slot": "act-booking", "scene": "You’ve turned up at a small hotel without booking. At the desk you hear this.", "ask": "What should your answer be?", "right": "“No. Is there a room free?”", "options": ["“Yes, I booked online”", "reservation-heard", "“Yes, here’s my key”", "“No bag, thanks”"] },
+    { "slot": "find-bathroom", "scene": "You’d like to wash your hands before you sit down with the hotel paperwork.", "ask": "What do you ask?", "options": ["bathroom-where", "card-ok", "water-please", "how-much"] },
+    { "slot": "reply-booking", "scene": "The booking email is open on your phone as the receptionist greets you.", "ask": "What do you say in reply?", "options": ["how-much", "goodbye-leaving", "to-this-address", "have-reservation"] },
+    { "slot": "slow-down", "scene": "The words run together before you can pick them apart. You want a gentler pace.", "ask": "What do you say?", "options": ["goodbye-staying", "slowly-please", "how-much", "to-go"] },
+    { "slot": "hear-booking", "scene": "A guesthouse owner opens the door and asks you this.", "ask": "What are they checking?", "right": "That you booked a stay", "options": ["That you have your key", "That you have cash", "reservation-heard", "That you’ve checked out"] },
+    { "slot": "act-passport", "scene": "Your friend is carrying both passports, and you hear this at the desk.", "ask": "What should you do?", "right": "Call your friend over", "options": ["Give your phone number", "Pay for both of you", "Ask your friend for the key", "passport-heard"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "reply-booking", "scene": "You’re standing at reception in the hotel you chose and reserved from home.", "ask": "How do you answer?", "options": ["goodbye-staying", "pay-cash", "have-reservation", "eat-here"] },
+    { "slot": "act-passport", "scene": "You have your phone, wallet and passport in your hands when you hear this.", "ask": "Which one should you hand over?", "right": "The passport", "options": ["passport-heard", "The phone", "The wallet", "None, just sign"] },
+    { "slot": "find-bathroom", "scene": "Your friend is dealing with check-in, and you slip away to look for the toilet.", "ask": "What do you ask a member of staff?", "options": ["water-please", "bathroom-where", "how-long", "card-ok"] },
+    { "slot": "hear-booking", "scene": "At a hotel counter, someone looks up from the screen and says this.", "ask": "What is the question about?", "right": "A booking", "options": ["Your luggage", "Your room key", "Breakfast", "reservation-heard"] },
+    { "slot": "slow-down", "scene": "You’re jet-lagged, and this comes out far quicker than you can take in.", "ask": "What do you ask for?", "options": ["slowly-please", "goodbye-leaving", "card-ok", "thank-you"] },
+    { "slot": "recall-booking", "scene": "The clerk starts checking for spare rooms, but one is already being held for you.", "ask": "How do you let them know?", "options": ["how-much", "pay-cash", "goodbye-leaving", "have-reservation"] },
+    { "slot": "hear-passport", "scene": "Halfway through checking in, you hear this across the counter.", "ask": "What are you being asked for?", "right": "A look at your passport", "options": ["Your signature", "passport-heard", "Payment for the room", "Your phone number"] },
+    { "slot": "act-booking", "scene": "Your friend made the booking, and you’re the one who gets asked this.", "ask": "What should you tell them?", "right": "“My friend booked it”", "options": ["“My friend has checked out”", "“We haven’t booked”", "reservation-heard", "“My friend has my bag”"] }
+   ]
+  }
+ ]
+}

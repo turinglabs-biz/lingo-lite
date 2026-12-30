@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { activePackId, KOREAN } from './active.ts'
 import { download, downloadablePacks, selectPack } from './registry.ts'
 import type { InstallState } from './types.ts'
-import { useInstallStates } from './useSharedStats.ts'
+import { useInstallStates } from './useInstallStates.ts'
 
 // Language in Settings. What is installed and ready offline is shown on its own line, apart from which language is in
 // use; a pack can be chosen only once its download has passed its checks. Korean is built in and needs no download,

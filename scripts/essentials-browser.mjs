@@ -8,7 +8,7 @@
 // - Conversations lists the six Essentials and nothing else; no original script is listed.
 // - Stored Progress for omitted Expressions and a retired script's schedule is kept untouched, but never due, in Focus,
 //   counted or listed.
-// - A fresh Learn session introduces the course in order: Say these first comes first.
+// - The path starts with Hello, and a Topic's Learn session introduces its part of the course in order.
 // Run after npm run build (npm run test:essentials:browser does both).
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
@@ -16,8 +16,11 @@ import { preview } from 'vite'
 import { conversations, essentials } from '../catalog/conversations.ts'
 import { expressionById } from '../src/catalog/index.ts'
 import { koreanCourse, learnCatalog } from '../src/catalog/inventory.ts'
-import { BATCH_SIZE } from '../src/domain/progress.ts'
 import { newConversationCard, newDirectionCard } from '../src/domain/scheduler.ts'
+// Before lesson.ts, which reads them once: the Start Here lines the build puts into the app.
+import './start-here-terms.ts'
+import { firstLesson } from '../src/path/lesson.ts'
+import { readAll } from './relaunch-scenarios.mjs'
 
 const shop = essentials.find(c => c.id === 'ko-shop-pay')
 const train = essentials.find(c => c.id === 'ko-train-exit')
@@ -74,22 +77,14 @@ try {
     await hear(button('Play', scope), id + '.mp3')
     await hear(button('Play slowly', scope), id + '.slow.mp3')
   }
-  const stored = () => page.evaluate(async () => {
-    const db = await new Promise((resolve, reject) => {
-      const r = indexedDB.open('lingo-lite')
-      r.onsuccess = () => resolve(r.result)
-      r.onerror = () => reject(r.error)
-    })
-    const out = {}
-    for (const name of db.objectStoreNames) {
-      out[name] = await new Promise(resolve => {
-        const r = db.transaction(name).objectStore(name).getAll()
-        r.onsuccess = () => resolve(r.result)
-      })
-    }
-    db.close()
-    return out
-  })
+  /** The Progress of every screen but the path's lessons, whose own tables are still empty (`path`). */
+  const stored = async ({ path = [] } = {}) => {
+    const all = await page.evaluate(readAll)
+    for (const name of ['runs', 'responses', 'finishes', 'introductions']) assert.deepEqual(all['lingo-lite-loop.ko'].stores[name], [], `the path has no ${name}`)
+    assert.deepEqual(all['lingo-lite-loop.ko'].stores.cards, path)
+    assert.deepEqual(all['lingo-lite-loop'].stores.days, [], 'no practised day')
+    return all['lingo-lite-manual'].stores
+  }
   // Stored Progress seeded in step 3: omitted Expressions and a retired script, as an older install could hold them.
   const past = Date.now() - 3 * 86_400_000
   const learnedCard = id => ({ ...newDirectionCard(id, 'speak', past), stability: 30, learnedAt: past, due: past })
@@ -100,10 +95,6 @@ try {
     conversationCards: [{ ...newConversationCard('convenience-store', past), due: past }],
   }
   const isSeeded = (name, row) => (seeded[name] ?? []).some(s => JSON.stringify(s) === JSON.stringify(row))
-  async function seededKept() {
-    const db = await stored()
-    for (const [name, rows] of Object.entries(seeded)) for (const row of rows) assert.ok(db[name].some(r => JSON.stringify(r) === JSON.stringify(row)), 'kept untouched in ' + name)
-  }
   /** Nothing but Conversation practice was written, apart from the untouched seeded rows. */
   async function nothingLearned() {
     const db = await stored()
@@ -115,10 +106,17 @@ try {
     assert.ok(db.answers.every(a => a.kind === 'reply' || a.kind === 'catch'), 'only Conversation answers')
     return db
   }
-  const tile = label => page.locator('.home-stats div', { hasText: label }).locator('b').textContent()
   async function home() {
     await click('Home')
-    await button('Start Here · Say these first').waitFor()
+    await button('Continue').waitFor()
+  }
+  /** Topics count the course, all of it and nothing else, and nothing in it is introduced or Learned. */
+  async function untouchedCourse() {
+    await click('Topics')
+    await page.locator('li.row.topic').first().waitFor()
+    const counts = (await page.locator('li.row.topic .muted').allTextContents()).map(text => /^0\/(\d+) introduced · 0 Learned$/.exec(text.trim()))
+    assert.ok(counts.every(Boolean), 'nothing is introduced or Learned')
+    assert.equal(counts.reduce((sum, m) => sum + Number(m[1]), 0), learnCatalog.length, 'the whole course and nothing else')
   }
 
   // 1. The landing page: the course's count, and no omitted phrase on its board.
@@ -137,8 +135,7 @@ try {
   for (const id of OMITTED) assert.ok(!landing.includes(expressionById.get(id).romanization), 'not on the landing page: ' + id)
   await page.getByRole('link', { name: 'Start learning', exact: true }).click()
   await home()
-  assert.equal(await tile('Batches'), `0/${Math.ceil(learnCatalog.length / BATCH_SIZE)}`)
-  assert.equal(await tile('Learned'), '0')
+  await untouchedCourse()
 
   // 2. Lookup with zero lessons: station, exit and card payment cards at both speeds; "cash only" is listen only.
   await click('Phrasebook')
@@ -366,57 +363,70 @@ try {
   db = await nothingLearned()
   assert.deepEqual(db.foundations, [{ id: 'shop' }, { id: 'train' }])
   await home()
-  assert.equal(await tile('Learned'), '0')
+  await untouchedCourse()
 
-  // 7. Seed stored Progress for omitted Expressions and a retired script; kept untouched, never surfaced.
-  await page.evaluate(async rows => {
-    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('lingo-lite'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
-    const tx = db.transaction(Object.keys(rows), 'readwrite')
-    for (const [name, list] of Object.entries(rows)) for (const row of list) tx.objectStore(name).put(row)
-    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error) })
-    db.close()
-  }, seeded)
+  // 7. Seed stored Progress for omitted Expressions and a retired script; kept untouched, never surfaced. The cards are
+  // also put among the path's own, which are the ones its reviews come from.
+  await page.evaluate(async writes => {
+    for (const [name, rows] of writes) {
+      const db = await new Promise((resolve, reject) => { const r = indexedDB.open(name); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
+      const tx = db.transaction(Object.keys(rows), 'readwrite')
+      for (const [store, list] of Object.entries(rows)) for (const row of list) tx.objectStore(store).put(row)
+      await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error) })
+      db.close()
+    }
+  }, [['lingo-lite-manual', seeded], ['lingo-lite-loop.ko', { cards: seeded.cards }]])
   await page.reload()
   await home()
-  assert.equal(await tile('reviews due'), '0', 'an omitted card is never due')
-  assert.equal(await tile('Learned'), '0', 'an omitted Learned card is never counted')
-  await button(/^Continue · learn 15 new$/).waitFor()
-  await button('Focus · 0 Expressions').waitFor()
-  assert.equal(await button('Conversations').count(), 1, 'a retired script is never due')
-  await click('Focus · 0 Expressions')
-  await visible('Nothing in Focus yet.')
-  await click('Back to Home')
+  await page.getByText(`Next up: ${firstLesson.title}.`, { exact: true }).waitFor()
+  assert.equal(await page.getByText(/reviews? (is|are) due/).count(), 0, 'an omitted card is never due')
+  assert.equal(await button(/^(Review due|Practise learned) phrases$/).count(), 0, 'nor offered as extra practice')
+  assert.equal(await button('Practise Focus phrases').count(), 0, 'nor in Focus')
+  await untouchedCourse()
+  await home()
   await click('Conversations')
   const list = await page.locator('.conversations-page').textContent()
   assert.ok(!list.includes('Convenience store') && !list.includes('Due'), 'the retired script is not listed or due')
   await click('Back to Home')
   await click('Stats')
-  await page.locator('.stat-grid div', { hasText: 'phrases learned' }).getByText('0', { exact: true }).waitFor()
-  await page.getByText(`0 of ${learnCatalog.length} introduced · 0 Learned`).waitFor()
+  assert.match(await page.locator('.calendar-facts').innerText(), /Current streak\s+0 days\s+Longest streak\s+0 days/)
+  await click('Topics')
+  await page.locator('li.row.topic').first().waitFor()
   assert.equal(await page.getByText('Small talk', { exact: true }).count(), 0)
-  db = await stored()
+  const omittedCards = [...seeded.cards].sort((a, b) => a.key.localeCompare(b.key))
+  db = await stored({ path: omittedCards })
   for (const [name, rows] of Object.entries(seeded)) for (const row of rows) assert.ok(db[name].some(r => JSON.stringify(r) === JSON.stringify(row)), 'kept untouched in ' + name)
 
-  // 8. A fresh Learn session introduces the course in order: Say these first comes first.
-  await home()
-  await click('Continue · learn 15 new')
-  for (let i = 0; i < 5; i++) {
-    await page.locator('.session-body').getByText(hangul(koreanCourse[i]), { exact: true }).first().waitFor()
+  // 8. A Topic's Learn session introduces its part of the course in order: Say these first comes first.
+  assert.deepEqual(koreanCourse.slice(0, 5), ['hello', 'thank-you', 'excuse-me-attention', 'help-me-please', 'once-more'])
+  const greetings = koreanCourse.filter(id => expressionById.get(id).topic === 'greetings').slice(0, 5)
+  assert.deepEqual(greetings.slice(0, 2), ['hello', 'thank-you'])
+  await page.locator('li.row.topic', { hasText: 'Greetings & courtesy' }).locator('.topic-learn').click()
+  for (const id of greetings) {
+    await page.locator('.session-body').getByText(hangul(id), { exact: true }).first().waitFor()
     await click('Next')
   }
   await click('End session')
-  await button('Start Here · Say these first').waitFor()
-  db = await stored()
+  await page.locator('li.row.topic').first().waitFor()
+  db = await stored({ path: omittedCards })
   const fresh = db.introductions.map(i => i.expressionId).filter(id => !seeded.introductions.some(s => s.expressionId === id))
-  assert.deepEqual(fresh.sort(), koreanCourse.slice(0, 5).sort())
-  assert.deepEqual(koreanCourse.slice(0, 5), ['hello', 'thank-you', 'excuse-me-attention', 'help-me-please', 'once-more'])
+  assert.deepEqual(fresh.sort(), [...greetings].sort())
+
+  // The path's first lesson: the greeting first, then its two other phrases.
+  assert.deepEqual(firstLesson.teach.map(t => t.expressionId), ['hello', 'help-me-please', 'thank-you'])
+  await home()
+  await click('Continue')
+  for (const { expressionId } of firstLesson.teach) {
+    await page.getByRole('heading', { name: english(expressionId), exact: true }).waitFor()
+    await click('Next')
+  }
 
   assert.deepEqual(errors, [])
   assert.deepEqual(outside, [])
   console.log('Essentials browser checks passed (online, loopback only): course-only landing and lookup at both speeds; ' +
     'shop and train units opened directly, Watch, Free (alternative), Guided (opposite wrong) with every Repair and Help, unit checks; ' +
     'six Essentials listed and no original script; omitted and retired stored records kept but never due, focused, counted or listed; ' +
-    'fresh Learn starts with Say these first')
+    'the path and a fresh Learn session start with Hello')
 } finally {
   await browser?.close()
   await server.close()

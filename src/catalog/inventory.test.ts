@@ -47,7 +47,7 @@ const numbersOf = (ids: string[]) => ids.filter((id) => expressionById.get(id)!.
 
 function fresh(over: Partial<StoredProgress> = {}): StoredProgress {
   return {
-    introductions: [], cards: [], answers: [], sessions: [], stars: [], focus: [], ignored: [], conversationCards: [], foundations: [],
+    introductions: [], cards: [], answers: [], sessions: [], stars: [], focus: [],conversationCards: [], foundations: [],
     ...over,
   }
 }
@@ -150,7 +150,6 @@ describe('practice paths', () => {
       introductions: ['keep-up-good-work', 'ticket-to-busan', 'allergy', 'hello'].map((expressionId) => ({ expressionId })),
       cards: [learned('keep-up-good-work'), learned('ticket-to-busan'), learned('allergy'), learned('hello')],
       focus: [{ expressionId: 'ticket-to-busan' }, { expressionId: 'hello' }],
-      ignored: [{ expressionId: 'gift-wrap-heard' }],
     })
     const before = JSON.stringify(stored)
     const p = summarizeProgress(stored, 10)
@@ -158,7 +157,6 @@ describe('practice paths', () => {
     expect(p.cards.map((c) => c.expressionId)).toEqual(['hello'])
     expect([...p.learned]).toEqual(['hello'])
     expect([...p.focus]).toEqual(['hello'])
-    expect(p.ignored.size).toBe(0)
     expect(p.dueCount).toBe(1)
     expect(focusQueue(p.practiceCards, p.focus, 10).map((c) => c.expressionId)).toEqual(['hello'])
     expect(p.practiceCatalog.map((e) => e.id)).toEqual([...koreanCourse])

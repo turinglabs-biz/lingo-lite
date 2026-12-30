@@ -38,7 +38,7 @@ it('guides a single station exchange with explicit speakable choices and one int
   ] as const) {
     const turn = turns[index]
     if (turn.kind !== 'reply') throw new Error('Expected Reply')
-    const choices = replyOptions(turn, train.topic, search(''), new Set())
+    const choices = replyOptions(turn, train.topic, search(''))
     expect(new Set(choices).size).toBe(4)
     expect(choices.every((id) => search('').some((e) => e.id === id))).toBe(true)
     expect(choices.filter((id) => checkReply(turn, id).correct)).toEqual([answer])

@@ -42,7 +42,7 @@ export function Prompt({ turn, advance, mode = 'guided', topic = train.topic }: 
   const [answer, setAnswer] = useState<Answer>()
   const [options] = useState(() =>
     turn.kind === 'reply'
-      ? replyOptions(turn, topic, (turn.distractors ?? []).map(phrase), new Set(), Math.random, 4, mode)
+      ? replyOptions(turn, topic, (turn.distractors ?? []).map(phrase), Math.random, 4, mode)
       : shuffle([turn.answer, ...turn.wrong], Math.random),
   )
 

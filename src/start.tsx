@@ -2,13 +2,14 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import { App } from './App.tsx'
+import { keepOffline } from './cutover/worker.ts'
 import { db } from './db.ts'
 import { EchoProvider } from './echo/EchoProvider.tsx'
 import { activePack } from './packs/active.ts'
+import { stored } from './preview.ts'
 import { FocusProvider } from './progress/focus.tsx'
-import { IgnoredProvider } from './progress/ignored.tsx'
 
-const STARTED = 'lingo-lite.started'
+const STARTED = stored('lingo-lite.started')
 
 /**
  * Someone new to this phone sees the landing page first. The installed app, anyone who pressed "Start learning"
@@ -32,17 +33,16 @@ async function showLandingPage(): Promise<boolean> {
 
 showLandingPage().then((landing) => {
   if (landing) return location.replace(`${import.meta.env.BASE_URL}welcome/`)
-  registerSW({ immediate: true })
+  if (__R12_ENABLED__) keepOffline()
+  else registerSW({ immediate: true })
   // Ask the browser not to evict Progress under storage pressure (installed PWAs are usually granted this).
   navigator.storage?.persist?.()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <FocusProvider>
-        <IgnoredProvider>
-          <EchoProvider>
-            <App />
-          </EchoProvider>
-        </IgnoredProvider>
+        <EchoProvider>
+          <App />
+        </EchoProvider>
       </FocusProvider>
     </StrictMode>,
   )

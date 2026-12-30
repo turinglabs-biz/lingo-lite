@@ -44,13 +44,23 @@ npm run voice-test   # regenerate the voice comparison page in voice-test/ (giti
 
 ## Language packs
 
-Korean is built in and installed with the app, as before. Any other pack is downloaded on request from Settings → Language into its own versioned cache, keeps its Progress in its own database, and can be chosen only once its download has passed its checks (`src/packs/`, ADR 0007). Stats count every pack together. Production lists no other pack.
+Korean is built in and installed with the app, as before. Any other pack is downloaded on request from the language button in the header into its own versioned cache, keeps its Progress in its own database, and can be chosen only once its download has passed its checks (`src/packs/`, ADR 0007). Stats count every pack together. Production lists no other pack.
 
-The only other pack today is the private **Lab test pack** (`scripts/lab-pack.ts`): synthetic text such as `LAB·HELLO`, generated tones instead of speech, and Korean's own local ids on purpose. It exists only in a private build, never in `dist/`:
+The only other packs today are the private **Lab and Mock test packs** (`scripts/lab-pack.ts`, `scripts/mock-pack.ts`): synthetic text such as `LAB·HELLO`, generated tones instead of speech, and Korean's own local ids on purpose. They exist only in a private build, never in `dist/`:
 
 ```sh
-npm run build:packs          # dist-packs/ (gitignored): the app listing the Lab pack, with its files beside it
-npm run test:packs:browser   # download, interruption and retry, offline switching and shared Stats in Chromium
+npm run build:packs          # .cache/release-packs-dist/ (gitignored): the app listing both packs, with their files beside it
+npm run test:packs:browser   # download, interruption and retry, and offline switching in Chromium
+```
+
+## The relaunch (v2.0.0)
+
+v2.0.0 replaces the old daily routine with short lessons (ADR 0008). On a device that used an earlier version it shows a notice, and once the learner accepts it, the old learning history is **deleted for good** (ADR 0009). v1.0.0 and older can't open their progress on such a device again, so fix problems with a newer release, never an older one.
+
+```sh
+npm run test:relaunch:browser   # new visitor, returning learner, the notice and the recovery build
+npm run test:loop:browser       # lessons, reviews, Quiet, offline and several tabs
+npm run build:recovery          # .cache/release-recovery-dist/: read-only, study paused, reference working
 ```
 
 ## Echo

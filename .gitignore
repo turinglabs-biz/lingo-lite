@@ -12,3 +12,16 @@ voice-test
 public/models
 .cache
 .venv
+
+# Evidence of local test runs stays on the machine that made it: the logs name its folders, and the repository is public.
+# Tickets and ADRs state the results. Only the simulated results and question sheets the unit tests compare are kept.
+.scratch/learning-loop-gamification/evidence/*
+!.scratch/learning-loop-gamification/evidence/R07/
+.scratch/learning-loop-gamification/evidence/R07/*
+!.scratch/learning-loop-gamification/evidence/R07/simulated.*
+!.scratch/learning-loop-gamification/evidence/R09/
+.scratch/learning-loop-gamification/evidence/R09/*
+!.scratch/learning-loop-gamification/evidence/R09/simulated.md
+!.scratch/learning-loop-gamification/evidence/R09/blind/
+.scratch/learning-loop-gamification/evidence/R09/blind/*
+!.scratch/learning-loop-gamification/evidence/R09/blind/follow-up*

@@ -1,0 +1,56 @@
+{
+  "id": "find-the-station",
+  "title": "Find the station and exit",
+  "teach": [
+    {"expressionId": "station-where", "why": "Ask for the subway station with the place name followed by “Where is it?”"},
+    {"expressionId": "go-straight-right-heard", "why": "Keep going straight until the intersection. The turn comes there, and it’s to the right."},
+    {"expressionId": "which-exit", "why": "Use this when you need the exit number. It asks which numbered way out to take."}
+  ],
+  "reasons": {
+    "exit-six-heard": "The number comes before beon. Yuk is six, so follow the signs with that number.",
+    "once-more": "This asks for the line one more time. It’s useful when noise covers part of it.",
+    "slowly-please": "This asks for slower speech. Use it when the pace is making the directions hard to follow."
+  },
+  "slots": {
+    "find": {"kind": "recall", "target": "station-where", "options": "korean"},
+    "ask-station": {"kind": "context", "target": "station-where", "options": "korean"},
+    "exit": {"kind": "recall", "target": "which-exit", "options": "korean"},
+    "ask-exit": {"kind": "context", "target": "which-exit", "options": "korean"},
+    "route": {"kind": "listening", "target": "go-straight-right-heard", "options": "text"},
+    "number": {"kind": "listening", "target": "exit-six-heard", "options": "text"},
+    "repeat": {"kind": "context", "target": "once-more", "options": "korean", "cue": "go-straight-right-heard"},
+    "slower": {"kind": "context", "target": "slowly-please", "options": "korean", "cue": "exit-six-heard"}
+  },
+  "forms": [
+    { "id": "primary", "checks": [
+      {"slot": "find", "scene": "You’re above ground and need the entrance to the subway to start your journey.", "ask": "What do you ask a passer-by?", "options": ["bathroom-where", "station-where", "which-exit", "pharmacy-where"]},
+      {"slot": "number", "scene": "Inside a station, you ask a member of staff which way out leads to the market.", "ask": "Which sign should you follow?", "options": ["Exit 4", "Exit 5", "Exit 7", "exit-six-heard"], "right": "Exit 6"},
+      {"slot": "ask-exit", "scene": "You’ve got off the train. Your map doesn’t show the numbered ways out, and you want to ask which one serves the park.", "ask": "What do you ask?", "options": ["which-exit", "station-where", "bathroom-where", "how-much"]},
+      {"slot": "route", "scene": "A kiosk worker directs you from the pavement to the station.", "ask": "Which route matches the directions?", "options": ["Straight on, then left", "Right here, then straight on", "go-straight-right-heard", "Left here, then straight on"], "right": "Straight on, then right"},
+      {"slot": "repeat", "scene": "A lorry passes as you get directions. The pace was fine, but the noise drowned out part of the sentence.", "ask": "How do you ask to hear it again?", "options": ["slowly-please", "which-exit", "once-more", "station-where"]},
+      {"slot": "exit", "scene": "Your train has arrived. You know the street you need but want the number of the way out.", "ask": "What do you ask at the desk?", "options": ["which-exit", "station-where", "bathroom-where", "how-much"]},
+      {"slot": "ask-station", "scene": "Your bus has dropped you in an unfamiliar neighbourhood. You want someone to point you to the nearest subway station.", "ask": "What do you ask?", "options": ["bathroom-where", "which-exit", "pharmacy-where", "station-where"]},
+      {"slot": "slower", "scene": "The station is quiet, but the answer comes faster than you can follow.", "ask": "How do you ask them to slow down?", "options": ["once-more", "slowly-please", "station-where", "which-exit"]}
+    ] },
+    { "id": "retest-1", "checks": [
+      {"slot": "route", "scene": "Someone directs you to the underground from a street corner. There’s an alley before the junction.", "ask": "Where should you make the turn?", "options": ["At the alley, to the right", "At the junction, to the left", "go-straight-right-heard", "At the alley, to the left"], "right": "At the junction, to the right"},
+      {"slot": "ask-station", "scene": "You decide to take the subway after leaving a museum. You can’t see a subway sign from the door.", "ask": "What do you ask a member of staff?", "options": ["station-where", "bathroom-where", "which-exit", "pharmacy-where"]},
+      {"slot": "slower", "scene": "You hear the attendant clearly, but the words come too quickly to separate.", "ask": "What do you say to ask for a slower pace?", "options": ["once-more", "station-where", "which-exit", "slowly-please"]},
+      {"slot": "exit", "scene": "You’re meeting a friend street-side after the ride. Ask the station attendant which exit number brings you to the agreed spot.", "ask": "What do you ask?", "options": ["station-where", "which-exit", "bathroom-where", "how-much"]},
+      {"slot": "repeat", "scene": "A bicycle bell covers part of an otherwise clearly paced set of directions.", "ask": "What do you say to ask for another telling?", "options": ["slowly-please", "which-exit", "station-where", "once-more"]},
+      {"slot": "number", "scene": "Your map marks the library at 4, the shops at 5, the river at 6 and the park at 7. A station guide tells you which exit to take.", "ask": "Where will that exit take you?", "options": ["To the library", "exit-six-heard", "To the shops", "To the park"], "right": "To the river"},
+      {"slot": "find", "scene": "A walking tour ends near a main road. You want to find the station for the subway home.", "ask": "What do you ask the guide?", "options": ["station-where", "bathroom-where", "which-exit", "pharmacy-where"]},
+      {"slot": "ask-exit", "scene": "Your booking confirmation gives a landmark across from the station. You’re at the ticket gates and need the number of the right way out.", "ask": "What do you ask?", "options": ["station-where", "bathroom-where", "which-exit", "how-much"]}
+    ] },
+    { "id": "retest-2", "checks": [
+      {"slot": "number", "scene": "You are standing by exit 5. The signs to the other exits run in numerical order, and you hear which one you need.", "ask": "Where should you go from here?", "options": ["To the next lower number", "Two numbers higher", "Two numbers lower", "exit-six-heard"], "right": "To the next higher number"},
+      {"slot": "ask-exit", "scene": "You’re already inside the station and want the numbered way out nearest your hotel.", "ask": "How do you ask which number to use?", "options": ["station-where", "bathroom-where", "which-exit", "how-much"]},
+      {"slot": "find", "scene": "You’ve just left a café with a friend. You need a subway station, but neither of you knows where it is.", "ask": "How do you ask someone nearby?", "options": ["bathroom-where", "station-where", "which-exit", "pharmacy-where"]},
+      {"slot": "slower", "scene": "You’re trying to write down the instructions as they come. You can hear them fine, but you need more time between words.", "ask": "What do you say?", "options": ["slowly-please", "once-more", "station-where", "which-exit"]},
+      {"slot": "route", "scene": "Your friend is about to turn right into a doorway. You’ve just heard directions to the subway.", "ask": "What should you tell your friend?", "options": ["Turn right at this doorway", "go-straight-right-heard", "Stay on this street past the junction without turning", "Turn left at the junction"], "right": "Stay on this street until the junction, then turn right"},
+      {"slot": "exit", "scene": "You have a screenshot of the street above but no exit number. Ask for the number before choosing between the passageways.", "ask": "What do you say?", "options": ["station-where", "bathroom-where", "how-much", "which-exit"]},
+      {"slot": "repeat", "scene": "You hear directions at a good pace, but your phone rings and you miss the end.", "ask": "How do you ask for the directions one more time?", "options": ["slowly-please", "which-exit", "once-more", "station-where"]},
+      {"slot": "ask-station", "scene": "A street sign names the district but gives no transport directions. You need to take the underground from here.", "ask": "What do you ask a shopkeeper?", "options": ["station-where", "bathroom-where", "which-exit", "pharmacy-where"]}
+    ] }
+  ]
+}

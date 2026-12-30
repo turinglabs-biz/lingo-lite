@@ -20,6 +20,7 @@ const cache = {
 }
 const handlers = {}
 let offline = false
+let skippedWaiting = false
 const worker = createContext({
   URL, Response, Headers, Blob, console, setTimeout, clearTimeout,
   FetchEvent: class {},
@@ -31,6 +32,7 @@ const worker = createContext({
   location: url('sw.js'),
   registration: { scope },
   clients: { claim() {} },
+  skipWaiting() { skippedWaiting = true },
   caches: { open: async () => cache, match: cache.match, keys: async () => [] },
   addEventListener(type, handler) {
     ;(handlers[type] ??= []).push(handler)
@@ -63,6 +65,7 @@ async function dispatch(type, request) {
 
 await dispatch('install')
 await dispatch('activate')
+assert.ok(skippedWaiting, 'the relaunch worker replaces an open old copy')
 offline = true
 const manifest = JSON.parse(file('manifest.webmanifest'))
 assert.equal(url(manifest.start_url).href, scope)

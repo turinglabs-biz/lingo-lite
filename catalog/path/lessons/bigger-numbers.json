@@ -1,0 +1,66 @@
+{
+ "id": "bigger-numbers",
+ "title": "Build bigger numbers",
+ "teach": [
+  { "expressionId": "sino-10", "why": "Add ones after ten for the teens. Put a number before ten for the tens, then add the ones." },
+  { "expressionId": "thirty-minutes", "why": "Three tens, then bun for minutes. Minutes use the same numbers as prices." },
+  { "expressionId": "exit-six-heard", "why": "Listen for the number just before chul-gu, exit." }
+ ],
+ "builds": ["sino-11", "sino-20", "sino-21"],
+ "reasons": {
+  "sino-11": "Ten, then one. They run together when spoken.",
+  "sino-20": "Two, then ten: two tens.",
+  "sino-21": "Two tens, then one."
+ },
+ "slots": {
+  "hear-21": { "kind": "listening", "target": "sino-21", "options": "text" },
+  "read-20": { "kind": "recognition", "target": "sino-20", "options": "text" },
+  "recall-10": { "kind": "recall", "target": "sino-10", "options": "korean" },
+  "use-11": { "kind": "context", "target": "sino-11", "options": "korean" },
+  "recall-30-minutes": { "kind": "recall", "target": "thirty-minutes", "options": "korean" },
+  "hear-exit": { "kind": "listening", "target": "exit-six-heard", "options": "text" },
+  "use-30-minutes": { "kind": "listening", "target": "thirty-minutes", "options": "text" },
+  "recall-21": { "kind": "recall", "target": "sino-21", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "recall-10", "scene": "You’re reading out a locker number: 10.", "ask": "How do you say it?", "options": ["sino-1", "sino-10", "sino-11", "sino-20"] },
+    { "slot": "hear-21", "scene": "A ticket desk calls the next number.", "ask": "Which ticket is next?", "right": "21", "options": ["12", "20", "sino-21", "31"] },
+    { "slot": "recall-30-minutes", "scene": "A friend asks how long you need to get ready. You need half an hour.", "ask": "How do you say how long?", "options": ["three-oclock", "sino-10", "sino-3", "thirty-minutes"] },
+    { "slot": "use-11", "scene": "A guest by the lift buttons offers to press one for you. Your room is on floor 11.", "ask": "Which number do you say?", "options": ["sino-11", "sino-21", "sino-1", "sino-20"] },
+    { "slot": "hear-exit", "scene": "You’ve asked station staff how to reach the museum.", "ask": "Which exit should you take?", "right": "Exit 6", "options": ["Exit 5", "Exit 9", "Exit 16", "exit-six-heard"] },
+    { "slot": "read-20", "scene": "This is written beside a seat on your booking.", "ask": "Which seat is it?", "right": "Seat 20", "options": ["Seat 2", "sino-20", "Seat 12", "Seat 30"] },
+    { "slot": "use-30-minutes", "scene": "It’s 2:00. You ask when the next boat goes and hear how long you have to wait.", "ask": "When does it go?", "right": "At 2:30", "options": ["thirty-minutes", "At 2:03", "At 2:13", "At 3:00"] },
+    { "slot": "recall-21", "scene": "You need to give your seat number, 21.", "ask": "How do you say it?", "options": ["sino-11", "sino-20", "sino-21", "sino-1"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "read-20", "scene": "A message about your parcel shows only this number.", "ask": "Which box do you open?", "right": "Box 20", "options": ["sino-20", "Box 10", "Box 21", "Box 200"] },
+    { "slot": "use-11", "scene": "The driver of a night coach checks where you’re sitting. Your ticket says 11.", "ask": "Which number do you say?", "options": ["sino-10", "sino-21", "sino-1", "sino-11"] },
+    { "slot": "hear-exit", "scene": "It’s midnight. Exits 1 to 4 shut two hours ago, and the others never shut.", "ask": "Can you use the exit they name?", "right": "Yes, it’s still open", "options": ["No, it’s Exit 1", "exit-six-heard", "No, it’s Exit 2", "No, it’s Exit 4"] },
+    { "slot": "recall-21", "scene": "You’re telling a friend which bus to look for: the 21.", "ask": "How do you say the number?", "options": ["sino-20", "sino-11", "sino-21", "sino-2"] },
+    { "slot": "use-30-minutes", "scene": "You ask how long the walk to the temple takes. It closes in 20 minutes.", "ask": "Can you get there in time?", "right": "No, the walk takes longer than that", "options": ["Yes, with 17 minutes to spare", "Yes, with 7 minutes to spare", "Yes, but only just", "thirty-minutes"] },
+    { "slot": "recall-10", "scene": "You’re at a post office desk, and your queue number is 10.", "ask": "How do you say it?", "options": ["sino-10", "sino-20", "sino-1", "sino-11"] },
+    { "slot": "hear-21", "scene": "Someone reads out the page your walking tour starts on.", "ask": "Which page do you open?", "right": "Page 21", "options": ["Page 11", "Page 22", "sino-21", "Page 20"] },
+    { "slot": "recall-30-minutes", "scene": "You’d like to hire a rowing boat for half an hour.", "ask": "How do you say how long?", "options": ["sino-3", "thirty-minutes", "sino-10", "three-oclock"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "hear-21", "scene": "You’ve asked which platform bay the airport coach leaves from.", "ask": "Where do you wait?", "right": "Bay 21", "options": ["Bay 2", "sino-21", "Bay 12", "Bay 27"] },
+    { "slot": "recall-30-minutes", "scene": "You’re late for dinner and want to message how much longer you’ll be: half an hour.", "ask": "How do you say how long?", "options": ["sino-20", "sino-3", "three-oclock", "thirty-minutes"] },
+    { "slot": "recall-10", "scene": "The code for a shared kitchen cupboard is 10.", "ask": "How do you tell another guest?", "options": ["sino-20", "sino-1", "sino-10", "sino-9"] },
+    { "slot": "hear-exit", "scene": "You’re at Exit 4. The exits are in a row and numbered in order.", "ask": "How far along is the one you need?", "right": "Two exits further on", "options": ["exit-six-heard", "One exit further on", "Three exits further on", "Two exits back"] },
+    { "slot": "recall-21", "scene": "At breakfast you’re asked for your table number, which is 21.", "ask": "How do you say it?", "options": ["sino-21", "sino-20", "sino-11", "sino-1"] },
+    { "slot": "use-11", "scene": "You left your bag in luggage bay 11, and the staff ask which bay to unlock.", "ask": "Which number do you say?", "options": ["sino-21", "sino-11", "sino-10", "sino-2"] },
+    { "slot": "read-20", "scene": "This is on a voucher, in front of the word for percent.", "ask": "How much is taken off?", "right": "20 percent", "options": ["2 percent", "12 percent", "sino-20", "50 percent"] },
+    { "slot": "use-30-minutes", "scene": "Your laundry started at 6:15, and you’ve asked how long it takes.", "ask": "When is it done?", "right": "At 6:45", "options": ["At 6:18", "At 6:28", "At 7:15", "thirty-minutes"] }
+   ]
+  }
+ ]
+}

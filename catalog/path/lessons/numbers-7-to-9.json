@@ -1,0 +1,52 @@
+{
+ "id": "numbers-7-to-9",
+ "title": "Numbers 7 to 9",
+ "teach": [
+  { "expressionId": "sino-7", "why": "Chil is 7." },
+  { "expressionId": "sino-8", "why": "Pal is 8." },
+  { "expressionId": "sino-9", "why": "Gu, said like “goo”, is 9." }
+ ],
+ "slots": {
+  "hear-7": { "kind": "listening", "target": "sino-7", "options": "text" },
+  "say-7": { "kind": "recall", "target": "sino-7", "options": "korean" },
+  "hear-8": { "kind": "listening", "target": "sino-8", "options": "text" },
+  "say-8": { "kind": "context", "target": "sino-8", "options": "korean" },
+  "read-9": { "kind": "recognition", "target": "sino-9", "options": "text" },
+  "say-9": { "kind": "recall", "target": "sino-9", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-7", "scene": "You ask which floor the spa is on and hear this.", "ask": "Which floor do you press?", "right": "7", "options": ["sino-7", "1", "8", "4"] },
+    { "slot": "say-8", "scene": "The bus driver checks which stop number you mean. Your map shows stop 8.", "ask": "What number do you say?", "options": ["sino-7", "sino-8", "native-8", "sino-5"] },
+    { "slot": "read-9", "scene": "Your train ticket shows this for the carriage.", "ask": "Which carriage do you board?", "right": "9", "options": ["6", "5", "sino-9", "7"] },
+    { "slot": "say-7", "scene": "A guard at a big station asks which exit you’re trying to find. It’s exit 7.", "ask": "What number do you say?", "options": ["sino-1", "sino-8", "native-7", "sino-7"] },
+    { "slot": "hear-8", "scene": "You ask how many minutes your food will be and hear this.", "ask": "How many minutes will you wait?", "right": "8", "options": ["sino-8", "7", "4", "9"] },
+    { "slot": "say-9", "scene": "A visitor at your guesthouse door asks which room your friend has. It’s room 9.", "ask": "How do you say the number?", "options": ["sino-6", "sino-9", "sino-5", "native-9"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "hear-8", "scene": "You’re on floor 5 and ask where the gym is. You hear this as the floor.", "ask": "How many floors above you is it?", "right": "3", "options": ["8", "sino-8", "2", "4"] },
+    { "slot": "say-9", "scene": "A passenger asks you which platform the sea train uses. The board says 9.", "ask": "What do you tell them?", "options": ["sino-9", "native-9", "sino-6", "sino-8"] },
+    { "slot": "say-7", "scene": "A lost child’s parent asks which gate you saw staff at. It was gate 7.", "ask": "What number do you say?", "options": ["sino-9", "sino-1", "sino-7", "native-7"] },
+    { "slot": "read-9", "scene": "A handwritten sign shows this as the number of the bus to the beach.", "ask": "Which bus goes to the beach?", "right": "Bus 9", "options": ["Bus 6", "Bus 5", "Bus 2", "sino-9"] },
+    { "slot": "hear-7", "scene": "A show starts in 10 minutes. You ask how many minutes the walk there takes and hear this.", "ask": "How many minutes early will you be?", "right": "3", "options": ["sino-7", "7", "2", "4"] },
+    { "slot": "say-8", "scene": "You’re sharing a taxi, and the driver asks which building. Your host wrote “building 8”.", "ask": "Which number do you say?", "options": ["sino-9", "sino-8", "sino-4", "native-8"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "say-8", "scene": "The front desk asks which floor has the noisy corridor. It’s your floor, the 8th.", "ask": "What number do you say?", "options": ["sino-8", "sino-7", "native-8", "sino-2"] },
+    { "slot": "read-9", "scene": "A card on a ferry terminal desk shows this as your boarding gate.", "ask": "Which gate do you head for?", "right": "9", "options": ["7", "sino-9", "8", "6"] },
+    { "slot": "hear-7", "scene": "Lockers 1 to 6 are on this level and 7 to 9 are a flight up. You ask for yours and hear this.", "ask": "Where do you go?", "right": "Upstairs", "options": ["Stay on this level", "Down to the basement", "sino-7", "To the front desk"] },
+    { "slot": "say-9", "scene": "A tour leader asks which bus you came on, so nobody is left behind. It was bus 9.", "ask": "What do you answer?", "options": ["sino-7", "native-9", "sino-6", "sino-9"] },
+    { "slot": "hear-8", "scene": "You want a train within 5 minutes. You ask when the next one comes and hear this many minutes.", "ask": "Does that train suit you?", "right": "It’s 3 minutes too late", "options": ["sino-8", "It’s just in time", "It’s 2 minutes early", "It’s 1 minute too late"] },
+    { "slot": "say-7", "scene": "A café worker asks which floor to bring your order to. You’ve taken a seat on floor 7.", "ask": "What number do you say?", "options": ["sino-1", "sino-7", "sino-8", "native-7"] }
+   ]
+  }
+ ]
+}

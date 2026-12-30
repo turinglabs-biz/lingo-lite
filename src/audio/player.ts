@@ -1,5 +1,6 @@
 import { expressionById } from '../catalog/index.ts'
-import { activePack } from '../packs/active.ts'
+import { activePack, hasSound } from '../packs/active.ts'
+import { isQuiet, onQuietChange } from '../quiet.ts'
 import { clipUrl, pickVoice, type Speed, type Voice } from './voices.ts'
 
 // One shared element: starting a Clip stops the previous one, and iOS only needs it unlocked once by a tap.
@@ -15,11 +16,23 @@ export async function playClip(expressionId: string, speed: Speed, fixedVoice?: 
   await startRecording(expressionId, speed, fixedVoice, true)
 }
 
+/** For every Clip the learner didn't ask for with a play button. In Quiet it does nothing. */
+export async function autoPlayClip(expressionId: string, speed: Speed, fixedVoice?: Voice): Promise<void> {
+  if (!isQuiet()) await playClip(expressionId, speed, fixedVoice)
+}
+
+// Turning Quiet on also stops what is playing now.
+onQuietChange(() => {
+  if (!isQuiet()) return
+  stopClip()
+  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel()
+})
+
 // Listen checks unlock only after the actual recording starts. The usual player keeps its device fallback.
 export async function startRecording(expressionId: string, speed: Speed, fixedVoice?: Voice, fallback = false): Promise<boolean> {
   const voice = fixedVoice ?? pickVoice(speed, lastHeard.get(expressionId))
   lastHeard.set(expressionId, voice)
-  if (!audio) return false
+  if (!audio || !hasSound()) return false
   audio.src = clipUrl(expressionId, voice, speed)
   try {
     await audio.play()
@@ -47,6 +60,33 @@ export function playClipToEnd(expressionId: string, speed: Speed, fixedVoice?: V
       resolve()
     }
     playClip(expressionId, speed, fixedVoice).then(() => events.forEach((e) => audio!.addEventListener(e, done)))
+  })
+}
+
+/**
+ * Plays a recording for a scored listening check and says whether it reached its end. Unlike the usual player it never
+ * uses the device's voice, because only the checked recording can be scored.
+ */
+export async function playRecording(expressionId: string, speed: Speed): Promise<'ended' | 'failed' | 'stopped'> {
+  if (!audio) return 'failed'
+  const voice = pickVoice(speed, lastHeard.get(expressionId))
+  lastHeard.set(expressionId, voice)
+  audio.src = clipUrl(expressionId, voice, speed)
+  const src = audio.src
+  try {
+    await audio.play()
+  } catch (err) {
+    return (err as DOMException).name === 'AbortError' ? 'stopped' : 'failed'
+  }
+  return new Promise((resolve) => {
+    const events = ['ended', 'error', 'pause', 'emptied'] as const
+    const settle = () => {
+      events.forEach((e) => audio!.removeEventListener(e, settle))
+      // At its natural end a recording fires `pause` first, so the element is asked rather than the event.
+      resolve(audio!.src !== src ? 'stopped' : audio!.error ? 'failed' : audio!.ended ? 'ended' : 'stopped')
+    }
+    if (audio!.paused || audio!.src !== src) settle()
+    else events.forEach((e) => audio!.addEventListener(e, settle))
   })
 }
 

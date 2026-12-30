@@ -6,20 +6,17 @@ import { quickPhrases, situations, type SituationId } from '../catalog/essential
 import { findPhrases, type Found } from '../catalog/search.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
 import { FocusPin } from '../components/FocusPin.tsx'
-import { IgnoreToggle } from '../components/IgnoreToggle.tsx'
 import { Illustration } from '../components/Illustration.tsx'
 import { PlayButtons } from '../components/PlayButtons.tsx'
 import { EchoRound } from '../echo/EchoMic.tsx'
 import { activePack } from '../packs/active.ts'
-import { useIgnored } from '../progress/ignored.tsx'
 
 /**
  * Quick Phrases: search first, then the pinned high-value phrases, then the core browsed by situation (Basics first).
  * Only the Essentials core is shown (src/catalog/essentials.ts); omitted and withheld Expressions never are. Never
- * changes Progress, except putting Expressions in Focus or marking them Ignored. Ignored Expressions stay listed, only
- * dimmed: the learner may still need to show one. A Topic opened from Topics narrows the core to that Topic.
+ * changes Progress, except putting Expressions in Focus. A Topic opened from Topics narrows the core to that Topic.
  */
-export function Phrasebook({ topic, onTopicChange }: { topic: TopicId | null; onTopicChange: (t: TopicId | null) => void }) {
+export function Phrasebook({ topic, onTopicChange, readOnly = false }: { topic: TopicId | null; onTopicChange: (t: TopicId | null) => void; readOnly?: boolean }) {
   const [query, setQuery] = useState('')
   const [situation, setSituation] = useState<SituationId | null>(null)
   const [showing, setShowing] = useState<string | null>(null)
@@ -68,7 +65,7 @@ export function Phrasebook({ topic, onTopicChange }: { topic: TopicId | null; on
           </button>
         ))}
       </div>
-      <PhraseResults found={found} onShow={setShowing} controls />
+      <PhraseResults found={found} onShow={setShowing} controls={!readOnly} />
       {!found.groups.length && !found.heard.length && (
         <p className="muted">
           {query.trim() ? `Nothing matches “${query}”.` : `No quick phrases for ${topicById.get(topic!)?.name ?? 'this'}. Learn the whole Topic from Topics.`}
@@ -96,7 +93,7 @@ function QuickPhrases({ onShow }: { onShow: (id: string) => void }) {
 
 /**
  * Lookup results, shared by the Phrasebook and Help: say/show results by situation, each opening a show card, then
- * listen-only Heard Expressions with no Show and no Echo. `controls` adds Ignore, Focus and Echo (Phrasebook only).
+ * listen-only Heard Expressions with no Show and no Echo. `controls` adds Focus and Echo (Phrasebook only).
  */
 export function PhraseResults({ found, onShow, controls = false }: { found: Found; onShow: (id: string) => void; controls?: boolean }) {
   return (
@@ -145,9 +142,8 @@ function HeardList({ title, heard }: { title: string; heard: Expression[] }) {
 }
 
 function PhraseRow({ expression: e, onShow, view = e, controls }: { expression: Expression; onShow: () => void; view?: Expression; controls: boolean }) {
-  const ignored = useIgnored()
   return (
-    <li className={controls && ignored.has(e.id) ? 'row ignored' : 'row'}>
+    <li className="row">
       <button type="button" className="row-main" onClick={onShow} aria-label={`Show ${e.english} full screen`}>
         <Illustration expressionId={e.id} size="small" />
         <ExpressionView expression={view} size="compact" />
@@ -156,7 +152,6 @@ function PhraseRow({ expression: e, onShow, view = e, controls }: { expression: 
         <PlayButtons expressionId={e.id} />
         {controls && (
           <div className="row-controls-line">
-            <IgnoreToggle expressionId={e.id} />
             <FocusPin expressionId={e.id} />
             <EchoRound expressionId={e.id} />
           </div>

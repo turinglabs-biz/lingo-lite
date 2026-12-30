@@ -1,14 +1,17 @@
 import { Foundations } from './foundations/Foundations.tsx'
 import type { Lesson } from './foundations/course.ts'
-import { useState } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { stopClip } from './audio/player.ts'
 import type { TopicId } from './catalog/index.ts'
 import { dueCards, focusQueue, nextBatch, REVIEW_SESSION_SIZE, topicBatch } from './domain/progress.ts'
 import type { DirectionCard } from './domain/types.ts'
 import { EchoLab } from './echo/lab/EchoLab.tsx'
 import { HelpProvider } from './help/Help.tsx'
+import { openReference, useReference } from './reference.ts'
 import { FocusPage } from './screens/FocusPage.tsx'
 import { useProgress } from './progress/useProgress.ts'
+import { hasPath } from './packs/active.ts'
+import { LanguageSlot } from './packs/LanguageSlot.tsx'
 import { useSharedStats } from './packs/useSharedStats.ts'
 import { Home } from './screens/Home.tsx'
 import { Phrasebook } from './screens/Phrasebook.tsx'
@@ -39,16 +42,30 @@ type Active =
   | { kind: 'summary'; data: SummaryData }
   | null
 
+/** The learning loop. It runs in every language that has a path. */
+const Loop = __LEARNING_LOOP__ ? lazy(() => import('./path/Loop.tsx')) : null
+
+// A list of phrases opens only once a waiting lesson question has saved that it was used (src/reference.ts).
+const openPhrases = __LEARNING_LOOP__ ? openReference : (show: () => void) => show()
+const usePhrases = __LEARNING_LOOP__ ? useReference : () => {}
+
 /** Help wraps every screen, so it is one tap away everywhere and never unmounts the screen it opens over. */
 export function App() {
   return (
     <HelpProvider>
-      <Screens />
+      {__LEARNING_LOOP__ && Loop && hasPath() ? (
+        <Suspense fallback={<div className="app loading" />}>
+          <Loop>{(loop) => <Screens loop={loop} />}</Loop>
+        </Suspense>
+      ) : (
+        <Screens />
+      )}
     </HelpProvider>
   )
 }
 
-function Screens() {
+/** `loop` is the learning loop's Home and calendar, in place of the old Streak, XP and Stats, which it doesn't feed. */
+function Screens({ loop }: { loop?: { home: (onConversations: () => void) => ReactNode; stats: ReactNode } }) {
   const progress = useProgress()
   // Streak, XP and the Stats totals count every pack: switching language never filters or resets them.
   const shared = useSharedStats(progress)
@@ -60,13 +77,13 @@ function Screens() {
   const [focusPage, setFocusPage] = useState(false)
   const [conversationsPage, setConversationsPage] = useState(false)
   const [openConversation, setOpenConversation] = useState<string | null>(null)
+  usePhrases(!!(echoLab || active || focusPage || conversationsPage || lesson) || tab === 'topics' || tab === 'phrasebook')
 
   // The app opens once this pack's Progress and the shared totals are both read, so the Streak, XP and Learned never
   // flash the active pack's numbers alone. With Korean as the only pack, the shared read adds no database.
   if (!progress || !shared) return <div className="app loading" />
   const { streak, xp } = shared
 
-  // Sessions are built only from Expressions that aren't Ignored.
   const startLearn = () =>
     setActive({ kind: 'learn', batch: nextBatch(progress.practiceCatalog, progress.introduced, progress.focus).map((e) => e.id) })
   const startTopicLearn = (topic: TopicId) =>
@@ -91,6 +108,8 @@ function Screens() {
   if (active?.kind === 'summary')
     return (
       <SessionSummary
+        // In the loop these activities earn no daily credit and no XP (ADR 0008), so their summary claims neither.
+        rewards={!(__LEARNING_LOOP__ && loop)}
         data={{ ...active.data, streak: Math.max(streak.current, active.data.streak) }}
         onDone={() => setActive(null)}
       />
@@ -115,7 +134,8 @@ function Screens() {
     <div className="app">
       <header className="app-header">
         <span className="brand">Lingo Lite</span>
-        <span className="badges">
+        <LanguageSlot />
+        {!(__LEARNING_LOOP__ && loop) && <span className="badges">
           <span className="badge streak" title="Day streak">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.3 1.6 1.8 2.3 1.8C11 7.5 11.3 5 12 3z" fill="currentColor" />
@@ -125,7 +145,7 @@ function Screens() {
           <span className="badge xp" title="XP">
             {xp} XP
           </span>
-        </span>
+        </span>}
       </header>
       <main>
         {lesson && (
@@ -134,7 +154,8 @@ function Screens() {
             // The Conversation opens over the unit; leaving it comes back here.
             practise={(id) => { setOpenConversation(id); setConversationsPage(true) }} />
         )}
-        {!lesson && tab === 'home' && <Home openLesson={openLesson} progress={progress} phrasesLearned={shared.phrasesLearned} onReview={startReview} onLearn={startLearn} onFocus={() => setFocusPage(true)} onConversations={() => setConversationsPage(true)} />}
+        {__LEARNING_LOOP__ && loop && !lesson && tab === 'home' && loop.home(() => openPhrases(() => setConversationsPage(true)))}
+        {!(__LEARNING_LOOP__ && loop) && !lesson && tab === 'home' && <Home openLesson={openLesson} progress={progress} phrasesLearned={shared.phrasesLearned} onReview={startReview} onLearn={startLearn} onFocus={() => setFocusPage(true)} onConversations={() => setConversationsPage(true)} />}
         {!lesson && tab === 'topics' && (
           <Topics
             openLesson={openLesson}
@@ -147,12 +168,16 @@ function Screens() {
           />
         )}
         {tab === 'phrasebook' && <Phrasebook topic={phrasebookTopic} onTopicChange={setPhrasebookTopic} />}
-        {tab === 'stats' && <Stats progress={progress} shared={shared} />}
-        {tab === 'settings' && <SettingsScreen onOpenEchoLab={() => setEchoLab(true)} />}
+        {tab === 'stats' && (__LEARNING_LOOP__ && loop ? loop.stats : <Stats progress={progress} shared={shared} />)}
+        {tab === 'settings' && <SettingsScreen onOpenEchoLab={() => openPhrases(() => setEchoLab(true))} />}
       </main>
       <nav className="tabs">
         {TABS.map((t) => (
-          <button key={t.id} type="button" className={t.id === tab ? 'active' : ''} onClick={() => { openLesson(undefined); setTab(t.id) }}>
+          <button key={t.id} type="button" className={t.id === tab ? 'active' : ''} onClick={() => {
+            const go = () => { openLesson(undefined); setTab(t.id) }
+            if (t.id === 'topics' || t.id === 'phrasebook') openPhrases(go)
+            else go()
+          }}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={t.icon} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

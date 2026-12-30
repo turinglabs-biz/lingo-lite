@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { DirectionCard } from '../domain/types.ts'
-import { useIgnored } from '../progress/ignored.tsx'
-import { grade, touchSession } from '../progress/store.ts'
+import { grade, recordCheck, touchSession } from '../progress/store.ts'
 import { SessionFrame } from './parts.tsx'
 import { ListenQuestion, SeeQuestion, SpeakQuestion } from './questions.tsx'
 import { SessionInput } from './sessionInput.ts'
@@ -35,21 +34,20 @@ export function ReviewSession({
   const tracker = useSessionTracker(type)
   const [queue, setQueue] = useState<QueueItem[]>(() => cards.map((c) => ({ id: c.expressionId, direction: c.direction, retry: false })))
   const [index, setIndex] = useState(0)
-  const ignored = useIgnored()
   const item = queue[index]
 
-  async function onAnswer(correct: boolean) {
+  async function onAnswer(correct: boolean, read = false) {
     if (!tracker.sessionId) return
     tracker.countAnswer(correct)
+    // Read in Quiet: recorded, but Listen stays due.
+    if (read) return recordCheck(tracker.sessionId, item.id, correct)
     const { becameLearned } = await grade(tracker.sessionId, item.id, item.direction, correct ? 'good' : 'missed')
     if (becameLearned) tracker.countLearned(item.id)
     if (!correct && !item.retry) setQueue((q) => [...q, { ...item, retry: true }])
   }
 
-  /** Moves on, skipping anything the learner has marked Ignored since the session started. */
   async function onNext() {
-    let next = index + 1
-    while (next < queue.length && ignored.has(queue[next].id)) next++
+    const next = index + 1
     if (next < queue.length) setIndex(next)
     else onEnd(await tracker.finish())
   }

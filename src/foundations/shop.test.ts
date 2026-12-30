@@ -34,7 +34,7 @@ const reply = (id: string) => pay.turns[id] as Reply
 
 function fresh(): Progress {
   return {
-    practiceCatalog: learnCatalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
+    practiceCatalog: learnCatalog, introduced: new Set(), learned: new Set(), focus: new Set(),
     nextBatchSize: 15, dueCount: 0, stars: new Map(), foundations: new Set<string>(), conversationCards: new Map(),
     dueConversations: 0, now: 0,
   } as unknown as Progress
@@ -79,12 +79,12 @@ it('recalls thanks and the polite request by the same ids, so reuse adds no new 
 })
 
 it('passes the unit by catching “cash only” and asking about the card, offering only sayable Korean', () => {
-  expect(canCheck(shop, new Set())).toBe(true)
+  expect(canCheck(shop)).toBe(true)
   let step: Step = 'listen'
   for (const pick of ['played', 'card-ok', 'cash-only-heard', 'spoken', 'cash-only-heard', 'card-ok']) step = advance(shop, step, pick)
   expect(step).toBe('passed')
-  expect(choices(shop, 'meaning', new Set()).map(o => o.label)).toContain('Sorry, cash only.')
-  const korean = choices(shop, 'korean', new Set())
+  expect(choices(shop, 'meaning').map(o => o.label)).toContain('Sorry, cash only.')
+  const korean = choices(shop, 'korean')
   expect(korean).toHaveLength(4)
   expect(korean.map(o => o.id)).toContain('card-ok')
   expect(korean.some(o => o.term?.heard)).toBe(false)
@@ -121,7 +121,7 @@ it('accepts only the intent in Guided play, cash as the approved alternative in 
     for (const mode of ['guided', 'free'] as const) {
       for (const seed of [0.1, 0.5, 0.9]) {
         const r = forMode(turn, mode)
-        const options = replyOptions(r, pay.topic, [], new Set(), () => seed, 4, mode)
+        const options = replyOptions(r, pay.topic, [], () => seed, 4, mode)
         expect(new Set(options).size, id).toBe(4)
         expect(options.every(o => approved.has(o) && !expressionById.get(o)!.heard), id).toBe(true)
         expect(options.filter(o => checkReply(r, o).correct), id).toHaveLength(mode === 'guided' || turn.accepted.length === 1 ? 1 : 2)
@@ -132,7 +132,7 @@ it('accepts only the intent in Guided play, cash as the approved alternative in 
 })
 
 it('plays with nothing learned, is listed and opens directly; only Guided runs schedule the Conversation', () => {
-  expect(canPlay(pay, new Set(), new Set())).toBe(true)
+  expect(canPlay(pay, new Set())).toBe(true)
   expect(scheduleAfterRun(undefined, pay.id, { mode: 'free', missed: 0, textShown: false }, 0)).toBeUndefined()
   expect(scheduleAfterRun(undefined, pay.id, { mode: 'guided', missed: 0, textShown: false }, 0)?.conversationId).toBe(pay.id)
   const page = (openId: string | null) => renderToStaticMarkup(createElement(ConversationsPage, {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { playClip, playClipToEnd } from '../audio/player.ts'
+import { autoPlayClip, playClip, playClipToEnd } from '../audio/player.ts'
 import { VOICES, type Voice } from '../audio/voices.ts'
 import { expressionById } from '../catalog/index.ts'
 import { learnCatalog } from '../catalog/inventory.ts'
@@ -16,10 +16,10 @@ import {
   type TurnId,
 } from '../domain/conversation.ts'
 import { EchoBar } from '../echo/EchoMic.tsx'
-import { useIgnored } from '../progress/ignored.tsx'
 import type { PlayMode } from '../domain/types.ts'
 import { useProgress } from '../progress/useProgress.ts'
 import { finishConversationRun, recordCatch, recordReply, touchSession } from '../progress/store.ts'
+import { isQuiet, useQuiet } from '../quiet.ts'
 import { Prompt, SessionFrame } from './parts.tsx'
 import { SessionInput } from './sessionInput.ts'
 import type { SummaryData } from './SessionSummary.tsx'
@@ -57,7 +57,6 @@ export function ConversationSession({
   const progress = useProgress()
   const [startedAt] = useState(() => Date.now())
   const missed = useRef(0)
-  const ignored = useIgnored()
   // Each speaker keeps one Voice for the whole run.
   const [voices] = useState(() => {
     const them = VOICES[Math.floor(Math.random() * VOICES.length)]
@@ -74,6 +73,9 @@ export function ConversationSession({
   const [answered, setAnswered] = useState(0)
   const textShown = useRef(false)
   const repairs = useRef(0)
+  const quiet = useQuiet()
+  /** Any Line was read because of Quiet, so this run says nothing about following it by ear. */
+  const readInQuiet = useRef(false)
   const entered = useRef<TurnId | null>(null)
   const chatEnd = useRef<HTMLDivElement>(null)
   // Essentials check each Reply as the mode asks: Guided accepts only the intended Reply.
@@ -86,20 +88,21 @@ export function ConversationSession({
   useEffect(() => {
     if (entered.current === turnId) return
     entered.current = turnId
-    // A Reply whose accepted Replies the learner has all Ignored is shown, not asked (as in Watch).
-    if (turn.kind === 'reply' && turn.accepted.every((a) => ignored.has(a.expressionId))) {
-      setMessages((m) => [...m, { from: 'you', expressionId: turn.accepted[0].expressionId }])
-      playClip(turn.accepted[0].expressionId, 'normal', voices.you)
-      setLineNext(resolveVariants(conversation, turn.accepted[0].next))
-      return
-    }
     if (turn.kind !== 'line') return
-    setMessages((m) => [...m, { from: 'them', expressionId: turn.expressionId, shown: 0 }])
-    playClip(turn.expressionId, 'normal', voices.them)
+    setMessages((m) => [...m, { from: 'them', expressionId: turn.expressionId, shown: isQuiet() ? 1 : 0 }])
+    autoPlayClip(turn.expressionId, 'normal', voices.them)
     const following = resolveVariants(conversation, turn.next)
     if (conversation.turns[following].kind === 'line') setLineNext(following)
     else setTurnId(following)
-  }, [turnId, turn, conversation, voices, ignored])
+  }, [turnId, turn, conversation, voices])
+
+  // In Quiet every Line is written, the ones already in the chat too. The meaning stays on request.
+  useEffect(() => {
+    if (!quiet) return
+    readInQuiet.current = true
+    textShown.current = true
+    setMessages((m) => (m.some((msg) => msg.from === 'them' && !msg.shown) ? m.map((msg) => (msg.from === 'them' && !msg.shown ? { ...msg, shown: 1 as const } : msg)) : m))
+  }, [quiet])
 
   useEffect(() => {
     chatEnd.current?.scrollIntoView?.({ block: 'end' })
@@ -110,7 +113,7 @@ export function ConversationSession({
     // Essentials offer only their authored choices, never other Expressions of the Topic. Only Essentials can be opened
     // (src/catalog/publicConversations.ts); any other would draw from the course, never an omitted or withheld one.
     const candidates = conversation.essentials ? [] : learnCatalog
-    if (turn.kind === 'reply') setOptions(replyOptions(turn, conversation.topic, candidates, ignored, Math.random, 4, mode, progress?.introduced))
+    if (turn.kind === 'reply') setOptions(replyOptions(turn, conversation.topic, candidates, Math.random, 4, mode, progress?.introduced))
     if (turn.kind === 'catch') setOptions(shuffle([turn.answer, ...turn.wrong], Math.random))
     // Options are drawn once per Reply, so they don't reshuffle while Progress updates.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -126,7 +129,7 @@ export function ConversationSession({
     setAnswered((n) => n + 1)
     const said = r.correct ? id : r.expected!
     setMessages((m) => [...m, { from: 'you', expressionId: said, ...(r.correct ? {} : { missed: id }) }])
-    playClip(said, 'normal', voices.you)
+    autoPlayClip(said, 'normal', voices.you)
     await recordReply(tracker.sessionId, conversation.id, turnId, said, r.correct)
   }
 
@@ -140,7 +143,7 @@ export function ConversationSession({
         missed: missed.current,
         textShown: textShown.current,
         repairs: repairs.current,
-      })
+      }, { quiet: readInQuiet.current })
     }
     onEnd(await tracker.finish())
   }
@@ -162,7 +165,13 @@ export function ConversationSession({
     repairs.current++
     if (tracker.sessionId) touchSession(tracker.sessionId)
     setMessages((m) => [...m, { from: 'you', expressionId: r.expressionId, repair: true }])
-    await playClipToEnd(r.expressionId, 'normal', voices.you)
+    if (!isQuiet()) await playClipToEnd(r.expressionId, 'normal', voices.you)
+    // In Quiet they "repeat" in writing: the Line comes again below the request.
+    if (isQuiet()) {
+      if (r.does === 'text') showText(index, 2)
+      else setMessages((m) => [...m, { from: 'them', expressionId: line, shown: 1 }])
+      return
+    }
     if (r.does === 'repeat') playClip(line, 'normal', voices.them)
     if (r.does === 'slow') playClip(line, 'slow', voices.them)
     if (r.does === 'text') showText(index, 2)
@@ -176,7 +185,7 @@ export function ConversationSession({
     tracker.countAnswer(correct)
     if (!correct) missed.current++
     setAnswered((n) => n + 1)
-    if (!correct) playClip(turn.expressionId, 'normal', voices.them)
+    if (!correct) autoPlayClip(turn.expressionId, 'normal', voices.them)
     await recordCatch(tracker.sessionId, conversation.id, turnId, turn.expressionId, correct)
   }
 

@@ -18,6 +18,10 @@ import { withheld } from '../src/catalog/withheld.ts'
 import { learnCatalog } from '../src/catalog/inventory.ts'
 import { newDirectionCard } from '../src/domain/scheduler.ts'
 import { heldForNativeReview } from '../src/foundations/safety.ts'
+// Before lesson.ts, which reads them once: the Start Here lines the build puts into the app.
+import './start-here-terms.ts'
+import { firstLesson } from '../src/path/lesson.ts'
+import { readAll } from './relaunch-scenarios.mjs'
 
 const counter = essentials.find(c => c.id === 'ko-pharmacy-help')
 const original = allConversations.find(c => c.id === 'pharmacy')
@@ -88,44 +92,37 @@ try {
     await hear(button('Play slowly', scope), id + '.slow.mp3')
   }
   const row = id => page.locator('li.row', { has: button(show(id)) })
-  // Every table the learner's progress lives in, read straight from IndexedDB.
-  const stored = () => page.evaluate(async () => {
-    const db = await new Promise((resolve, reject) => {
-      const r = indexedDB.open('lingo-lite')
-      r.onsuccess = () => resolve(r.result)
-      r.onerror = () => reject(r.error)
-    })
-    const out = {}
-    for (const name of db.objectStoreNames) {
-      out[name] = await new Promise(resolve => {
-        const r = db.transaction(name).objectStore(name).getAll()
-        r.onsuccess = () => resolve(r.result)
-      })
-    }
-    db.close()
-    return out
-  })
+  // Every table the learner's progress lives in, read straight from IndexedDB. readAll opens only the databases that
+  // exist, so it never creates one.
+  const stored = () => page.evaluate(readAll)
   async function nothingLearned() {
-    const db = await stored()
+    const saved = await stored()
+    const db = saved['lingo-lite-manual'].stores
     assert.deepEqual(db.cards, [], 'no Expression card')
     assert.deepEqual(db.introductions, [], 'no Expression introduced')
     assert.deepEqual(db.stars, [], 'no Topic stars')
     assert.deepEqual(db.focus, [], 'nothing put in Focus')
-    assert.deepEqual(db.ignored, [], 'nothing Ignored')
+    assert.ok(!('ignored' in db), 'nothing can be Ignored: there is no ignored store')
     assert.ok(db.answers.every(a => a.kind === 'reply' || a.kind === 'catch'), 'only Conversation answers')
     assert.ok(db.sessions.every(s => s.type === 'conversation'), 'only Conversation sessions')
+    const loop = saved['lingo-lite-loop.ko'].stores
+    for (const name of ['runs', 'responses', 'finishes', 'introductions', 'cards']) assert.deepEqual(loop[name], [], `the learning loop has no ${name}`)
+    const shared = saved['lingo-lite-loop'].stores
+    for (const name of ['days', 'counted', 'awards']) assert.deepEqual(shared[name], [], `no daily credit: no ${name}`)
     return db
   }
   // The departure board belongs to the signed-out landing only; the signed-in app never renders it.
   async function noBoard() {
     assert.equal(await page.locator('.board, .flap, [aria-label="Departures"]').count(), 0, 'no departure board in the app')
   }
-  async function home({ learned = '0' } = {}) {
+  // Home is the learning path: its first lesson is still next and no review is due. Start Here is reached from Topics.
+  async function home() {
     await click('Home')
-    await button('Start Here · Say these first').waitFor()
-    assert.equal(await page.locator('.home-stats div', { hasText: 'Learned' }).locator('b').textContent(), learned)
-    assert.equal(await page.locator('.home-stats div', { hasText: 'reviews due' }).locator('b').textContent(), '0')
-    await button(/^Continue · learn \d+ new$/).waitFor()
+    await button('Continue').waitFor()
+    assert.equal(await page.locator('.home-hero h1').textContent(), firstLesson.title)
+    await page.getByText(`Next up: ${firstLesson.title}.`, { exact: true }).waitFor()
+    assert.equal(await page.getByText(/reviews? (is|are) due/).count(), 0, 'no review is due')
+    await button('Conversations').waitFor()
     await noBoard()
   }
   const hitsOnScreen = () => page.locator('.row-main[aria-label^="Show "]').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
@@ -328,6 +325,7 @@ try {
     await visible('잘했어요!')
     assert.equal(await page.getByText('Newly Learned').count(), 0, 'a Conversation never makes a phrase Learned')
     const accuracy = await page.locator('.summary-grid div', { hasText: 'accuracy' }).locator('b').textContent()
+    assert.deepEqual(await page.locator('.summary-grid > div span').allTextContents(), ['accuracy'], 'no XP or streak')
     const started = await page.evaluate(() => window.startedClips)
     await click('Done')
     return { visited, said, accuracy, started }
@@ -399,13 +397,14 @@ try {
   await home()
   db = await nothingLearned()
   assert.deepEqual(db.foundations, [{ id: 'pharmacy' }])
-  // Shared Stats: the two runs' answers count as Conversation answers; no phrase answer, introduction or Learned.
+  // The two runs' answers are kept as Conversation answers (no phrase answer, introduction or Learned: nothingLearned).
+  assert.deepEqual(['reply', 'catch'].map(kind => db.answers.filter(a => a.kind === kind).length), [10, 2])
+  // Stats is the practice calendar: these activities earned no practised day.
   await click('Stats')
-  for (const label of ['Speak · 0', 'Listen · 0', 'See · 0', 'Listen-and-pick · 0', 'Conversation replies · 10', 'Catches · 2']) {
-    await page.getByText(label, { exact: true }).waitFor()
-  }
-  const expressions = await page.getByRole('heading', { name: 'Expressions', exact: true }).locator('xpath=following-sibling::*[1]').textContent()
-  assert.match(expressions.trim(), /^0 of \d+ introduced · 0 Learned$/)
+  await page.getByRole('heading', { name: 'Your practice', exact: true }).waitFor()
+  await page.locator('.calendar-table').waitFor()
+  assert.equal(await page.locator('td.is-practised').count(), 0, 'no practised day')
+  assert.match(await page.locator('.calendar-facts').innerText(), /Longest streak\s+0 days/)
   await noBoard()
 
   // 11. Reload: progress persists, and a simulated installed entry opens the app, not the landing.
@@ -421,20 +420,24 @@ try {
   const installed = await context.newPage()
   await installed.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
   await installed.goto(base)
-  await installed.getByRole('button', { name: 'Start Here · Say these first', exact: true }).waitFor()
+  await installed.getByRole('button', { name: 'Continue', exact: true }).waitFor()
+  assert.equal(await installed.locator('.home-hero h1').textContent(), firstLesson.title)
   assert.equal(installed.url(), base)
+  await installed.locator('nav.tabs').getByRole('button', { name: 'Topics', exact: true }).click()
+  await installed.locator('button.row', { hasText: '1. Say these first' }).getByText('Up next', { exact: true }).waitFor()
 
   // 12. A returning learner whose storage already holds Progress for withheld content (from before Ticket 08): an
   // introduced allergy line due for review, a Learned peanut-allergy card, the medicine line in Focus and the original
   // pharmacy script due. One ordinary due card (thank-you) shows the filter is selective. Nothing stored is deleted or
-  // changed, but none of the withheld Progress is reviewed, Learned, in Focus, due or listed.
+  // changed, but none of the withheld Progress is reviewed, Learned, in Focus, due or listed. The same cards are seeded
+  // in the manual Progress and in the learning loop, whose reviews are the ones the app offers.
   const returning = await browser.newContext({ viewport: { width: 390, height: 844 } })
   if (!realOffline) await returning.route(url => !url.href.startsWith(base), route => { outside.push(route.request().url()); return route.abort() })
   const back = await returning.newPage()
   back.on('pageerror', err => errors.push(err.message))
   back.setDefaultTimeout(10000)
   await back.goto(base + '?start')
-  await back.getByRole('button', { name: 'Start Here · Say these first', exact: true }).waitFor()
+  await back.getByRole('button', { name: 'Continue', exact: true }).waitFor()
   const past = Date.now() - 86_400_000
   const due = (id, direction, extra = {}) => ({ ...newDirectionCard(id, direction, past), due: past, ...extra })
   const { key: _k, expressionId: _e, direction: _d, ...schedule } = due('thank-you', 'speak')
@@ -444,34 +447,33 @@ try {
     focus: [{ expressionId: 'medicine', at: past }],
     conversationCards: [{ ...schedule, conversationId: 'pharmacy' }],
   }
-  const backStored = () => back.evaluate(async names => {
-    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('lingo-lite'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
-    const out = {}
-    for (const name of names) out[name] = await new Promise(resolve => { const r = db.transaction(name).objectStore(name).getAll(); r.onsuccess = () => resolve(r.result) })
-    db.close()
-    return out
-  }, Object.keys(seeded))
-  await back.evaluate(async rows => {
-    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('lingo-lite'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
-    const tx = db.transaction(Object.keys(rows), 'readwrite')
-    for (const [name, list] of Object.entries(rows)) for (const row of list) tx.objectStore(name).put(row)
-    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error) })
-    db.close()
-  }, seeded)
+  const backStored = async () => {
+    const saved = await back.evaluate(readAll)
+    const manual = saved['lingo-lite-manual'].stores
+    return { ...Object.fromEntries(Object.keys(seeded).map(name => [name, manual[name]])), loopCards: saved['lingo-lite-loop.ko'].stores.cards }
+  }
+  await back.evaluate(async writes => {
+    for (const [dbName, rows] of writes) {
+      const db = await new Promise((resolve, reject) => { const r = indexedDB.open(dbName); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
+      const tx = db.transaction(Object.keys(rows), 'readwrite')
+      for (const [name, list] of Object.entries(rows)) for (const row of list) tx.objectStore(name).put(row)
+      await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error) })
+      db.close()
+    }
+  }, [['lingo-lite-manual', seeded], ['lingo-lite-loop.ko', { cards: seeded.cards }]])
   const sorted = db => Object.fromEntries(Object.entries(db).map(([k, v]) => [k, [...v].sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)]))
   const before = sorted(await backStored())
   await back.reload()
-  const stat = label => back.locator('.home-stats div', { hasText: label }).locator('b').textContent()
-  await back.getByRole('button', { name: 'Continue · review 1', exact: true }).waitFor()
-  assert.equal(await stat('reviews due'), '1', 'only the ordinary card is due')
-  assert.equal(await stat('Learned'), '0', 'the withheld Learned card does not count')
-  await back.getByRole('button', { name: 'Focus · 0 Expressions', exact: true }).waitFor()
+  await back.getByText('1 review is due.', { exact: true }).waitFor() // only the ordinary card is due
+  await back.getByRole('button', { name: 'Review due phrases', exact: true }).waitFor()
   await back.getByRole('button', { name: 'Conversations', exact: true }).waitFor()
-  // Focus: the withheld medicine line is not listed and gives no Focus session.
-  await back.getByRole('button', { name: 'Focus · 0 Expressions', exact: true }).click()
-  await back.getByText('Nothing in Focus yet.', { exact: true }).waitFor()
-  assert.ok(await back.getByRole('button', { name: 'Start Focus session', exact: true }).isDisabled())
-  await back.getByRole('button', { name: 'Back to Home', exact: true }).click()
+  // Focus: the withheld medicine line, in Focus and due, gives no Focus practice.
+  assert.equal(await back.getByRole('button', { name: 'Practise Focus phrases', exact: true }).count(), 0)
+  // Learned is counted in Topics: the withheld Learned card does not count.
+  await back.getByRole('button', { name: 'Topics', exact: true }).click()
+  await back.locator('li.row.topic', { hasText: 'Health & emergencies' }).getByText(`0/${publicHealth} introduced · 0 Learned`).waitFor()
+  for (const text of await back.locator('li.row.topic').allTextContents()) assert.match(text, /· 0 Learned/)
+  await back.getByRole('button', { name: 'Home', exact: true }).click()
   // Conversations: the due original script is neither listed nor counted.
   await back.getByRole('button', { name: 'Conversations', exact: true }).click()
   await back.locator('.conversations-page').getByText('Ask for help at a pharmacy', { exact: true }).waitFor()
@@ -485,17 +487,22 @@ try {
   await back.getByRole('button', { name: 'Home', exact: true }).click()
   // Storage is exactly as seeded: nothing was deleted, rewritten or re-dated.
   assert.deepEqual(sorted(await backStored()), before, 'withheld Progress is kept untouched in storage')
-  for (const [name, rows] of Object.entries(seeded)) assert.equal(before[name].length, rows.length, name)
+  for (const [name, rows] of Object.entries({ ...seeded, loopCards: seeded.cards })) assert.equal(before[name].length, rows.length, name)
   // The review session is the ordinary card alone, and offers no withheld line as a Korean option.
-  await back.getByRole('button', { name: 'Continue · review 1', exact: true }).click()
+  await back.getByRole('button', { name: 'Review due phrases', exact: true }).click()
   // Position counts from 0: one question in all.
   await back.locator('.session-progress[aria-label="0 of 1"]').waitFor({ state: 'attached' })
-  const said = back.getByRole('button', { name: 'I said it, show options', exact: true })
+  const said = back.getByRole('button', { name: 'I’ve thought or said it', exact: true })
+  const options = back.locator('.path-option')
+  await said.or(options).first().waitFor()
   if (await said.count()) await said.click()
-  await back.locator('.options button').first().waitFor()
+  await options.first().waitFor()
   for (const text of await back.locator('.options [lang="ko"], .session [lang="ko"]').allTextContents()) {
     assert.ok(!heldHangul.has(text.trim()), 'review offers withheld ' + text)
   }
+  const [run] = (await back.evaluate(readAll))['lingo-lite-loop.ko'].stores.runs
+  assert.deepEqual(run.plan.challenges.map(c => c.target), ['thank-you'], 'the review asks the ordinary card alone')
+  for (const id of run.plan.challenges[0].options) assert.ok(!held.has(id), 'review offers withheld ' + id)
   await returning.close()
 
   assert.deepEqual(errors, [])

@@ -1,6 +1,6 @@
 # Self-graded spaced-repetition flashcards instead of a Duolingo-style exercise mix
 
-Status: accepted; the self-grading part is superseded by ADR 0003.
+Status: accepted; the self-grading part is superseded by ADR 0003. Amended by ADR 0008.
 
 The original idea was a game-style app with mixed exercise types (multiple choice, match pairs, listen-and-pick). We chose flashcards scheduled by FSRS instead: English → say the Korean aloud → reveal → self-grade, plus a separate Listen Direction. A single listen-and-pick check is kept, and only in the Learn session. The research is consistent that recall-type practice beats recognition-type practice for retention (Rowland 2014; Kang et al. 2007), and that practising English → Korean builds speaking ability (Webb 2009), which is what a traveller needs. Multiple-choice lures can plant errors (Roediger & Marsh 2005), and match-pairs can be solved by elimination. Gamification shows small, fragile effects on learning (Sailer & Homner 2020), so it is kept to a thin layer (XP, Streak, Stars, stats) on top of the loop rather than shaping the exercises.
 

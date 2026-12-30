@@ -1,7 +1,9 @@
 import { playClip } from '../audio/player.ts'
+import { hasSound } from '../packs/active.ts'
 
-/** Normal and Slow playback for one Expression. */
+/** Normal and Slow playback for one Expression. Nothing in a language without recordings. */
 export function PlayButtons({ expressionId, size = 'normal' }: { expressionId: string; size?: 'normal' | 'large' }) {
+  if (!hasSound()) return null
   return (
     <div className={`play-buttons ${size}`}>
       <button type="button" className="play" onClick={() => playClip(expressionId, 'normal')} aria-label="Play">

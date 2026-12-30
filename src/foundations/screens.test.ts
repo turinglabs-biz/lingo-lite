@@ -50,7 +50,7 @@ it('renders every recorded number and date once available, with opt-in month pra
 
 it('recommends courtesy then counting on Home, preserving reviews, manual batches and Topics', () => {
   const progress = {
-    practiceCatalog: catalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
+    practiceCatalog: catalog, introduced: new Set(), learned: new Set(), focus: new Set(),
     nextBatchSize: 15, dueCount: 0, stars: new Map(), foundations: new Set<string>(),
   } as Progress
   const actions = { progress, phrasesLearned: 0, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {}, openLesson() {}, onOpen() {} }
@@ -70,7 +70,7 @@ it('recommends courtesy then counting on Home, preserving reviews, manual batche
 it("shows the shared Phrases learned on Home's Learned tile, beside the active pack's own reviews due", () => {
   // Ticket 11: the pack in use has one Expression Learned right now; every language together has ever Learned 5.
   const progress = {
-    practiceCatalog: catalog, introduced: new Set(['hello']), learned: new Set(['hello']), ignored: new Set(), focus: new Set(),
+    practiceCatalog: catalog, introduced: new Set(['hello']), learned: new Set(['hello']), focus: new Set(),
     nextBatchSize: 15, dueCount: 3, stars: new Map(), foundations: new Set<string>(),
   } as Progress
   const home = renderToStaticMarkup(createElement(Home, { progress, phrasesLearned: 5, onReview() {}, onLearn() {}, onFocus() {}, onConversations() {}, openLesson() {} }))

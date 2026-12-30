@@ -31,13 +31,11 @@ export function Home({
   onFocus: () => void
   onConversations: () => void
 }) {
-  const { dueCount, nextBatchSize, introduced, focus, ignored, practiceCatalog } = progress
-  // Ignored Expressions are left out of the Batch count.
-  const introducedCount = [...introduced].filter((id) => !ignored.has(id)).length
+  const { dueCount, nextBatchSize, introduced, focus, practiceCatalog } = progress
   const next = recommend(lessons, progress.foundations)
   const allIntroduced = nextBatchSize === 0
   const continueAction = dueCount > 0 ? onReview : allIntroduced ? null : onLearn
-  const batchesDone = Math.ceil(introducedCount / BATCH_SIZE)
+  const batchesDone = Math.ceil(introduced.size / BATCH_SIZE)
   const totalBatches = Math.ceil(practiceCatalog.length / BATCH_SIZE)
 
   return (

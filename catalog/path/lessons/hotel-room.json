@@ -1,0 +1,64 @@
+{
+ "id": "hotel-room",
+ "title": "Get your room",
+ "teach": [
+  { "expressionId": "here-you-are", "why": "Say it as you hand something over, such as your passport or card." },
+  { "expressionId": "room-heard", "why": "Cheung is a floor and ho a room number: chil is 7, and chil-baek-sam is 703." },
+  { "expressionId": "checkin-from-three-heard", "why": "Se si is three o’clock, and bu-teo means from." }
+ ],
+ "reasons": {
+  "have-reservation": "This tells them you’ve booked.",
+  "once-more": "This asks them to say it again."
+ },
+ "slots": {
+  "give-passport": { "kind": "context", "target": "here-you-are", "options": "korean", "cue": "passport-heard" },
+  "recall-give": { "kind": "recall", "target": "here-you-are", "options": "korean" },
+  "room-floor": { "kind": "listening", "target": "room-heard", "options": "text" },
+  "room-door": { "kind": "listening", "target": "room-heard", "options": "text" },
+  "three-time": { "kind": "listening", "target": "checkin-from-three-heard", "options": "text" },
+  "three-plan": { "kind": "listening", "target": "checkin-from-three-heard", "options": "text" },
+  "reply-booking": { "kind": "context", "target": "have-reservation", "options": "korean", "cue": "reservation-heard" },
+  "missed-room": { "kind": "context", "target": "once-more", "options": "korean", "cue": "room-heard" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "room-floor", "scene": "The clerk slides your key card across the desk and says this.", "ask": "Which floor is your room on?", "right": "The 7th", "options": ["The 3rd", "room-heard", "The 8th", "The 6th"] },
+    { "slot": "give-passport", "scene": "Your passport is ready in your hand at the front desk.", "ask": "What do you say as you pass it over?", "options": ["here-you-are", "card-ok", "sorry", "goodbye-staying"] },
+    { "slot": "three-time", "scene": "You reach your hotel in the morning, and the desk tells you this.", "ask": "When does check-in start?", "right": "At 3 o’clock", "options": ["At 1 o’clock", "At 4 o’clock", "checkin-from-three-heard", "At 11 o’clock"] },
+    { "slot": "reply-booking", "scene": "You paid for tonight’s room online, and now you’re at reception.", "ask": "What do you answer?", "options": ["goodbye-staying", "how-much", "card-ok", "have-reservation"] },
+    { "slot": "room-door", "scene": "You’re given your key, along with these words.", "ask": "Which door do you look for?", "right": "703", "options": ["room-heard", "307", "713", "730"] },
+    { "slot": "recall-give", "scene": "You’ve printed your booking, and you’re putting the sheet into the clerk’s hand.", "ask": "What do you say?", "options": ["how-much", "water-please", "here-you-are", "goodbye-staying"] },
+    { "slot": "three-plan", "scene": "It’s two o’clock. You’d like to go up to your room, and you hear this.", "ask": "Can you check in yet?", "right": "No, not for another hour", "options": ["Yes, go straight up", "checkin-from-three-heard", "No, not until four", "No, not until tomorrow"] },
+    { "slot": "missed-room", "scene": "You caught the floor, but the room number slipped past you.", "ask": "What do you ask?", "options": ["here-you-are", "card-ok", "goodbye-staying", "once-more"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "recall-give", "scene": "You’re giving a taxi driver the notes for your fare.", "ask": "What do you say as they take the money?", "options": ["how-long", "here-you-are", "once-more", "bathroom-where"] },
+    { "slot": "three-time", "scene": "It’s one o’clock when you ask about your room, and you hear this.", "ask": "How long will you have to wait?", "right": "Two hours", "options": ["checkin-from-three-heard", "One hour", "Three hours", "No time at all"] },
+    { "slot": "room-door", "scene": "Your friend’s room is next to yours, one number higher. You hear yours.", "ask": "What number is on your friend’s door?", "right": "704", "options": ["702", "803", "room-heard", "714"] },
+    { "slot": "give-passport", "scene": "You dig your passport out of your rucksack while the receptionist waits.", "ask": "What do you say when you offer it?", "options": ["to-go", "how-much", "goodbye-leaving", "here-you-are"] },
+    { "slot": "three-plan", "scene": "You plan to come back to the hotel at four. At the desk, you hear this.", "ask": "Will you be able to check in then?", "right": "Yes, check-in will have started", "options": ["checkin-from-three-heard", "No, it starts at five", "No, it will have ended", "No, it starts at six"] },
+    { "slot": "missed-room", "scene": "A suitcase clatters past and drowns out what you’re being told.", "ask": "What do you say?", "options": ["goodbye-leaving", "once-more", "here-you-are", "card-ok"] },
+    { "slot": "room-floor", "scene": "You step into the lift with your bags after hearing this.", "ask": "Which button do you press?", "right": "7", "options": ["1", "3", "room-heard", "10"] },
+    { "slot": "reply-booking", "scene": "The night receptionist checks a list as you come in with your suitcase. Your name is on it.", "ask": "How do you reply?", "options": ["goodbye-staying", "to-this-address", "eat-here", "have-reservation"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "reply-booking", "scene": "You’ve carried your bags into the guesthouse where you’ve reserved a bed.", "ask": "What do you say back?", "options": ["how-long", "have-reservation", "pay-cash", "goodbye-leaving"] },
+    { "slot": "room-door", "scene": "The lift opens beside room 701, and the numbers rise door by door. You were told this.", "ask": "Counting 701 as the first, which door is yours?", "right": "The third", "options": ["The second", "The seventh", "room-heard", "The fourth"] },
+    { "slot": "give-passport", "scene": "The guesthouse owner is waiting, and you’ve just found your passport.", "ask": "What do you say as you hold it out?", "options": ["once-more", "bathroom-where", "water-please", "here-you-are"] },
+    { "slot": "three-time", "scene": "You walk in with your bags at half past two and hear this.", "ask": "How long is it until check-in?", "right": "Half an hour", "options": ["checkin-from-three-heard", "An hour and a half", "Three hours", "No wait at all"] },
+    { "slot": "missed-room", "scene": "You had your pen ready, but the numbers went by before you could write them.", "ask": "What do you ask the clerk?", "options": ["card-ok", "once-more", "here-you-are", "goodbye-staying"] },
+    { "slot": "recall-give", "scene": "The owner needs to see your booking email, so you pass your phone across.", "ask": "What do you say?", "options": ["how-much", "bathroom-where", "here-you-are", "water-please"] },
+    { "slot": "three-plan", "scene": "You want to get into your room as early as you can, and you’re told this.", "ask": "Which plan is best?", "right": "Come back at three", "options": ["checkin-from-three-heard", "Come back at one", "Come back at two", "Come back at four"] },
+    { "slot": "room-floor", "scene": "Your friend’s room is one floor below yours. You hear where yours is.", "ask": "Which floor is your friend on?", "right": "The 6th", "options": ["The 7th", "The 8th", "The 2nd", "room-heard"] }
+   ]
+  }
+ ]
+}

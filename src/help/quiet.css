@@ -1,0 +1,54 @@
+/* Quiet, to the left of Help (.help-button in src/styles.css, about 55px plus 2rem wide). Preview only. */
+.quiet-button {
+  position: fixed;
+  z-index: 20;
+  top: calc(8px + env(safe-area-inset-top));
+  right: calc(max(12px, calc((100vw - 560px) / 2 + 12px)) + 63px + 2.1rem);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 2px 6px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.68rem;
+  line-height: 1.1;
+}
+.quiet-button svg {
+  width: 20px;
+  height: 20px;
+}
+.quiet-button[aria-checked='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* Inside Help it sits in the heading's row, and on a card shown from there it has the corner to itself. */
+.help-head .quiet-button {
+  position: static;
+  margin-left: auto;
+}
+.show-frame .quiet-button {
+  right: max(12px, calc((100vw - 560px) / 2 + 12px));
+}
+/* A full-screen card starts below the buttons. */
+:is(.show-frame, .foundation-show):has(> .quiet-button) .show {
+  padding-top: calc(60px + env(safe-area-inset-top));
+}
+/* The headers keep room for both buttons, and wrap rather than run under them. */
+:root:has(.quiet-button) .app-header,
+:root:has(.quiet-button) .session-head {
+  flex-wrap: wrap;
+  padding-right: calc(112px + 3.8rem);
+}
+:root:has(.quiet-button) .session-progress {
+  min-width: 16px;
+}
+:root:has(.quiet-button) .session-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

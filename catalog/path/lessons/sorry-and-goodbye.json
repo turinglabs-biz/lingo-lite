@@ -1,0 +1,60 @@
+{
+ "id": "sorry-and-goodbye",
+ "title": "Say sorry and goodbye",
+ "teach": [
+  { "expressionId": "sorry", "why": "This apologises. To only get someone’s attention, use jeo-gi-yo instead." },
+  { "expressionId": "goodbye-staying", "why": "You’re the one walking out. Ge means stay, so you wish them a good stay." },
+  { "expressionId": "goodbye-leaving", "why": "The other person is setting off. Ga means go, so you wish them a good journey." }
+ ],
+ "slots": {
+  "use-sorry": { "kind": "context", "target": "sorry", "options": "korean" },
+  "recall-sorry": { "kind": "recall", "target": "sorry", "options": "korean" },
+  "hear-staying": { "kind": "listening", "target": "goodbye-staying", "options": "text" },
+  "use-staying": { "kind": "context", "target": "goodbye-staying", "options": "korean" },
+  "recall-staying": { "kind": "recall", "target": "goodbye-staying", "options": "korean" },
+  "hear-leaving": { "kind": "listening", "target": "goodbye-leaving", "options": "text" },
+  "use-leaving": { "kind": "context", "target": "goodbye-leaving", "options": "korean" },
+  "recall-leaving": { "kind": "recall", "target": "goodbye-leaving", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "use-sorry", "scene": "You’ve just trodden on a stranger’s foot on the train.", "ask": "What do you say?", "options": ["sorry", "excuse-me-attention", "thank-you", "goodbye-leaving"] },
+    { "slot": "use-staying", "scene": "You’re leaving a tea shop, and the owner stays behind the counter.", "ask": "Which goodbye do you say?", "options": ["goodbye-leaving", "goodbye-staying", "hello", "excuse-me-attention"] },
+    { "slot": "use-leaving", "scene": "You’re staying at the guesthouse, and another guest is heading off to the airport.", "ask": "Which goodbye do you say?", "options": ["goodbye-staying", "hello", "goodbye-leaving", "sorry"] },
+    { "slot": "hear-staying", "scene": "Two people part at a shop door. One of them says this.", "ask": "Who is leaving?", "right": "The one speaking", "options": ["The one listening", "Both of them", "Neither of them", "goodbye-staying"] },
+    { "slot": "recall-sorry", "scene": "Your backpack has knocked over a stranger’s drink.", "ask": "How do you apologise?", "options": ["sorry", "thank-you", "excuse-me-attention", "goodbye-staying"] },
+    { "slot": "hear-leaving", "scene": "One of two friends is going home. At the door, you hear one say this to the other.", "ask": "Who is going home?", "right": "The one hearing it", "options": ["The one speaking", "goodbye-leaving", "Neither, they’ve just met", "Neither, it’s an apology"] },
+    { "slot": "recall-staying", "scene": "You’ve dropped in on a friend at work and now head home, while your friend stays at the desk.", "ask": "What do you say?", "options": ["hello", "goodbye-leaving", "goodbye-staying", "sorry"] },
+    { "slot": "recall-leaving", "scene": "Your visitor puts on their shoes to go, while you remain in your room.", "ask": "How do you see them off?", "options": ["goodbye-staying", "excuse-me-attention", "hello", "goodbye-leaving"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "recall-sorry", "scene": "You arrive twenty minutes late and your guide has been waiting in the cold.", "ask": "What do you say?", "options": ["excuse-me-attention", "sorry", "goodbye-leaving", "help-me-please"] },
+    { "slot": "hear-staying", "scene": "Someone says this to you in your hotel lobby while you sit with your coffee.", "ask": "What is that person about to do?", "right": "Go, while you stay", "options": ["Stay, while you go", "Sit down beside you", "goodbye-staying", "Ask you for help"] },
+    { "slot": "use-leaving", "scene": "You work the desk for a friend’s stall, and a shopper turns to walk away while you stay put.", "ask": "What goodbye fits?", "options": ["goodbye-leaving", "goodbye-staying", "sorry", "hello"] },
+    { "slot": "recall-staying", "scene": "Your taxi is here. Your host will wave from the doorway and remain at home.", "ask": "Which goodbye is yours?", "options": ["hello", "goodbye-leaving", "goodbye-staying", "excuse-me-attention"] },
+    { "slot": "hear-leaving", "scene": "You’re zipping up your coat to go, and the shopkeeper says this.", "ask": "What do they mean?", "right": "Goodbye as you go", "options": ["Please stay longer", "Sorry to keep you", "Welcome back inside", "goodbye-leaving"] },
+    { "slot": "use-sorry", "scene": "You sat in a seat that turns out to be someone else’s, and they’re showing you their ticket.", "ask": "What do you say?", "options": ["sorry", "goodbye-staying", "thank-you", "excuse-me-attention"] },
+    { "slot": "use-staying", "scene": "You’ve paid for your haircut and you’re heading out. The barber isn’t going anywhere.", "ask": "What goodbye do you say?", "options": ["goodbye-leaving", "goodbye-staying", "hello", "once-more"] },
+    { "slot": "recall-leaving", "scene": "Your classmate’s bus is pulling in. You’re waiting at the stop for a later one.", "ask": "What do you say to your classmate?", "options": ["goodbye-staying", "sorry", "hello", "goodbye-leaving"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "recall-staying", "scene": "Your friends are still finishing dinner, but you have a train to catch.", "ask": "How do you say goodbye to them?", "options": ["goodbye-staying", "goodbye-leaving", "sorry", "hello"] },
+    { "slot": "hear-leaving", "scene": "A receptionist says this to a couple with suitcases.", "ask": "What are the couple doing?", "right": "Heading out", "options": ["Just arriving", "goodbye-leaving", "Saying sorry", "Staying at the desk"] },
+    { "slot": "use-sorry", "scene": "You closed a lift door on someone by mistake, and it has opened again.", "ask": "What do you tell them?", "options": ["goodbye-leaving", "excuse-me-attention", "sorry", "thank-you"] },
+    { "slot": "use-staying", "scene": "Your tour ends at the gate. The guide will wait there for the next group as you walk off.", "ask": "What goodbye do you give?", "options": ["goodbye-leaving", "hello", "excuse-me-attention", "goodbye-staying"] },
+    { "slot": "use-leaving", "scene": "A café friend waves and steps into the street. You still have half a cup to drink.", "ask": "What do you say?", "options": ["goodbye-leaving", "goodbye-staying", "hello", "sorry"] },
+    { "slot": "recall-sorry", "scene": "You bumped into an older passenger while the bus was braking.", "ask": "How do you say you’re sorry?", "options": ["thank-you", "sorry", "goodbye-staying", "excuse-me-attention"] },
+    { "slot": "hear-staying", "scene": "As a meeting breaks up, you stay in your chair and hear a colleague say this to you.", "ask": "What does it tell you?", "right": "They are going now", "options": ["You should go now", "They want your seat", "goodbye-staying", "They are staying too"] },
+    { "slot": "recall-leaving", "scene": "The delivery rider has handed over your parcel and is riding off from your door.", "ask": "Which goodbye do you call out?", "options": ["hello", "goodbye-staying", "excuse-me-attention", "goodbye-leaving"] }
+   ]
+  }
+ ]
+}

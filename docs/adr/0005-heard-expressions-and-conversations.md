@@ -1,11 +1,11 @@
 # Heard Expressions and scripted Conversations alongside the flashcards
 
-Status: accepted (2026-10-19). It amends ADR 0002.
+Status: accepted (2026-10-19). It amends ADR 0002. Amended by ADRs 0008 and 0009.
 
 On the trip, the hardest part is not what the learner says but what they hear. Staff questions, instructions, announcements and prices come fast and in honorific forms, and the Catalog held almost none of them. We add two things.
 
 **Heard Expressions.** Anything the learner only ever hears joins the Catalog as a Heard Expression.
-- It is learned, scheduled, Focused and Ignored like any Expression, but its only Direction is Listen.
+- It is learned, scheduled and Focused like any Expression, but its only Direction is Listen.
 - The learner is never asked to say it, it is never a Korean option or echoed, and it has no Illustration.
 - Recognition is the right practice for what is only ever heard; Speak stays the recall Direction for everything the learner says.
 - Five existing Expressions that a traveller only hears (어서 오세요, 몇 분이세요?, 드시고 가세요?, 이번 역은, 안녕하십니까) became Heard. Their old Speak and See cards are kept but no longer scheduled, so the change is reversible without losing Progress.

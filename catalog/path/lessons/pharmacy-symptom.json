@@ -1,0 +1,63 @@
+{
+ "id": "pharmacy-symptom",
+ "title": "Say what’s wrong",
+ "teach": [
+  { "expressionId": "pharmacy-where", "why": "Yak-kkuk is a pharmacy, and eo-di-e-yo asks where it is." },
+  { "expressionId": "problem-heard", "why": "Staff are asking what’s wrong. Eo-di-ga means where." },
+  { "expressionId": "headache", "why": "Meo-ri is your head, and a-pa-yo means it hurts." }
+ ],
+ "reasons": {
+  "slowly-please": "This asks them to speak more slowly."
+ },
+ "slots": {
+  "recall-find": { "kind": "recall", "target": "pharmacy-where", "options": "korean" },
+  "use-find": { "kind": "context", "target": "pharmacy-where", "options": "korean" },
+  "hear-problem": { "kind": "listening", "target": "problem-heard", "options": "text" },
+  "use-problem": { "kind": "listening", "target": "problem-heard", "options": "text" },
+  "reply-head": { "kind": "context", "target": "headache", "options": "korean", "cue": "problem-heard" },
+  "recall-head": { "kind": "recall", "target": "headache", "options": "korean" },
+  "slow-down": { "kind": "context", "target": "slowly-please", "options": "korean", "cue": "problem-heard" },
+  "follow-head": { "kind": "context", "target": "headache", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "recall-find", "scene": "You’re on an unfamiliar street and want to get to a pharmacy.", "ask": "What do you ask a passer-by?", "options": ["bathroom-where", "pharmacy-where", "how-much", "station-where"] },
+    { "slot": "hear-problem", "scene": "You’ve walked into a pharmacy, and the person behind the counter says this.", "ask": "What do they want to know?", "right": "What’s wrong", "options": ["Where you’re from", "When it started", "problem-heard", "How you’ll pay"] },
+    { "slot": "reply-head", "scene": "Your head has been throbbing all through the museum, and now you’re at the counter.", "ask": "What do you answer?", "options": ["headache", "stomach-ache", "card-ok", "goodbye-staying"] },
+    { "slot": "use-find", "scene": "Your friend says they need a pharmacist. You stop someone outside the station.", "ask": "What do you ask?", "options": ["bathroom-where", "how-long", "english-menu", "pharmacy-where"] },
+    { "slot": "use-problem", "scene": "Your friend is the one feeling unwell, and the pharmacy staff ask this.", "ask": "What should happen next?", "right": "Your friend says what’s wrong", "options": ["problem-heard", "You pay for your things", "You say where you’re staying", "Your friend says where to go"] },
+    { "slot": "follow-head", "scene": "The person at the pharmacy is waiting. The trouble is above your eyebrows.", "ask": "What do you tell them?", "options": ["card-ok", "stomach-ache", "pharmacy-where", "headache"] },
+    { "slot": "slow-down", "scene": "The pharmacist’s question comes out so quickly that it’s one long blur.", "ask": "What do you ask them?", "options": ["goodbye-staying", "thank-you", "slowly-please", "how-much"] },
+    { "slot": "recall-head", "scene": "You’re at a pharmacy counter, pointing at your forehead, and want to put it into words.", "ask": "How do you say what’s wrong?", "options": ["stomach-ache", "headache", "water-please", "how-much"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "use-find", "scene": "A map app has failed you, and you need somewhere with a pharmacist.", "ask": "What do you ask a shop assistant?", "options": ["how-much", "bathroom-where", "pharmacy-where", "english-menu"] },
+    { "slot": "reply-head", "scene": "You’re rubbing your temples when the pharmacy staff turn to you.", "ask": "How do you reply?", "options": ["headache", "goodbye-leaving", "stomach-ache", "pharmacy-where"] },
+    { "slot": "hear-problem", "scene": "At the pharmacy counter you’re greeted with this question.", "ask": "What should you tell them about?", "right": "What’s bothering you", "options": ["problem-heard", "Your hotel booking", "Your travel plans", "Your payment card"] },
+    { "slot": "recall-head", "scene": "The pharmacy is busy, and you want the staff to know your head is the trouble.", "ask": "What do you say?", "options": ["water-please", "stomach-ache", "card-ok", "headache"] },
+    { "slot": "slow-down", "scene": "You know you’re being asked something at the pharmacy, but the pace is far too fast.", "ask": "What do you say?", "options": ["thank-you", "slowly-please", "goodbye-leaving", "card-ok"] },
+    { "slot": "follow-head", "scene": "Your stomach is fine, but there’s a pounding behind your forehead. The pharmacist looks up.", "ask": "What do you explain?", "options": ["how-much", "pharmacy-where", "headache", "stomach-ache"] },
+    { "slot": "use-problem", "scene": "You’ve practised how to say what hurts, and then you hear this at a pharmacy.", "ask": "Is now the moment to say it?", "right": "Yes, they’re asking what’s wrong", "options": ["No, they’re asking for money", "problem-heard", "No, they’re asking your name", "No, they’re saying goodbye"] },
+    { "slot": "recall-find", "scene": "You’d like to buy something from a pharmacist, but you can’t see one anywhere.", "ask": "How do you ask for directions to one?", "options": ["station-where", "bathroom-where", "how-long", "pharmacy-where"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "hear-problem", "scene": "You step up to the window of a small pharmacy and hear this.", "ask": "Which reply fits?", "right": "“My head hurts”", "options": ["problem-heard", "“Since yesterday”", "“I’ll pay by card”", "“Where’s the pharmacy?”"] },
+    { "slot": "follow-head", "scene": "Your friend waits outside while you go in. Your own head aches as you reach the counter.", "ask": "What do you tell the staff?", "options": ["stomach-ache", "headache", "water-please", "pharmacy-where"] },
+    { "slot": "recall-find", "scene": "You want the hotel desk to point you towards a pharmacy.", "ask": "What do you ask?", "options": ["how-much", "bathroom-where", "pharmacy-where", "english-menu"] },
+    { "slot": "slow-down", "scene": "The words are over before you’ve picked out a single one. You’d like another go at a calmer speed.", "ask": "What do you ask for?", "options": ["how-much", "goodbye-staying", "thank-you", "slowly-please"] },
+    { "slot": "recall-head", "scene": "You’re at the counter with one hand pressed to your temple.", "ask": "How do you describe the problem?", "options": ["headache", "stomach-ache", "card-ok", "water-please"] },
+    { "slot": "use-problem", "scene": "Your head is pounding as you reach a pharmacy, where you hear this.", "ask": "What are you being invited to do?", "right": "Describe what’s wrong", "options": ["Take a seat and wait", "Show your passport", "problem-heard", "Pay at the counter"] },
+    { "slot": "reply-head", "scene": "A long, noisy day ends with an aching head and a visit to the pharmacy.", "ask": "What do you answer?", "options": ["stomach-ache", "headache", "goodbye-staying", "how-much"] },
+    { "slot": "use-find", "scene": "You’re in a new neighbourhood, and your head hurts. A local is walking past.", "ask": "What do you ask to find help nearby?", "options": ["bathroom-where", "station-where", "how-long", "pharmacy-where"] }
+   ]
+  }
+ ]
+}

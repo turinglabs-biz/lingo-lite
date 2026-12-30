@@ -1,0 +1,64 @@
+{
+ "id": "taxi-destination",
+ "title": "Tell the driver where",
+ "teach": [
+  { "expressionId": "where-to-heard", "why": "A driver asks this to find out your destination. Eo-di is where." },
+  { "expressionId": "to-this-address", "why": "Show the address on your phone as you say this. I ju-so means this address." },
+  { "expressionId": "certainly-heard", "why": "This is a polite yes: your request has been understood." }
+ ],
+ "reasons": {
+  "once-more": "This asks someone to say it again.",
+  "card-ok": "This checks that they take cards."
+ },
+ "slots": {
+  "hear-where": { "kind": "listening", "target": "where-to-heard", "options": "text" },
+  "use-where": { "kind": "listening", "target": "where-to-heard", "options": "text" },
+  "reply-where": { "kind": "context", "target": "to-this-address", "options": "korean", "cue": "where-to-heard" },
+  "recall-address": { "kind": "recall", "target": "to-this-address", "options": "korean" },
+  "hear-certainly": { "kind": "listening", "target": "certainly-heard", "options": "text" },
+  "use-certainly": { "kind": "listening", "target": "certainly-heard", "options": "text" },
+  "repeat-question": { "kind": "context", "target": "once-more", "options": "korean", "cue": "where-to-heard" },
+  "recall-card": { "kind": "recall", "target": "card-ok", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-where", "scene": "You’ve just sat down in a taxi, and the driver turns to you.", "ask": "What do they want to know?", "right": "Your destination", "options": ["How you’ll pay", "where-to-heard", "How many bags you have", "Whether you’re in a hurry"] },
+    { "slot": "reply-where", "scene": "You have your guesthouse’s address open on your phone.", "ask": "What do you answer?", "options": ["card-ok", "how-much", "to-this-address", "one-of-this"] },
+    { "slot": "hear-certainly", "scene": "You’ve asked a driver to take you to a gallery, and you hear this.", "ask": "What does it mean?", "right": "They’ll take you there", "options": ["certainly-heard", "They don’t know the place", "They want the address again", "They’re already booked"] },
+    { "slot": "recall-card", "scene": "Your taxi hasn’t set off, and you realise you have no cash.", "ask": "What do you ask?", "options": ["pay-cash", "how-much", "to-this-address", "card-ok"] },
+    { "slot": "use-where", "scene": "A taxi pulls up and the driver asks you this through the window.", "ask": "What would help them most?", "right": "Showing them an address", "options": ["where-to-heard", "Handing them your fare", "Telling them your name", "Saying how many you are"] },
+    { "slot": "repeat-question", "scene": "A passing lorry drowns out the driver. Before you answer, you want to hear the question again.", "ask": "What do you say?", "options": ["card-ok", "to-this-address", "once-more", "goodbye-leaving"] },
+    { "slot": "use-certainly", "scene": "You asked the driver to wait while you fasten your child’s seat belt, and hear this.", "ask": "What can you expect?", "right": "They’ll wait for you", "options": ["They’ll drive off now", "certainly-heard", "They want you to get out", "They didn’t understand"] },
+    { "slot": "recall-address", "scene": "Your friend has texted you where to meet, with the street and building number. You get into a taxi.", "ask": "What do you say to the driver?", "options": ["card-ok", "one-of-this", "bathroom-where", "to-this-address"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "reply-where", "scene": "You want a clinic whose name you can’t pronounce, but you’ve saved where it is.", "ask": "What do you answer as you show your screen?", "options": ["to-this-address", "once-more", "card-ok", "bathroom-where"] },
+    { "slot": "hear-where", "scene": "A driver loads your suitcase, gets behind the wheel and says this.", "ask": "What are they asking?", "right": "Where you’re going", "options": ["Where you’ve come from", "Whether the boot is shut", "where-to-heard", "Which route you like"] },
+    { "slot": "recall-card", "scene": "A taxi has no payment stickers, and you only want to ride if your bank card will do.", "ask": "What do you ask the driver?", "options": ["how-much", "card-ok", "to-this-address", "pay-cash"] },
+    { "slot": "use-certainly", "scene": "You’ve asked the driver to open the boot for your bags. They reply with this.", "ask": "What happens next?", "right": "The boot gets opened", "options": ["Your bags stay on your lap", "You’re asked to pay first", "You need another taxi", "certainly-heard"] },
+    { "slot": "repeat-question", "scene": "Your friend was chatting over the driver’s words, and you missed them.", "ask": "How do you ask to hear them again?", "options": ["to-this-address", "card-ok", "once-more", "one-of-this"] },
+    { "slot": "use-where", "scene": "You open a taxi door, and the driver says this before you’ve said anything.", "ask": "Which reply fits?", "right": "“The museum, please”", "options": ["“Two of us”", "where-to-heard", "“By card”", "“About an hour ago”"] },
+    { "slot": "recall-address", "scene": "Your host sent the flat’s full address, and you’re hailing a ride from the airport rank.", "ask": "How do you ask to be taken there?", "options": ["to-this-address", "card-ok", "once-more", "bathroom-where"] },
+    { "slot": "hear-certainly", "scene": "You show a map pin and ask to go there. The driver nods and says this.", "ask": "What are they telling you?", "right": "That’s fine, they’ve got it", "options": ["It’s too far for them", "They need to see it again", "The road there is closed", "certainly-heard"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "use-where", "scene": "You’re with friends in the back of a taxi, and the driver asks this.", "ask": "What should one of you do?", "right": "Name the place you’re going", "options": ["Count out the fare", "Say how many you are", "where-to-heard", "Get out and take another cab"] },
+    { "slot": "recall-address", "scene": "It’s late, your hotel card shows the street address, and a taxi has stopped for you.", "ask": "What do you say as you hold up the card?", "options": ["card-ok", "how-much", "one-of-this", "to-this-address"] },
+    { "slot": "hear-certainly", "scene": "You ask your driver to turn the heating down, and hear this.", "ask": "How have they responded?", "right": "They’ve agreed", "options": ["They’ve refused", "certainly-heard", "They’ve asked you to repeat it", "They’ve asked where to go"] },
+    { "slot": "repeat-question", "scene": "You’ve only just put your headphones down, so the driver’s question went past you.", "ask": "What do you say?", "options": ["once-more", "to-this-address", "card-ok", "thank-you"] },
+    { "slot": "use-certainly", "scene": "You’ve asked to go to the address on your screen, with a stop at a cash machine. You hear this.", "ask": "What can you expect?", "right": "Both will be done", "options": ["Only the cash machine", "Neither will be done", "certainly-heard", "You’ll need two taxis"] },
+    { "slot": "reply-where", "scene": "The restaurant booking on your phone shows exactly which building to go to.", "ask": "What do you answer?", "options": ["one-of-this", "card-ok", "once-more", "to-this-address"] },
+    { "slot": "hear-where", "scene": "The meter is still off. Your driver looks in the mirror and says this.", "ask": "What do they need from you?", "right": "The place you want to reach", "options": ["where-to-heard", "Payment in advance", "Your seat belt fastened", "Your phone number"] },
+    { "slot": "recall-card", "scene": "You’re down to a few coins, and the driver is waiting to start.", "ask": "How do you check that your card will work?", "options": ["how-much", "card-ok", "to-this-address", "once-more"] }
+   ]
+  }
+ ]
+}

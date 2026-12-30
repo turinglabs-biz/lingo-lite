@@ -1,0 +1,80 @@
+{
+ "about": "R01C/R09 travel inventory: 140 published phrases across the outcomes. syllabus.json and first-lesson.json specify the approved path subset. coverage.md maps roles and independent access; core.md maps taught, built-and-checked, and reference phrases.",
+ "outcomes": [
+  {
+   "id": "greet", "slice": "R02, R04", "title": "Greet someone and ask for help",
+   "required": ["hello", "help-me-please", "thank-you"],
+   "conversations": ["ko-order-food", "ko-pharmacy-help"],
+   "gaps": ["Getting attention (저기요) is taught separately, in Recover politely."]
+  },
+  {
+   "id": "recover", "slice": "R09A", "title": "Recover politely",
+   "required": ["once-more", "slowly-please", "excuse-me-attention", "sorry", "give-me-please", "goodbye-staying", "goodbye-leaving"],
+   "conversations": ["ko-pharmacy-help"],
+   "gaps": [
+    "Apology and goodbyes are scored in R09A. Published Conversations do not require them.",
+    "“Polite forms” has one line of guidance in Start Here and no check."
+   ]
+  },
+  {
+   "id": "numbers", "slice": "R09B", "title": "Use numbers and counters",
+   "required": ["sino-0", "sino-1", "sino-2", "sino-3", "sino-4", "sino-5", "sino-6", "sino-7", "sino-8", "sino-9", "sino-10", "sino-11", "sino-12", "sino-13", "sino-14", "sino-15", "sino-16", "sino-17", "sino-18", "sino-19", "sino-20", "sino-21", "sino-30", "sino-40", "sino-50", "sino-60", "sino-70", "sino-80", "sino-90", "sino-100", "sino-1000", "sino-10000", "won", "native-1", "native-2", "native-3", "counter-one", "counter-two", "counter-three", "one-person", "two-people", "three-oclock", "thirty-minutes", "price-1000", "price-10000", "price-50000", "which-exit", "exit-six-heard"],
+   "conversations": [],
+   "gaps": ["R09B teaches selected numbers and counters, checks compounds built from them and keeps the full number tables in Start Here."]
+  },
+  {
+   "id": "days", "slice": "R09C", "title": "Understand opening times", "needs": ["numbers"],
+   "required": ["weekday-1", "weekday-2", "weekday-3", "weekday-4", "weekday-5", "weekday-6", "weekday-7", "yesterday", "today", "tomorrow", "morning", "afternoon", "evening", "what-time-open", "what-time-close", "saturday-open-heard"],
+   "conversations": [],
+   "gaps": ["Only one opening-time reply is recorded (Saturday, 10 a.m.). All sound forms would replay the same sentence."]
+  },
+  {
+   "id": "dates", "slice": "R09D", "title": "Confirm booking dates", "needs": ["numbers"],
+   "required": ["month-1", "month-2", "month-3", "month-4", "month-5", "month-6", "month-7", "month-8", "month-9", "month-10", "month-11", "month-12", "july-arrival", "july-departure", "confirm-arrival", "confirm-departure"],
+   "conversations": [],
+   "gaps": ["R09D uses new written booking scenarios, published July date clips reused in new scenes, and a published month clip. There is no unheard booking-date recording in the check."]
+  },
+  {
+   "id": "sentences", "slice": "R09E", "title": "Build practical sentences",
+   "required": ["two-people", "english-menu", "bathroom-where", "water-please", "entrance", "exit", "subway-station"],
+   "conversations": [],
+   "gaps": ["“It’s X” is published only for party size (one or two people)."]
+  },
+  {
+   "id": "food", "slice": "R09F", "title": "Order food or drinks", "needs": ["numbers", "sentences"],
+   "required": ["one-of-this", "for-here-heard", "eat-here", "to-go", "price-12000-heard", "card-ok", "thank-you"],
+   "conversations": ["ko-order-food"],
+   "gaps": ["Guided play asks only for “eat here”. “To go” is accepted in Free play but has no check of its own.", "One recorded total (12,000 won)."]
+  },
+  {
+   "id": "shop", "slice": "R09G", "title": "Buy and pay at a shop", "needs": ["numbers"],
+   "required": ["how-much", "price-4500-heard", "card-ok", "insert-card-heard", "cash-only-heard", "pay-cash", "thank-you"],
+   "conversations": ["ko-shop-pay"],
+   "gaps": ["One published total (4,500 won). Other price lines have Clips but were cut from the product by the owner."]
+  },
+  {
+   "id": "train", "slice": "R09H", "title": "Find the train or exit", "needs": ["sentences"],
+   "required": ["station-where", "go-straight-right-heard", "go-straight", "left", "right", "which-exit", "exit-six-heard", "once-more", "slowly-please"],
+   "conversations": ["ko-train-exit"],
+   "gaps": ["The published Conversation never names an exit. R09H uses the approved Numbers recording “Take exit 6” in the path lesson.", "One recorded set of directions."]
+  },
+  {
+   "id": "taxi", "slice": "R09I", "title": "Take a taxi", "needs": ["greet", "numbers"],
+   "required": ["to-this-address", "where-to-heard", "certainly-heard", "how-long", "twenty-minutes-heard", "drop-off-heard", "stop-here"],
+   "conversations": ["ko-take-taxi"],
+   "gaps": ["One recorded duration (twenty minutes)."]
+  },
+  {
+   "id": "hotel", "slice": "R09J", "title": "Check in at a hotel", "needs": ["greet", "numbers", "dates"],
+   "required": ["have-reservation", "check-in", "reservation-heard", "passport-heard", "here-you-are", "room-heard", "checkin-from-three-heard", "keep-luggage", "luggage-tag-heard", "checkout-time", "checkout-heard", "check-out"],
+   "conversations": ["ko-hotel-check-in"],
+   "gaps": ["One recorded room, check-in time and check-out time each."]
+  },
+  {
+   "id": "pharmacy", "slice": "R09K", "title": "Ask for everyday pharmacy help", "needs": ["days", "sentences"],
+   "required": ["pharmacy-where", "help-me-please", "problem-heard", "headache", "stomach-ache", "fever", "it-hurts", "where-hurts-heard", "once-more", "since-when-heard", "since-yesterday"],
+   "conversations": ["ko-pharmacy-help"],
+   "gaps": ["Allergy, emergency, medicine and dosage lines stay withheld, with no native review."]
+  }
+ ]
+}

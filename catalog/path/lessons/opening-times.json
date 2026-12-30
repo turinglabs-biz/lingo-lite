@@ -1,0 +1,64 @@
+{
+ "id": "opening-times",
+ "title": "Ask about opening times",
+ "teach": [
+  { "expressionId": "what-time-open", "why": "Myeot ssi-e asks at what time. The last word says it’s about opening." },
+  { "expressionId": "what-time-close", "why": "Myeot ssi-e asks at what time. The last word says it’s about closing." },
+  { "expressionId": "saturday-open-heard", "why": "The day comes first, then o-jeon for a.m., then yeol si, ten o’clock." }
+ ],
+ "reasons": {
+  "afternoon": "This also stands for p.m. in front of a time.",
+  "tomorrow": "This is the day after today."
+ },
+ "slots": {
+  "recall-open": { "kind": "recall", "target": "what-time-open", "options": "korean" },
+  "hear-saturday": { "kind": "listening", "target": "saturday-open-heard", "options": "text" },
+  "recall-close": { "kind": "recall", "target": "what-time-close", "options": "korean" },
+  "read-afternoon": { "kind": "recognition", "target": "afternoon", "options": "text" },
+  "use-open": { "kind": "context", "target": "what-time-open", "options": "korean" },
+  "plan-saturday": { "kind": "listening", "target": "saturday-open-heard", "options": "text" },
+  "use-close": { "kind": "context", "target": "what-time-close", "options": "korean" },
+  "use-tomorrow": { "kind": "context", "target": "tomorrow", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "recall-open", "scene": "The museum is still shut, and you’re wondering when you can go in.", "ask": "How do you ask staff?", "options": ["what-time-close", "today", "what-time-open", "how-long"] },
+    { "slot": "hear-saturday", "scene": "You’ve phoned a gallery about its opening hours.", "ask": "When does it open?", "right": "Saturday at 10 a.m.", "options": ["saturday-open-heard", "Sunday at 10 a.m.", "Saturday at 10 p.m.", "Saturday at 11 a.m."] },
+    { "slot": "use-close", "scene": "You’ve just walked into a big bookshop late in the evening and don’t want to be locked in.", "ask": "What do you ask?", "options": ["what-time-open", "what-time-close", "tomorrow", "how-much"] },
+    { "slot": "read-afternoon", "scene": "A café’s sign has this word in front of 2:00.", "ask": "When does it open?", "right": "At 2 p.m.", "options": ["At 2 a.m.", "Two days from now", "Every two hours", "afternoon"] },
+    { "slot": "use-open", "scene": "You want to be first into the fish market in the morning. You’re planning with the hotel desk.", "ask": "What do you ask about the market?", "options": ["what-time-close", "yesterday", "how-much", "what-time-open"] },
+    { "slot": "use-tomorrow", "scene": "You’re too tired for the palace now, so you’ll go after one night’s sleep. A guide asks when you’re coming.", "ask": "What do you say?", "options": ["tomorrow", "today", "yesterday", "afternoon"] },
+    { "slot": "plan-saturday", "scene": "You turn up at the shop at 9 a.m. on the day they name.", "ask": "What happens?", "right": "You wait an hour", "options": ["You walk straight in", "saturday-open-heard", "It has just closed", "You’re a day early"] },
+    { "slot": "recall-close", "scene": "You’re in a museum and want to know how much of the evening you have left there.", "ask": "How do you ask staff?", "options": ["what-time-open", "tomorrow", "what-time-close", "sorry"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "use-close", "scene": "The night market is busy now, and you’d like dinner first and shopping after.", "ask": "What do you check with a stallholder?", "options": ["what-time-close", "what-time-open", "how-much", "yesterday"] },
+    { "slot": "plan-saturday", "scene": "On the day they name, your train leaves at 9:30 a.m.", "ask": "Can you visit before you go?", "right": "No, it opens after your train leaves", "options": ["Yes, with an hour to spare", "Yes, it opens at 9", "No, it’s closed all day", "saturday-open-heard"] },
+    { "slot": "recall-open", "scene": "The bakery shutters are down, and someone is putting out the sign.", "ask": "How do you ask when you can come in?", "options": ["what-time-close", "what-time-open", "slowly-please", "tomorrow"] },
+    { "slot": "use-tomorrow", "scene": "It’s Friday, and you’re meeting a friend on Saturday. Another friend asks which day.", "ask": "What do you say?", "options": ["yesterday", "weekday-7", "tomorrow", "today"] },
+    { "slot": "hear-saturday", "scene": "You asked when the swimming pool opens this week.", "ask": "Which day are they talking about?", "right": "Saturday", "options": ["Sunday", "saturday-open-heard", "Friday", "Every day"] },
+    { "slot": "recall-close", "scene": "The lights are going off on the top floor of a department store, and you still need a gift.", "ask": "How do you ask about the time?", "options": ["today", "how-long", "what-time-open", "what-time-close"] },
+    { "slot": "read-afternoon", "scene": "The cable car timetable puts this word above 1:00, 3:00 and 5:00.", "ask": "When can you ride?", "right": "After lunch", "options": ["afternoon", "Only before noon", "At night", "Only at weekends"] },
+    { "slot": "use-open", "scene": "A friend says the new noodle place is worth queueing for before the doors are unlocked.", "ask": "What do you ask the owner?", "options": ["what-time-close", "today", "what-time-open", "how-much"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "use-open", "scene": "You need to post a parcel as early as you can. The clerk is outside, unlocking a bike.", "ask": "What do you ask?", "options": ["what-time-open", "what-time-close", "how-much", "afternoon"] },
+    { "slot": "hear-saturday", "scene": "You’d like to be first through the door of a small gallery.", "ask": "When should you be there?", "right": "Just before 10 in the morning", "options": ["Just before 9 in the morning", "Just before 10 at night", "Just before noon", "saturday-open-heard"] },
+    { "slot": "read-afternoon", "scene": "A museum ticket has this word stamped on it next to today’s date.", "ask": "Which visit is it good for?", "right": "The one after midday", "options": ["The one before midday", "afternoon", "Tomorrow’s", "Any time this week"] },
+    { "slot": "recall-close", "scene": "You’re sitting in a park café and want to finish your book there before they lock up.", "ask": "How do you ask about that?", "options": ["what-time-open", "today", "what-time-close", "one-of-this"] },
+    { "slot": "use-tomorrow", "scene": "Your flight home is the day after today. A shopkeeper asks when you leave.", "ask": "What do you say?", "options": ["today", "tomorrow", "weekday-6", "yesterday"] },
+    { "slot": "recall-open", "scene": "You’ve arrived at the temple at dawn, and the gate is locked.", "ask": "How do you ask the caretaker about the gate?", "options": ["yesterday", "how-long", "what-time-close", "what-time-open"] },
+    { "slot": "plan-saturday", "scene": "A free talk begins two hours after the doors open on the day they name.", "ask": "When does the talk begin?", "right": "Saturday at noon", "options": ["saturday-open-heard", "Saturday at 10 a.m.", "Sunday at noon", "Saturday at 2 p.m."] },
+    { "slot": "use-close", "scene": "You’re leaving a bag in a shop while you eat and must be back before they shut.", "ask": "What do you ask?", "options": ["what-time-open", "tomorrow", "what-time-close", "sorry"] }
+   ]
+  }
+ ]
+}

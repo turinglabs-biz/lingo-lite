@@ -9,6 +9,10 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { essentials } from '../catalog/conversations.ts'
 import { expressionById } from '../src/catalog/index.ts'
+// Before lesson.ts, which reads them once: the Start Here lines the build puts into the app.
+import './start-here-terms.ts'
+import { firstLesson } from '../src/path/lesson.ts'
+import { readAll } from './relaunch-scenarios.mjs'
 
 const ride = essentials.find(c => c.id === 'ko-take-taxi')
 const hangul = id => expressionById.get(id).hangul
@@ -75,32 +79,23 @@ try {
     await hear(button('Play', scope), id + '.mp3')
     await hear(button('Play slowly', scope), id + '.slow.mp3')
   }
-  // Every table the learner's progress lives in, read straight from IndexedDB.
-  const stored = () => page.evaluate(async () => {
-    const db = await new Promise((resolve, reject) => {
-      const r = indexedDB.open('lingo-lite')
-      r.onsuccess = () => resolve(r.result)
-      r.onerror = () => reject(r.error)
-    })
-    const out = {}
-    for (const name of db.objectStoreNames) {
-      out[name] = await new Promise(resolve => {
-        const r = db.transaction(name).objectStore(name).getAll()
-        r.onsuccess = () => resolve(r.result)
-      })
-    }
-    db.close()
-    return out
-  })
+  // Every table the learner's progress lives in, read straight from IndexedDB. readAll opens only the databases that
+  // exist, so it never creates one.
+  const stored = () => page.evaluate(readAll)
   async function nothingLearned() {
-    const db = await stored()
+    const saved = await stored()
+    const db = saved['lingo-lite-manual'].stores
     assert.deepEqual(db.cards, [], 'no Expression card')
     assert.deepEqual(db.introductions, [], 'no Expression introduced')
     assert.deepEqual(db.stars, [], 'no Topic stars')
     assert.deepEqual(db.focus, [], 'nothing put in Focus')
-    assert.deepEqual(db.ignored, [], 'nothing Ignored')
+    assert.ok(!('ignored' in db), 'nothing can be Ignored: there is no ignored store')
     assert.ok(db.answers.every(a => a.kind === 'reply' || a.kind === 'catch'), 'only Conversation answers')
     assert.ok(db.sessions.every(s => s.type === 'conversation'), 'only Conversation sessions')
+    const loop = saved['lingo-lite-loop.ko'].stores
+    for (const name of ['runs', 'responses', 'finishes', 'introductions', 'cards']) assert.deepEqual(loop[name], [], `the learning loop has no ${name}`)
+    const shared = saved['lingo-lite-loop'].stores
+    for (const name of ['days', 'counted', 'awards']) assert.deepEqual(shared[name], [], `no daily credit: no ${name}`)
     return db
   }
   async function addressNeverStored() {
@@ -111,12 +106,14 @@ try {
       assert.ok(!local.includes(part), 'the address is not in Web Storage')
     }
   }
-  async function home({ learned = '0' } = {}) {
+  // Home is the learning path: its first lesson is still next and no review is due. Start Here is reached from Topics.
+  async function home() {
     await click('Home')
-    await button('Start Here · Say these first').waitFor()
-    assert.equal(await page.locator('.home-stats div', { hasText: 'Learned' }).locator('b').textContent(), learned)
-    assert.equal(await page.locator('.home-stats div', { hasText: 'reviews due' }).locator('b').textContent(), '0')
-    await button(/^Continue · learn \d+ new$/).waitFor()
+    await button('Continue').waitFor()
+    assert.equal(await page.locator('.home-hero h1').textContent(), firstLesson.title)
+    await page.getByText(`Next up: ${firstLesson.title}.`, { exact: true }).waitFor()
+    assert.equal(await page.getByText(/reviews? (is|are) due/).count(), 0, 'no review is due')
+    await button('Conversations').waitFor()
   }
 
   // 1. A fresh account enters through the landing page. As in foundation-browser.mjs, real offline is opt-in: it needs a
@@ -270,6 +267,7 @@ try {
     await visible('잘했어요!')
     assert.equal(await page.getByText('Newly Learned').count(), 0, 'a Conversation never makes a phrase Learned')
     const accuracy = await page.locator('.summary-grid div', { hasText: 'accuracy' }).locator('b').textContent()
+    assert.deepEqual(await page.locator('.summary-grid > div span').allTextContents(), ['accuracy'], 'no XP or streak')
     const started = await page.evaluate(() => window.startedClips)
     await click('Done')
     return { visited, said, accuracy, started }
@@ -330,13 +328,14 @@ try {
   await home()
   db = await nothingLearned()
   assert.deepEqual(db.foundations, [{ id: 'taxi' }])
-  // Shared Stats: the two runs' answers count as Conversation answers; no phrase answer, introduction or Learned.
+  // The two runs' answers are kept as Conversation answers (no phrase answer, introduction or Learned: nothingLearned).
+  assert.deepEqual(['reply', 'catch'].map(kind => db.answers.filter(a => a.kind === kind).length), [9, 3])
+  // Stats is the practice calendar: these activities earned no practised day.
   await click('Stats')
-  for (const label of ['Speak · 0', 'Listen · 0', 'See · 0', 'Listen-and-pick · 0', 'Conversation replies · 9', 'Catches · 3']) {
-    await page.getByText(label, { exact: true }).waitFor()
-  }
-  const expressions = await page.getByRole('heading', { name: 'Expressions', exact: true }).locator('xpath=following-sibling::*[1]').textContent()
-  assert.match(expressions.trim(), /^0 of \d+ introduced · 0 Learned$/)
+  await page.getByRole('heading', { name: 'Your practice', exact: true }).waitFor()
+  await page.locator('.calendar-table').waitFor()
+  assert.equal(await page.locator('td.is-practised').count(), 0, 'no practised day')
+  assert.match(await page.locator('.calendar-facts').innerText(), /Longest streak\s+0 days/)
   await addressNeverStored()
 
   // 11. Reload: progress persists, the address does not, and a simulated installed entry opens the app.
@@ -353,8 +352,11 @@ try {
   const installed = await context.newPage()
   await installed.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
   await installed.goto(base)
-  await installed.getByRole('button', { name: 'Start Here · Say these first', exact: true }).waitFor()
+  await installed.getByRole('button', { name: 'Continue', exact: true }).waitFor()
+  assert.equal(await installed.locator('.home-hero h1').textContent(), firstLesson.title)
   assert.equal(installed.url(), base)
+  await installed.locator('nav.tabs').getByRole('button', { name: 'Topics', exact: true }).click()
+  await installed.locator('button.row', { hasText: '1. Say these first' }).getByText('Up next', { exact: true }).waitFor()
 
   assert.deepEqual(errors, [])
   assert.deepEqual(outside, [])
