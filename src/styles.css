@@ -1356,8 +1356,10 @@ h2 {
 .help-body {
   padding: calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
 }
+/* With large text on a narrow phone, Close wraps under the heading rather than widen Help. */
 .help-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;

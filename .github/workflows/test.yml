@@ -28,7 +28,7 @@ jobs:
         run: python3 .github/release/release.py plan --allow-missing-baseline
 
   product:
-    name: Catalog, audio, Echo, build, and browser tests
+    name: Catalog, audio, Echo and unit tests
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -91,28 +91,131 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+  build:
+    name: Production, packs and recovery builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout the event SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
+
+      - name: Fetch pinned public Echo assets
+        run: npm run echo:models
+
       - name: Build production PWA and check its offline cache
         run: npm run test:foundations
+
+      - name: Build the optional packs and the recovery page
+        run: |
+          npm run build:packs
+          npm run build:recovery
+
+      # No browser suite uses the Echo models (about 240 MB in each build), so they stay out of the hand-over.
+      - name: Record the builds' checksums
+        shell: bash
+        run: |
+          find dist .cache/release-packs-dist .cache/release-recovery-dist -type f -not -path '*/models/*' -print0 \
+            | sort -z | xargs -0 sha256sum > .cache/browser-builds.sha256
+
+      - name: Hand the builds to the browser jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-builds
+          path: |
+            dist
+            .cache/release-packs-dist
+            .cache/release-recovery-dist
+            .cache/browser-builds.sha256
+            !**/models/**
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  # Each group has its own runner and runs its commands one after another. A failure stops neither its group nor the
+  # others, so one run shows every failing suite.
+  browser:
+    name: Browser tests (${{ matrix.group }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: units 1
+            commands: |
+              node scripts/foundation-browser.mjs
+              node scripts/meal-browser.mjs
+              node scripts/taxi-browser.mjs
+              node scripts/hotel-browser.mjs
+          - group: units 2
+            commands: |
+              node scripts/pharmacy-browser.mjs
+              node scripts/help-browser.mjs
+              node scripts/essentials-browser.mjs
+              node scripts/landing-browser.mjs
+          - group: packs and train
+            commands: |
+              node scripts/packs-browser.mjs
+              npm run test:train:browser
+          - group: relaunch
+            commands: |
+              node scripts/relaunch-browser.mjs chromium
+          - group: lessons
+            commands: |
+              node scripts/loop-browser.mjs --relaunch chromium
+    steps:
+      - name: Checkout the event SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
+
+      - name: Get the builds
+        uses: actions/download-artifact@v4
+        with:
+          name: browser-builds
+
+      - name: Check that they are the exact files that were built
+        run: sha256sum --check --quiet .cache/browser-builds.sha256
 
       - name: Install Playwright Chromium
         run: npm exec -- playwright install --with-deps chromium
 
-      - name: Run production browser checks
+      - name: Run every suite in the group
+        shell: bash
+        env:
+          COMMANDS: ${{ matrix.commands }}
         run: |
-          for suite in foundation meal taxi hotel pharmacy help essentials landing; do
-            node "scripts/${suite}-browser.mjs"
-          done
-
-      - name: Check optional packs in Chromium
-        run: |
-          npm run build:packs
-          node scripts/packs-browser.mjs
-
-      - name: Check the relaunch, its recovery build and the lessons in Chromium
-        run: |
-          npm run build:recovery
-          node scripts/relaunch-browser.mjs chromium
-          node scripts/loop-browser.mjs --relaunch chromium
-
-      - name: Check the train preview build in Chromium
-        run: npm run test:train:browser
+          failed=0
+          while IFS= read -r command; do
+            [ -n "$command" ] || continue
+            echo "+ $command"
+            if ! bash -c "$command" < /dev/null; then
+              echo "::error::Failed: $command"
+              failed=1
+            fi
+          done <<< "$COMMANDS"
+          exit "$failed"

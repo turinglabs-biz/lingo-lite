@@ -425,7 +425,17 @@ try {
     await help.click()
     const d = p2.getByRole('dialog', { name: 'Help' })
     await d.waitFor()
-    assert.ok(await p2.evaluate(() => { const el = document.querySelector('dialog.help'); return el.scrollWidth <= el.clientWidth }), 'Help does not scroll sideways')
+    const sideways = await p2.evaluate(() => {
+      const el = document.querySelector('dialog.help')
+      const edge = el.getBoundingClientRect().left + el.clientWidth
+      const past = [...el.querySelectorAll('*')].map(e => {
+        const text = document.createRange()
+        text.selectNodeContents(e)
+        return { e, right: Math.max(e.getBoundingClientRect().right, text.getBoundingClientRect().right) }
+      }).filter(({ right }) => right > edge).map(({ e, right }) => `${e.tagName} ${e.getAttribute('class') ?? ''} "${e.textContent.trim().slice(0, 30)}" to ${right.toFixed(1)}`)
+      return { fits: el.scrollWidth <= el.clientWidth, sizes: `${el.scrollWidth} in ${el.clientWidth}`, past }
+    })
+    assert.ok(sideways.fits, `narrow${large ? ', large text' : ''}: Help does not scroll sideways: ${sideways.sizes}; past the edge: ${sideways.past.join(' | ')}`)
     await d.getByRole('button', { name: show('help-me-please'), exact: true }).click()
     const slow = d.locator('section.show').getByRole('button', { name: 'Play slowly', exact: true })
     await slow.scrollIntoViewIfNeeded()
