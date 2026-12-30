@@ -6,6 +6,7 @@
 // What can't apply to the release is listed below by name and printed on every run.
 // Not covered: real iPhone Safari, the installed app, the silent switch, VoiceOver, and whether anyone learns anything (R03).
 import assert from 'node:assert/strict'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -118,6 +119,37 @@ function installFaults() {
   }
 }
 
+/** What each running scenario's pages did around loads and the offline worker. Printed only if the scenario fails. */
+const traces = new AsyncLocalStorage()
+const TRACE = '[lingo-trace] '
+/** It only listens. It goes through the console, so it stores nothing and still arrives while a page is being replaced. */
+function installTrace([mark, journal]) {
+  const say = (text) => console.debug(`${mark}${Math.round(performance.now())} ms: ${text}`)
+  const workers = globalThis.ServiceWorkerContainer && navigator.serviceWorker
+  const stateOf = (worker) => worker?.state ?? 'none'
+  say(`load ${location.pathname}, controller ${stateOf(workers?.controller)}`)
+  const follow = (worker) => worker?.addEventListener('statechange', () => say(`worker ${worker.state}`))
+  if (workers) {
+    workers.addEventListener('controllerchange', () => { say(`controller changed, ${stateOf(workers.controller)}`); follow(workers.controller) })
+    const register = ServiceWorkerContainer.prototype.register
+    ServiceWorkerContainer.prototype.register = function (...rest) {
+      say(`register, controller ${stateOf(this.controller)}`)
+      follow(this.controller)
+      const done = register.apply(this, rest)
+      done.then((r) => say(`registered: installing ${stateOf(r.installing)}, active ${stateOf(r.active)}`), () => {})
+      return done
+    }
+  }
+  const open = IDBFactory.prototype.open
+  IDBFactory.prototype.open = function (name, ...rest) {
+    const from = performance.now()
+    const request = open.call(this, name, ...rest)
+    if (name === journal) request.addEventListener('success', () => { if (performance.now() - from > 1000) say(`journal opened after ${Math.round(performance.now() - from)} ms`) })
+    return request
+  }
+  globalThis.navigation?.addEventListener('navigate', (e) => { if (e.navigationType === 'reload') say(`reload asked for by ${new Error().stack.split('\n').slice(2).join(' < ') || 'the browser'}`) })
+}
+
 /** Every process of this script's own browser, found by its throwaway profile path, killed with no chance to tidy up. */
 function killBrowser(profile) {
   const rows = execFileSync('ps', ['-axww', '-o', 'pid=,ppid=,command='], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').map((l) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(l)).filter(Boolean)
@@ -161,9 +193,12 @@ function installWatch() {
 async function browser(engine, site, options = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'lingo-loop-'))
   const w = { engine, site, problems: [] }
+  const trace = traces.getStore()
   w.start = async () => {
     w.context = await playwright[engine].launchPersistentContext(profile, { viewport: { width: 390, height: 844 }, ...options })
     await w.context.addInitScript(installFaults)
+    await w.context.addInitScript(installTrace, [TRACE, JOURNAL])
+    w.context.on('console', (m) => { if (m.text().startsWith(TRACE)) trace?.push(m.text().slice(TRACE.length)) })
     w.context.on('request', (r) => { if (/^(http|ws)/.test(r.url()) && !r.url().startsWith(site.base)) w.problems.push(`outside request ${r.url()}`) })
     w.context.on('page', (p) => p.on('pageerror', (e) => w.problems.push(`page error ${e.message}`)))
   }
@@ -192,6 +227,8 @@ async function browser(engine, site, options = {}) {
     await page.locator('.home-hero h1').or(start).first().waitFor()
     if (await start.count()) await start.first().click()
     await page.locator('.home-hero h1').waitFor()
+    // The title comes before the saved data. The path is listed only once that is read, so its database exists.
+    await page.locator('.path-list').waitFor()
     return page
   }
   /** Everything stored. With the server gone, it is read from a page of the app that is already open. */
@@ -2975,6 +3012,46 @@ const scenarios = {
     return w.problems
   },
 
+  /**
+   * Home shows its title before it has opened its storage. `enter` must not count that as ready, or whatever a scenario
+   * reads or seeds next finds no database. Storage is held back here for as long as the title stands alone.
+   */
+  async homeBeforeStorage(engine) {
+    const w = await browser(engine, app)
+    try {
+      // Asks for the lesson's database only once released, then passes every event of the real request on.
+      await w.context.addInitScript((held) => {
+        if (location.pathname !== '/' || sessionStorage.getItem('storage-held')) return
+        const real = IDBFactory.prototype.open
+        const go = new Promise((resolve) => { window.letGo = resolve })
+        IDBFactory.prototype.open = function (name, ...rest) {
+          if (name !== held) return real.call(this, name, ...rest)
+          window.holding = true
+          const late = {}
+          void go.then(() => {
+            const request = real.call(this, name, ...rest)
+            for (const key of ['result', 'error', 'transaction']) Object.defineProperty(late, key, { get: () => request[key] })
+            for (const on of ['onsuccess', 'onerror', 'onblocked', 'onupgradeneeded']) request[on] = (event) => late[on]?.(event)
+          })
+          return late
+        }
+      }, LOOP)
+      const opened = w.context.waitForEvent('page')
+      let entered = false
+      const entering = w.enter().then((page) => { entered = true; return page })
+      entering.catch(() => {})
+      const page = await opened
+      await page.waitForFunction(() => window.holding)
+      await page.locator('.home-hero h1').waitFor()
+      assert.equal((await w.dump())[LOOP], undefined, 'the title is up and the database does not exist yet')
+      await page.waitForTimeout(500)
+      assert.equal(entered, false, 'enter() waits for the saved data, not only for the title')
+      await page.evaluate(() => { sessionStorage.setItem('storage-held', '1'); window.letGo() })
+      await seedUpTo(w, await entering, 'booking-dates')
+    } finally { await w.close() }
+    return w.problems
+  },
+
   /** R09: the booking lesson plays its published clips offline and its newly eligible cards return in review. */
   async startHereOffline(engine) {
     const site = await serve(TARGET.app)
@@ -3519,13 +3596,14 @@ await Promise.all(Array.from({ length: AT_ONCE }, async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const from = Date.now()
     const label = `${job.engine} ${job.name}`
+    const trace = []
     try {
-      assert.deepEqual(await scenarios[job.name](job.engine), [], 'no page error and no outside request')
+      assert.deepEqual(await traces.run(trace, () => scenarios[job.name](job.engine)), [], 'no page error and no outside request')
       times[label] = Date.now() - from
       console.log(`ok   ${label} (${(times[label] / 1000).toFixed(1)}s)`)
     } catch (err) {
       failed++
-      console.log(`FAIL ${label}\n${err.stack}`)
+      console.log(`FAIL ${label}\n${err.stack}\n  what its pages did (ms since each load):\n${trace.map((line) => `    ${line}`).join('\n')}`)
     }
   }
 }))

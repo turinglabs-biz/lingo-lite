@@ -67,6 +67,20 @@ Its lesson scenarios: what differs, what is left out and the commands are in [th
 
 After this, any change to the app means a new freeze and new automated checks. Changes to documents or tests alone don't, if the hashes still match.
 
+### `34ad8b2` is no longer the candidate
+
+Its lesson run passed 104 of 106 on 30 Dec. The two failures had different causes:
+
+| Failure | Cause | Fix |
+| --- | --- | --- |
+| WebKit `startHereOffline`: no lesson database | The test. Home shows its title before its storage is open, and `enter()` waited only for the title. | `enter()` also waits for the path list. `homeBeforeStorage` holds the database back to prove it. |
+| Chromium `coreEarly`: the page was replaced | **An app bug, most likely.** On a first install, a page opened while the offline worker was still installing could reload itself once. Saved steps survived; an unchecked answer was lost. | `src/cutover/worker.ts` reloads only if the new worker serves another build. |
+
+- The reload was proved on the frozen files in both engines (`firstInstallKeepsPage`). The original log doesn't say why its page was replaced, and 12 repeats on the same files all passed. So this is the likely cause of that failure, not a proven one.
+- A page on older code still reloads into an update (`updateReloadsPage`, `lateClaimReloadsPage`). Reset checks, fences and how the worker takes over are unchanged.
+- **Passed on the fixed, uncommitted source:** the relaunch checks 20 of 20, the failed scenarios and their neighbours 12 of 12, `coreEarly` 8 of 8 more, and 5 new unit tests.
+- **Still needed:** the full unit tests, a commit, and every check in this step on the new files. The full lesson run now has 108 scenarios and the relaunch checks 20.
+
 ### Commands
 
 From the repository root. If a suite shows a bug in the app, stop and report it. Don't loosen a check.
@@ -134,7 +148,7 @@ Run `echo:models` only after every build above: it fills `public/models`, which 
 ```sh
 LINGO_BROWSER_BUILT=1 npm run test:default:browser
 node scripts/relaunch-browser.mjs
-node scripts/loop-browser.mjs --relaunch                # 106 of 106, about 7.5 min
+node scripts/loop-browser.mjs --relaunch                # 108 of 108, about 9 min
 npm run test:train:browser
 node scripts/r12-fixture-browser.mjs --frozen chromium
 node scripts/r12-fixture-browser.mjs --crash --frozen chromium
