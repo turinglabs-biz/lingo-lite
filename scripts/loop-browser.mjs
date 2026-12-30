@@ -136,7 +136,8 @@ function installTrace([mark, journal]) {
       say(`register, controller ${stateOf(this.controller)}`)
       follow(this.controller)
       const done = register.apply(this, rest)
-      done.then((r) => say(`registered: installing ${stateOf(r.installing)}, active ${stateOf(r.active)}`), () => {})
+      // Playwright's `serviceWorkers: 'block'` answers with no registration.
+      done.then((r) => say(r ? `registered: installing ${stateOf(r.installing)}, active ${stateOf(r.active)}` : 'registration blocked'), () => {})
       return done
     }
   }
