@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { reportProblem } from '../analytics/analytics.ts'
 import { stopClip } from '../audio/player.ts'
 import { activePackId, hasSound } from '../packs/active.ts'
 import { packName } from '../packs/registry.ts'
@@ -51,6 +52,7 @@ function useSettled() {
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [settle])
+  useEffect(() => { if (state === 'failed') reportProblem('open_failed') }, [state])
   return { state, settle }
 }
 
@@ -79,6 +81,7 @@ export default function Loop({ children }: { children: (tabs: LoopTabs) => React
       if (opened && 'retry' in opened) review(opened.retry)
       else show(opened ?? null)
     } catch (err) {
+      if (!isGone(err)) reportProblem('open_failed')
       setNotice(isGone(err) ? GONE : 'Couldn’t start the lesson. Try again.')
       show(null)
     } finally {

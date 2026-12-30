@@ -14,6 +14,11 @@ COPY . .
 RUN npm run catalog:check && npm run audio:check && npm run echo:check && npm test && npm run build
 
 FROM nginx:1.29-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Voluntary usage counts (ADR 0012): off unless the app's env file sets a token. The image writes nginx.conf with these
+# two values when it starts, and the filter keeps it away from nginx's own variables.
+ENV POSTHOG_PROJECT_TOKEN="" \
+    POSTHOG_HOST="https://eu.i.posthog.com" \
+    NGINX_ENVSUBST_FILTER="^POSTHOG_"
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
