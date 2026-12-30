@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo, useSyncExternalStore } from 'react'
+import { useMemo } from 'react'
 import { koreanLearnable } from '../catalog/inventory.ts'
 import { progressOf } from '../db.ts'
 import type { Progress } from '../progress/useProgress.ts'
 import { activePackId, KOREAN } from './active.ts'
-import { downloadablePacks, installStore } from './registry.ts'
+import { downloadablePacks } from './registry.ts'
 import { sharedStats, statsPacks, type PackProgress, type SharedStats } from './stats.ts'
 
 /**
@@ -12,14 +12,6 @@ import { sharedStats, statsPacks, type PackProgress, type SharedStats } from './
  * card for an omitted or withheld Expression is kept, but never counted.
  */
 const countable = (pack: string) => (pack === KOREAN ? koreanLearnable : undefined)
-
-/** Every pack's install state, live. */
-export function useInstallStates() {
-  const store = installStore()
-  const snapshot = () => JSON.stringify(downloadablePacks.map((p) => store.get(p.id) ?? null))
-  const json = useSyncExternalStore(store.subscribe, snapshot)
-  return useMemo(() => new Map(downloadablePacks.map((p, i) => [p.id, JSON.parse(json)[i] ?? undefined])), [json])
-}
 
 /**
  * The one Stats view: Practice time, Phrases learned, XP and the Streak across every pack. The active pack's rows are

@@ -1,19 +1,32 @@
 import { useState } from 'react'
+import { ResetProgress } from '../cutover/ResetProgress.tsx'
 import { EchoSettings } from '../echo/EchoSettings.tsx'
 import { activePack } from '../packs/active.ts'
 import { LanguageSettings } from '../packs/LanguageSettings.tsx'
 import { resetProgress } from '../progress/store.ts'
+import { setQuiet, useQuietSetting } from '../quiet.ts'
 import { updateSettings, useSettings } from '../settings.ts'
 
 export function SettingsScreen({ onOpenEchoLab }: { onOpenEchoLab: () => void }) {
   const { hangulFirst } = useSettings()
+  const quiet = useQuietSetting()
   const korean = !activePack()
   const [confirming, setConfirming] = useState(false)
   return (
     <section className="screen">
       <h1>Settings</h1>
-      <LanguageSettings />
+      {/* With the learning loop it is in the header of every tab instead (src/packs/LanguagePicker.tsx). */}
+      {!__LEARNING_LOOP__ && <LanguageSettings />}
       <ul className="list">
+        {__LEARNING_LOOP__ && <li>
+          <label className="row toggle">
+            <span>
+              Quiet
+              <span className="muted small block">In every language, nothing plays by itself. Play and Slow still work.</span>
+            </span>
+            <input id="quiet" type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} />
+          </label>
+        </li>}
         {korean && <li>
           <label className="row toggle">
             <span>
@@ -36,7 +49,7 @@ export function SettingsScreen({ onOpenEchoLab }: { onOpenEchoLab: () => void })
             </span>
           </button>
         </li>}
-        <li className="row danger-zone">
+        {__R12_ENABLED__ ? <ResetProgress /> : !__LEARNING_LOOP__ && <li className="row danger-zone">
           <span>
             Reset Progress
             <span className="muted small block">Deletes all answers, schedules, Stars and stats on this device, in every language.</span>
@@ -62,7 +75,7 @@ export function SettingsScreen({ onOpenEchoLab }: { onOpenEchoLab: () => void })
               </button>
             </span>
           )}
-        </li>
+        </li>}
       </ul>
       <p className="muted small about">Lingo Lite · everything stays on this device.</p>
     </section>

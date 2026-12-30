@@ -1,3 +1,4 @@
+import { stored } from '../preview.ts'
 import { KOREAN } from './active.ts'
 import { installPack, localStore, readInstalledPack, type InstallDeps, type InstallStore } from './install.ts'
 import type { PackDescriptor } from './types.ts'
@@ -25,7 +26,7 @@ export const download = (pack: PackDescriptor) => installPack(pack, browserDeps(
 
 export const readInstalled = (id: string) => readInstalledPack(id, browserDeps())
 
-const SELECTED = 'lingo-lite.pack'
+const SELECTED = stored('lingo-lite.pack')
 
 /** The language chosen on this device: Korean unless an installed pack was picked. */
 export function selectedPackId(): string {
@@ -36,13 +37,14 @@ export function selectedPackId(): string {
   }
 }
 
-/** Remembers the choice. The app then restarts in that pack (the reload works offline). */
-export function selectPack(id: string, reload = true) {
+/** Remembers the choice, and says whether it could. The app then restarts in that pack (the reload works offline). */
+export function selectPack(id: string, reload = true): boolean {
   try {
     if (id === KOREAN) localStorage.removeItem(SELECTED)
     else localStorage.setItem(SELECTED, id)
   } catch {
-    return
+    return false
   }
   if (reload) location.reload()
+  return true
 }

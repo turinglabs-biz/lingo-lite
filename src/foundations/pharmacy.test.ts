@@ -44,7 +44,7 @@ const prose = [pharmacy.title, pharmacy.goal, pharmacy.prompt, ...pharmacy.examp
 
 function fresh(): Progress {
   return {
-    practiceCatalog: publicCatalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
+    practiceCatalog: publicCatalog, introduced: new Set(), learned: new Set(), focus: new Set(),
     nextBatchSize: 15, dueCount: 0, stars: new Map(), foundations: new Set<string>(), conversationCards: new Map(),
     dueConversations: 0, now: 0,
   } as unknown as Progress
@@ -85,14 +85,14 @@ it('reuses the Start Here help, repeat and thanks by the same ids, so reuse adds
 })
 
 it('passes the unit by catching "since when?" and saying the symptom, offering only sayable Korean', () => {
-  expect(canCheck(pharmacy, new Set())).toBe(true)
+  expect(canCheck(pharmacy)).toBe(true)
   let step: Step = 'listen'
   for (const pick of ['played', 'headache', 'since-when-heard', 'spoken', 'since-when-heard', 'headache']) {
     step = advance(pharmacy, step, pick)
   }
   expect(step).toBe('passed')
-  expect(choices(pharmacy, 'meaning', new Set()).map(o => o.label)).toContain('Since when have you been unwell?')
-  const korean = choices(pharmacy, 'korean', new Set())
+  expect(choices(pharmacy, 'meaning').map(o => o.label)).toContain('Since when have you been unwell?')
+  const korean = choices(pharmacy, 'korean')
   expect(korean).toHaveLength(4)
   expect(korean.map(o => o.id)).toContain('headache')
   expect(korean.some(o => o.term?.heard)).toBe(false)
@@ -141,7 +141,7 @@ it('accepts only the intent in Guided play, approved alternatives in Free play, 
     for (const mode of ['guided', 'free'] as const) {
       for (const seed of [0.1, 0.5, 0.9]) {
         const r = forMode(turn, mode)
-        const options = replyOptions(r, counter.topic, [], new Set(), () => seed, 4, mode)
+        const options = replyOptions(r, counter.topic, [], () => seed, 4, mode)
         expect(new Set(options).size, id).toBe(4)
         expect(options.every(o => approved.has(o) && !expressionById.get(o)!.heard), id).toBe(true)
         expect(options.filter(o => checkReply(r, o).correct), id).toHaveLength(mode === 'guided' || turn.accepted.length === 1 ? 1 : 2)
@@ -151,7 +151,7 @@ it('accepts only the intent in Guided play, approved alternatives in Free play, 
 })
 
 it('plays with nothing learned and leaves Expression schedules alone; only Guided runs schedule the Conversation', () => {
-  expect(canPlay(counter, new Set(), new Set())).toBe(true)
+  expect(canPlay(counter, new Set())).toBe(true)
   expect(scheduleAfterRun(undefined, counter.id, { mode: 'free', missed: 0, textShown: false }, 0)).toBeUndefined()
   expect(scheduleAfterRun(undefined, counter.id, { mode: 'guided', missed: 0, textShown: false }, 0)?.conversationId).toBe(counter.id)
   const page = (openId: string | null) => renderToStaticMarkup(createElement(ConversationsPage, {

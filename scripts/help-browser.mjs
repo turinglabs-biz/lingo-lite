@@ -5,9 +5,12 @@
 //   "For here / To go" are single grouped results, Heard Expressions come last, listen only, with no Show and no Echo.
 //   Omitted and withheld lines are never found.
 // - Help is one tap from every screen: Home, Topics, Phrasebook and its show card, Stats, Settings, the Echo lab, a
-//   Start Here lesson, its full-screen card and its check, Focus, Conversations, a Conversation's page, Watch, a Guided
-//   Conversation mid-turn, a Learn session, a Review session and a session summary. Each time, the screen underneath is
-//   exactly where it was after Help closes, and storage is unchanged by Help.
+//   Start Here lesson, its full-screen card and its check, Conversations, a Conversation's page, Watch, a Guided
+//   Conversation mid-turn, a Topic's Learn session, a session summary and a new phrase in a path lesson. Each time, the
+//   screen underneath is exactly where it was after Help closes, and storage is unchanged by Help.
+//   Where Help does change something, a path lesson's or a review's waiting question, scripts/loop-browser.mjs
+//   lookupReturn and reviewsAndHelp check it. The old Focus page and Review session no longer have a way in: Focus and
+//   reviews are practised in the path's own sessions.
 // - Keyboard: Help is reachable with Tab, opens with Enter, keeps focus inside, closes with Escape and returns focus.
 // - No lookup or Help use introduces, schedules, Learns or completes anything.
 // Run after npm run build (npm run test:help:browser does both). Local only: no network beyond loopback.
@@ -19,7 +22,10 @@ import { essentials } from '../catalog/conversations.ts'
 import { expressionById } from '../src/catalog/index.ts'
 import { core, helpSections, quickPhrases, situations } from '../src/catalog/essentials.ts'
 import { withheld } from '../src/catalog/withheld.ts'
-import { newDirectionCard } from '../src/domain/scheduler.ts'
+// Before lesson.ts, which reads them once: the Start Here lines the build puts into the app.
+import './start-here-terms.ts'
+import { firstLesson } from '../src/path/lesson.ts'
+import { readAll } from './relaunch-scenarios.mjs'
 
 const hangul = id => expressionById.get(id).hangul
 const english = id => expressionById.get(id).english
@@ -76,21 +82,19 @@ try {
     await hear(button('Play', scope), id + '.mp3')
     await hear(button('Play slowly', scope), id + '.slow.mp3')
   }
-  const stored = () => page.evaluate(async () => {
-    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('lingo-lite'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
-    const out = {}
-    for (const name of db.objectStoreNames) {
-      out[name] = await new Promise(resolve => { const r = db.transaction(name).objectStore(name).getAll(); r.onsuccess = () => resolve(r.result) })
-    }
-    db.close()
-    return out
-  })
+  /** Every row on the device, by "database/store". */
+  const stored = async () => Object.fromEntries(Object.entries(await page.evaluate(readAll))
+    .flatMap(([db, { stores }]) => Object.entries(stores).map(([name, rows]) => [`${db}/${name}`, rows])))
   async function nothingLearned() {
     const db = await stored()
-    for (const table of ['cards', 'introductions', 'stars', 'focus', 'ignored', 'foundations', 'sessions', 'answers', 'conversationCards', 'conversationRuns']) {
-      assert.deepEqual(db[table] ?? [], [], table + ' is empty')
+    for (const table of ['cards', 'introductions', 'stars', 'focus', 'foundations', 'sessions', 'answers', 'conversationCards', 'conversationRuns']) {
+      assert.deepEqual(db['lingo-lite-manual/' + table], [], table + ' is empty')
     }
+    for (const table of ['runs', 'responses', 'finishes', 'introductions', 'cards']) assert.deepEqual(db['lingo-lite-loop.ko/' + table], [], `the path’s ${table} is empty`)
+    for (const table of ['days', 'awards']) assert.deepEqual(db['lingo-lite-loop/' + table], [], table + ' is empty')
+    assert.ok(!Object.keys(db).some(name => name.endsWith('/ignored')), 'there is no Ignore')
   }
+  const home = () => button('Continue').waitFor()
   const noBoard = async () => assert.equal(await page.locator('.board, .flap, [aria-label="Departures"]').count(), 0, 'no departure board in the app')
   const helpDialog = page.getByRole('dialog', { name: 'Help' })
   const active = () => page.evaluate(() => {
@@ -146,8 +150,8 @@ try {
   await page.goto(base)
   await page.waitForURL(base + 'welcome/')
   await page.getByRole('link', { name: 'Start learning', exact: true }).click()
-  await button('Start Here · Say these first').waitFor()
-  await helpFrom('Home', { snapshot: () => page.locator('.home-stats').textContent() })
+  await home()
+  await helpFrom('Home', { snapshot: () => page.locator('.path-home').textContent() })
 
   // 2. Keyboard: Tab reaches Help, Enter opens it, Tab stays inside, Escape closes it and focus returns to Help.
   await page.locator('body').click({ position: { x: 5, y: 400 } })
@@ -283,6 +287,7 @@ try {
 
   // 6. Every tab, then the Echo lab.
   await click('Topics')
+  await page.getByRole('heading', { name: 'Topics', level: 1, exact: true }).waitFor()
   await helpFrom('Topics', { snapshot: () => page.locator('h1').textContent() })
   await click('Stats')
   await helpFrom('Stats', { snapshot: () => page.locator('h1').textContent() })
@@ -295,8 +300,8 @@ try {
   await nothingLearned()
 
   // 7. A Start Here lesson: the page, its full-screen card (a modal with its own Help) and its check, mid-step.
-  await click('Home')
-  await click('Start Here · Say these first')
+  await click('Topics')
+  await click(/^1\. Say these first/)
   await page.getByRole('heading', { name: 'Say these first', level: 1 }).waitFor()
   await helpFrom('Start Here lesson', { snapshot: () => page.evaluate(() => [window.scrollY, document.querySelector('h1').textContent]) })
   await button(show('hello')).first().click()
@@ -311,12 +316,10 @@ try {
   await click('‹ Back')
   await nothingLearned()
 
-  // 8. Focus and Conversations, a Conversation's page, and Watch: Help stops Play all instead of talking over it.
+  // 8. Conversations, a Conversation's page, and Watch: Help stops Play all instead of talking over it.
   await click('Home')
-  await click(/^Focus · /)
-  await helpFrom('Focus', { snapshot: () => page.locator('.session-head').textContent() })
-  await click('Back to Home')
   await click('Conversations')
+  await page.locator('.conversations-page').waitFor()
   await helpFrom('Conversations', { snapshot: () => page.locator('.conversations-page').textContent() })
   await page.locator('.conversations-page').getByText(pharmacy.title, { exact: true }).click()
   await button('Play with hints').waitFor()
@@ -378,40 +381,35 @@ try {
   await click('Back to Conversations')
   await click('Back to Home')
 
-  // 10. A Learn session, a few steps in.
-  await click(/^Continue · learn \d+ new$/)
+  // 10. A Topic's Learn session, a few steps in.
+  await click('Topics')
+  await page.locator('.topic-learn').first().click()
   await click('Next')
   await page.locator('.session-progress[aria-label^="1 of"]').waitFor({ state: 'attached' })
   // The Learn step's own write (introducing the Expression it shows) lands first; only Help's effect is compared.
   await page.waitForTimeout(500)
   await helpFrom('Learn session', { snapshot: () => page.evaluate(() => [document.querySelector('.session-progress').getAttribute('aria-label'), document.querySelector('.session-body').textContent]) })
   await click('End session')
-  await button('Start Here · Say these first').waitFor()
+  await page.locator('.topic-learn').first().waitFor()
 
-  // 11. A Review session, for a returning learner with one card due (seeded), opened from Home in one tap.
-  const past = Date.now() - 86_400_000
-  await page.evaluate(async rows => {
-    const db = await new Promise((resolve, reject) => { const r = indexedDB.open('lingo-lite'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
-    const tx = db.transaction(Object.keys(rows), 'readwrite')
-    for (const [name, list] of Object.entries(rows)) for (const row of list) tx.objectStore(name).put(row)
-    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error) })
-    db.close()
-  }, { introductions: [{ expressionId: 'water-please', at: past }], cards: [{ ...newDirectionCard('water-please', 'see', past), due: past }] })
-  await page.reload()
-  await click(/^Continue · review \d+$/)
-  await page.locator('.session-progress').waitFor({ state: 'attached' })
-  await helpFrom('Review session', { snapshot: () => page.evaluate(() => [document.querySelector('.session-progress').getAttribute('aria-label'), document.querySelector('.session-body').textContent]) })
-  await click('End session')
+  // 11. A path lesson, on its first new phrase: no question waits yet, so Help costs nothing there.
+  await click('Home')
+  await click('Continue')
+  await page.getByRole('heading', { name: english(firstLesson.teach[0].expressionId), exact: true }).waitFor()
+  // As above, the lesson's own write (the attempt it opens) lands first.
+  await page.waitForTimeout(500)
+  await helpFrom('Path lesson, new phrase', { snapshot: () => page.locator('.session').textContent() })
+  await click('Pause lesson')
+  await button('Resume lesson').waitFor()
   await noBoard()
 
   // 12. A narrow phone (320×568) and a large-text approximation (root font size 200%; not iOS Dynamic Type): Help stays
   // on screen and clear of the header, the header and Help never scroll sideways, and its show card keeps both speeds in
-  // view. Home scrolls sideways at 200% from its stats tiles ("0/22 Batches"), unchanged by Ticket 09 and outside it, so
-  // the whole page is checked at normal text only.
+  // view. The whole page is checked at normal text here; scripts/loop-browser.mjs keyboardLargeText checks it at 200%.
   const narrow = await open({ width: 320, height: 568 })
   const p2 = narrow.page
   await p2.goto(base + '?start')
-  await p2.getByRole('button', { name: 'Start Here · Say these first', exact: true }).waitFor()
+  await p2.getByRole('button', { name: 'Continue', exact: true }).waitFor()
   for (const large of [false, true]) {
     if (large) await p2.addStyleTag({ content: 'html { font-size: 200% !important; }' })
     const help = p2.getByRole('button', { name: 'Help', exact: true })
@@ -427,7 +425,17 @@ try {
     await help.click()
     const d = p2.getByRole('dialog', { name: 'Help' })
     await d.waitFor()
-    assert.ok(await p2.evaluate(() => { const el = document.querySelector('dialog.help'); return el.scrollWidth <= el.clientWidth }), 'Help does not scroll sideways')
+    const sideways = await p2.evaluate(() => {
+      const el = document.querySelector('dialog.help')
+      const edge = el.getBoundingClientRect().left + el.clientWidth
+      const past = [...el.querySelectorAll('*')].map(e => {
+        const text = document.createRange()
+        text.selectNodeContents(e)
+        return { e, right: Math.max(e.getBoundingClientRect().right, text.getBoundingClientRect().right) }
+      }).filter(({ right }) => right > edge).map(({ e, right }) => `${e.tagName} ${e.getAttribute('class') ?? ''} "${e.textContent.trim().slice(0, 30)}" to ${right.toFixed(1)}`)
+      return { fits: el.scrollWidth <= el.clientWidth, sizes: `${el.scrollWidth} in ${el.clientWidth}`, past }
+    })
+    assert.ok(sideways.fits, `narrow${large ? ', large text' : ''}: Help does not scroll sideways: ${sideways.sizes}; past the edge: ${sideways.past.join(' | ')}`)
     await d.getByRole('button', { name: show('help-me-please'), exact: true }).click()
     const slow = d.locator('section.show').getByRole('button', { name: 'Play slowly', exact: true })
     await slow.scrollIntoViewIfNeeded()
@@ -443,7 +451,7 @@ try {
   console.log('Quick Phrases and Help browser checks passed (Chromium 390×844 and 320×568, loopback only): search first, Quick Phrases repair first, ' +
     'situations Basics first; core-only search with aliases, romanization, Hangul and a loose spelling; one grouped result each for This one, please; ' +
     'Heard lines last, listen only, no Show or Echo; no omitted or withheld line; Help one tap from ' +
-    '21 screen states including a lesson check, a full-screen card, Watch (stopped), a Guided Conversation mid-turn and mid-Catch, Learn and Review sessions ' +
+    '19 screen states including a lesson check, a full-screen card, Watch (stopped), a Guided Conversation mid-turn and mid-Catch, a Learn session, a path lesson ' +
     'and the summary, each left exactly as it was with storage unchanged by Help; keyboard open, focus kept inside, Escape and focus return; ' +
     'no lookup or Help use introduced, scheduled, Learned or completed anything')
 } finally {

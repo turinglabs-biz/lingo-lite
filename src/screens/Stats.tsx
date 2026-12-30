@@ -21,11 +21,8 @@ const pct = (a: { answers: number; correct: number }) => (a.answers ? `${Math.ro
  * or resets them. Only the Expressions list below them is the active pack's own Catalog.
  */
 export function Stats({ progress, shared }: { progress: Progress; shared: SharedStats }) {
-  const { introduced, learned, ignored, practiceCatalog } = progress
+  const { introduced, learned, practiceCatalog } = progress
   const { answers, streak, xp, practiceMs, phrasesLearned } = shared
-  // Ignored Expressions are left out of the Expression counts (their past answers still count above).
-  const introducedCount = [...introduced].filter((id) => !ignored.has(id)).length
-  const learnedCount = [...learned].filter((id) => !ignored.has(id)).length
   const acc = accuracyBy(answers)
   const correct = answers.filter((a) => a.correct).length
 
@@ -116,8 +113,7 @@ export function Stats({ progress, shared }: { progress: Progress; shared: Shared
       {/* Mastery per Topic is the active pack's own; it is named once a second language can be in use. */}
       <h2>{downloadablePacks.length > 0 ? `${packName(activePackId())} Expressions` : 'Expressions'}</h2>
       <p>
-        <b>{introducedCount}</b> of {practiceCatalog.length} introduced · <b>{learnedCount}</b> Learned
-        {ignored.size > 0 && <span className="muted"> · {ignored.size} Ignored</span>}
+        <b>{introduced.size}</b> of {practiceCatalog.length} introduced · <b>{learned.size}</b> Learned
       </p>
       <ul className="list compact">
         {topics.map((t) => {

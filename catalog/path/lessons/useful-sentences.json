@@ -1,0 +1,63 @@
+{
+ "id": "useful-sentences",
+ "title": "Build useful sentences",
+ "teach": [
+  { "expressionId": "english-menu", "why": "Put a thing before i-sseo-yo? to ask “Is there…?” or “Do you have…?”" },
+  { "expressionId": "bathroom-where", "why": "Put a place before eo-di-e-yo? to ask where it is." },
+  { "expressionId": "water-please", "why": "Put a thing before ju-se-yo to ask for it to be given to you." }
+ ],
+ "reasons": {
+  "two-people": "Put a fact before -i-e-yo to say “It’s…”. Here it tells them your party is two."
+ },
+ "slots": {
+  "recall-menu": { "kind": "recall", "target": "english-menu", "options": "korean" },
+  "hear-menu": { "kind": "listening", "target": "english-menu", "options": "text" },
+  "recall-bathroom": { "kind": "recall", "target": "bathroom-where", "options": "korean" },
+  "use-bathroom": { "kind": "context", "target": "bathroom-where", "options": "korean" },
+  "hear-bathroom": { "kind": "listening", "target": "bathroom-where", "options": "text" },
+  "recall-water": { "kind": "recall", "target": "water-please", "options": "korean" },
+  "use-water": { "kind": "context", "target": "water-please", "options": "korean" },
+  "use-two": { "kind": "context", "target": "two-people", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "recall-menu", "scene": "The menu on the wall is all in Korean, and you’d like one you can read.", "ask": "What do you ask?", "options": ["english-menu", "bathroom-where", "water-please", "two-people"] },
+    { "slot": "recall-bathroom", "scene": "You’d like to wash your hands before eating and can’t see where to go.", "ask": "What do you ask?", "options": ["english-menu", "bathroom-where", "water-please", "two-people"] },
+    { "slot": "use-two", "scene": "At the restaurant door, staff look at you and your friend, waiting to know the size of your group.", "ask": "What do you say?", "options": ["water-please", "english-menu", "two-people", "bathroom-where"] },
+    { "slot": "hear-menu", "scene": "A visitor says this to the staff as they sit down.", "ask": "What does the visitor want to find out?", "right": "If there’s a menu in English", "options": ["Where the toilets are", "If they can have water", "How many can sit here", "english-menu"] },
+    { "slot": "use-water", "scene": "The soup was salty and your glass is empty. The server is right beside you.", "ask": "What do you say?", "options": ["water-please", "bathroom-where", "english-menu", "two-people"] },
+    { "slot": "hear-bathroom", "scene": "Your friend says this to a shop assistant.", "ask": "What is your friend looking for?", "right": "The toilet", "options": ["A drink of water", "bathroom-where", "A menu in English", "A table for two"] },
+    { "slot": "recall-water", "scene": "You’ve come in from a hot walk and want something free to drink with your meal.", "ask": "How do you ask for it?", "options": ["bathroom-where", "two-people", "water-please", "english-menu"] },
+    { "slot": "use-bathroom", "scene": "You’re in a large café and have spilt sauce all over your fingers. You want a sink.", "ask": "What do you ask?", "options": ["english-menu", "two-people", "water-please", "bathroom-where"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "use-two", "scene": "A host asks how big your party is. It’s just you and your cousin.", "ask": "What do you answer?", "options": ["two-people", "water-please", "bathroom-where", "english-menu"] },
+    { "slot": "use-water", "scene": "You’re at a restaurant table after a long walk, with nothing to drink.", "ask": "What do you ask the server?", "options": ["english-menu", "water-please", "two-people", "bathroom-where"] },
+    { "slot": "hear-bathroom", "scene": "At a cinema, the person ahead says this to an usher.", "ask": "Which sign should the usher point to?", "right": "Toilets", "options": ["Drinking water", "bathroom-where", "Exit", "Tickets"] },
+    { "slot": "recall-menu", "scene": "Your friend can’t read Korean and wants to choose their own dish.", "ask": "What do you ask the staff?", "options": ["water-please", "bathroom-where", "english-menu", "two-people"] },
+    { "slot": "use-bathroom", "scene": "Before a long bus ride, you want to use the toilet at the terminal.", "ask": "What do you ask?", "options": ["bathroom-where", "water-please", "english-menu", "two-people"] },
+    { "slot": "hear-menu", "scene": "You’re serving at a friend’s café and a customer asks you this.", "ask": "What would help them?", "right": "A list of dishes in English", "options": ["Directions to the toilet", "A glass of water", "english-menu", "A second chair"] },
+    { "slot": "recall-bathroom", "scene": "Your child needs the loo in the middle of a department store.", "ask": "What do you ask a member of staff?", "options": ["english-menu", "water-please", "thank-you", "bathroom-where"] },
+    { "slot": "recall-water", "scene": "The food is very spicy and you want something to cool your mouth.", "ask": "What do you say?", "options": ["two-people", "english-menu", "bathroom-where", "water-please"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "hear-bathroom", "scene": "Someone at the next table says this to a passing server.", "ask": "What will the server most likely do?", "right": "Point the way to the toilet", "options": ["bathroom-where", "Bring a jug of water", "Fetch an English menu", "Add a second chair"] },
+    { "slot": "recall-menu", "scene": "You’ve been handed a menu you can’t read, and you wonder if they have another kind.", "ask": "What do you ask?", "options": ["two-people", "english-menu", "water-please", "bathroom-where"] },
+    { "slot": "use-water", "scene": "You’ve ordered noodles and would also like a drink that costs nothing.", "ask": "What do you say?", "options": ["bathroom-where", "english-menu", "water-please", "two-people"] },
+    { "slot": "use-two", "scene": "You arrive for barbecue with one friend, and the server asks how many of you there are.", "ask": "What do you tell them?", "options": ["water-please", "english-menu", "bathroom-where", "two-people"] },
+    { "slot": "use-bathroom", "scene": "You’ve drunk three coffees and need the toilet, but no sign is in sight.", "ask": "What do you ask?", "options": ["bathroom-where", "water-please", "two-people", "english-menu"] },
+    { "slot": "hear-menu", "scene": "Before ordering, your travel partner says this.", "ask": "What problem are they trying to solve?", "right": "They can’t read the dishes", "options": ["They can’t find the toilet", "english-menu", "They’re very thirsty", "They need two seats"] },
+    { "slot": "recall-water", "scene": "Your throat is dry and a server is passing your table.", "ask": "What do you ask for, and how?", "options": ["english-menu", "two-people", "water-please", "bathroom-where"] },
+    { "slot": "recall-bathroom", "scene": "You’ve just arrived at a guesthouse and want to know where the shower room and toilet are.", "ask": "What do you ask?", "options": ["water-please", "english-menu", "two-people", "bathroom-where"] }
+   ]
+  }
+ ]
+}

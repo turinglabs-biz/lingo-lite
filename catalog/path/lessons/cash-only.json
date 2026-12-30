@@ -1,0 +1,65 @@
+{
+ "id": "cash-only",
+ "title": "Pay by card or in cash",
+ "teach": [
+  { "expressionId": "cash-only-heard", "why": "Hyeon-geum is cash, and man means only. No cards here." },
+  { "expressionId": "pay-cash", "why": "This says you’ll pay with notes and coins." }
+ ],
+ "reasons": {
+  "card-ok": "Nothing has been refused yet, so ask about your card.",
+  "insert-card-heard": "Ka-deu is card. This asks you to put it in the reader.",
+  "price-4500-heard": "Sa-cheon is 4,000 and o-baek is 500.",
+  "thank-you": "A polite thanks for something done for you."
+ },
+ "slots": {
+  "hear-cash-only": { "kind": "listening", "target": "cash-only-heard", "options": "text" },
+  "follow-cash-only": { "kind": "listening", "target": "cash-only-heard", "options": "text" },
+  "reply-cash": { "kind": "context", "target": "pay-cash", "options": "korean", "cue": "cash-only-heard" },
+  "recall-cash": { "kind": "recall", "target": "pay-cash", "options": "korean" },
+  "ask-card": { "kind": "context", "target": "card-ok", "options": "korean" },
+  "hear-insert": { "kind": "listening", "target": "insert-card-heard", "options": "text" },
+  "hear-total": { "kind": "listening", "target": "price-4500-heard", "options": "text" },
+  "thanks": { "kind": "context", "target": "thank-you", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-cash-only", "scene": "You hold out your card at a snack stall and hear this.", "ask": "What does it mean?", "right": "They don’t take cards", "options": ["cash-only-heard", "They only take cards", "Your card went in wrongly", "They have no change"] },
+    { "slot": "reply-cash", "scene": "You know the fishcake’s price, still want it, and have notes in your wallet.", "ask": "What do you answer?", "options": ["card-ok", "pay-cash", "goodbye-staying", "how-much"] },
+    { "slot": "ask-card", "scene": "You’re buying a mug with a price tag. You have no notes or coins, and nobody has mentioned payment.", "ask": "What do you say?", "options": ["pay-cash", "thank-you", "card-ok", "how-much"] },
+    { "slot": "hear-insert", "scene": "You’ve asked about your card at a gift shop and hear this.", "ask": "What happens next?", "right": "You put your card in the reader", "options": ["You find a cash machine", "You count out coins", "You leave the item behind", "insert-card-heard"] },
+    { "slot": "recall-cash", "scene": "You want to get rid of your notes, so you choose not to use your card.", "ask": "What do you tell the cashier?", "options": ["pay-cash", "card-ok", "how-much", "one-of-this"] },
+    { "slot": "hear-total", "scene": "A stallholder who takes only notes and coins tells you the price.", "ask": "How much cash do you need?", "right": "4,500 won", "options": ["5,400 won", "price-4500-heard", "4,050 won", "45,000 won"] },
+    { "slot": "follow-cash-only", "scene": "You have nothing to pay with except a card. At a street cart you hear this.", "ask": "What do you need to do before buying?", "right": "Get some cash", "options": ["Put your card in", "Sign a receipt", "cash-only-heard", "Show your passport"] },
+    { "slot": "thanks", "scene": "You’ve paid, and the seller passes you your bag with a smile.", "ask": "What do you say?", "options": ["sorry", "card-ok", "pay-cash", "thank-you"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "hear-total", "scene": "You have a 10,000 won note and hear the price of some hotcakes.", "ask": "What change should you get?", "right": "5,500 won", "options": ["4,600 won", "price-4500-heard", "5,950 won", "6,500 won"] },
+    { "slot": "recall-cash", "scene": "The sign shows both cards and cash are welcome. You’d like to use the notes you have.", "ask": "What do you say?", "options": ["pay-cash", "card-ok", "thank-you", "one-of-this"] },
+    { "slot": "follow-cash-only", "scene": "You have both a card and notes. You offer the card and hear this.", "ask": "What should you hand over instead?", "right": "Notes or coins", "options": ["A different card", "Your passport", "cash-only-heard", "A points card"] },
+    { "slot": "ask-card", "scene": "You’ve agreed a price for some flowers. You carry only a card, and you don’t yet know if it’s any use.", "ask": "What do you ask?", "options": ["how-much", "pay-cash", "thank-you", "card-ok"] },
+    { "slot": "hear-insert", "scene": "You wondered if this bakery was cash only. Holding your card, you hear this.", "ask": "What’s the answer?", "right": "No, your card will do", "options": ["insert-card-heard", "Yes, notes only", "Yes, coins only", "No, but the bread is sold out"] },
+    { "slot": "reply-cash", "scene": "You’d put your card on the counter, but you have enough money in your pocket too.", "ask": "What do you answer?", "options": ["card-ok", "pay-cash", "goodbye-staying", "one-of-this"] },
+    { "slot": "hear-cash-only", "scene": "A roadside snack seller sees your card and says this.", "ask": "What is the problem?", "right": "Cards can’t be used", "options": ["The snack is sold out", "The price has gone up", "cash-only-heard", "Your notes are too large"] },
+    { "slot": "thanks", "scene": "You dropped a coin, and the stallholder picks it up and gives it back.", "ask": "What do you say?", "options": ["pay-cash", "how-much", "card-ok", "thank-you"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "follow-cash-only", "scene": "Your friend has notes and you have only a card. At a stall you both hear this.", "ask": "Who can pay here?", "right": "Only your friend", "options": ["Only you", "cash-only-heard", "Both of you", "Neither of you"] },
+    { "slot": "ask-card", "scene": "Your meal is ordered at a tiny shop with no payment signs. You’ve run out of cash.", "ask": "What do you check?", "options": ["card-ok", "pay-cash", "one-of-this", "to-go"] },
+    { "slot": "hear-total", "scene": "The seller takes cash only, and you’ve counted out 4,000 won. Now you hear the price.", "ask": "How much more do you need?", "right": "500 won", "options": ["1,400 won", "Nothing", "price-4500-heard", "50 won"] },
+    { "slot": "reply-cash", "scene": "You tried your card for chestnuts with a clear price. You have coins and still want them.", "ask": "What do you answer?", "options": ["how-much", "card-ok", "pay-cash", "sorry"] },
+    { "slot": "hear-insert", "scene": "At a counter with a card machine, you’ve taken out your card and hear this.", "ask": "What should you do?", "right": "Slide your card into the slot", "options": ["Put your card away", "insert-card-heard", "Pay with notes", "Ask for the price again"] },
+    { "slot": "thanks", "scene": "The seller has slipped an extra tangerine into your bag for free.", "ask": "What do you say?", "options": ["card-ok", "how-much", "pay-cash", "thank-you"] },
+    { "slot": "hear-cash-only", "scene": "You ask at a market stall if your card is all right, and this is the reply.", "ask": "What have you been told?", "right": "No, only cash", "options": ["cash-only-heard", "Yes, go ahead", "Yes, but not this card", "No, only cards from Korea"] },
+    { "slot": "recall-cash", "scene": "At the till you decide to keep your card away and use the money in your hand.", "ask": "What do you say?", "options": ["card-ok", "how-much", "one-of-this", "pay-cash"] }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "id": "taxi-time-and-stop",
+ "title": "Ask how long, then stop",
+ "teach": [
+  { "expressionId": "how-long", "why": "Eol-ma-na is how much, and geol-lyeo-yo is about the time something takes." },
+  { "expressionId": "twenty-minutes-heard", "why": "I-sip is 20 and ppun is minutes. Jjeum makes it “about”." },
+  { "expressionId": "stop-here", "why": "Yeo-gi is here and se-wo ju-se-yo asks the driver to pull up." }
+ ],
+ "reasons": {
+  "to-this-address": "This asks to be taken to the address you show.",
+  "certainly-heard": "This is a polite yes to your request.",
+  "card-ok": "This checks that they take cards."
+ },
+ "slots": {
+  "hear-twenty": { "kind": "listening", "target": "twenty-minutes-heard", "options": "text" },
+  "recall-long": { "kind": "recall", "target": "how-long", "options": "korean" },
+  "use-long": { "kind": "context", "target": "how-long", "options": "korean" },
+  "recall-stop": { "kind": "recall", "target": "stop-here", "options": "korean" },
+  "use-stop": { "kind": "context", "target": "stop-here", "options": "korean" },
+  "reply-where": { "kind": "context", "target": "to-this-address", "options": "korean", "cue": "where-to-heard" },
+  "hear-certainly": { "kind": "listening", "target": "certainly-heard", "options": "text" },
+  "recall-card": { "kind": "recall", "target": "card-ok", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "reply-where", "scene": "You’ve climbed into a taxi with your hostel’s address on your screen.", "ask": "What do you answer?", "options": ["to-this-address", "how-long", "stop-here", "card-ok"] },
+    { "slot": "recall-long", "scene": "The taxi is setting off, and you want to know when to expect to be there.", "ask": "What do you ask?", "options": ["how-much", "how-long", "what-time-close", "stop-here"] },
+    { "slot": "hear-twenty", "scene": "You ask your driver about the journey and hear this.", "ask": "How long will the ride take?", "right": "About 20 minutes", "options": ["About 12 minutes", "About 2 minutes", "twenty-minutes-heard", "About 30 minutes"] },
+    { "slot": "use-stop", "scene": "You spot your friends on the pavement, well before the address you gave. You want to get out now.", "ask": "What do you tell the driver?", "options": ["to-this-address", "how-long", "card-ok", "stop-here"] },
+    { "slot": "hear-certainly", "scene": "You’ve asked to be let out by the next crossing, and the driver says this.", "ask": "What will the driver do?", "right": "Let you out there", "options": ["Carry on past it", "certainly-heard", "Ask you for a new address", "Wait for you to repeat it"] },
+    { "slot": "recall-stop", "scene": "Your taxi is just reaching the doorway you want.", "ask": "How do you ask to get out at this spot?", "options": ["stop-here", "how-long", "to-this-address", "once-more"] },
+    { "slot": "recall-card", "scene": "Before the ride ends, you want to know whether your card is any use.", "ask": "What do you ask?", "options": ["how-much", "pay-cash", "card-ok", "how-long"] },
+    { "slot": "use-long", "scene": "A friend is waiting for your arrival time, and you’ve just shown the driver where to go.", "ask": "What do you ask the driver?", "options": ["how-much", "stop-here", "card-ok", "how-long"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "use-long", "scene": "You’re deciding whether to nap in the back seat, depending on the length of the ride.", "ask": "What do you ask?", "options": ["how-long", "how-much", "stop-here", "what-time-open"] },
+    { "slot": "recall-stop", "scene": "You’d rather walk the rest of the way, starting right by this park gate.", "ask": "What do you say to the driver?", "options": ["to-this-address", "stop-here", "how-long", "card-ok"] },
+    { "slot": "hear-twenty", "scene": "It’s 3:00. You ask the driver about the trip to the palace and hear this.", "ask": "When should you get there?", "right": "About 3:20", "options": ["About 3:12", "About 3:02", "twenty-minutes-heard", "About 5:00"] },
+    { "slot": "reply-where", "scene": "A driver waits while you pull up the location of your cooking class.", "ask": "What do you answer?", "options": ["stop-here", "how-long", "to-this-address", "once-more"] },
+    { "slot": "recall-long", "scene": "You want to know if the trip across town is a short hop or a long haul.", "ask": "How do you ask?", "options": ["card-ok", "how-much", "stop-here", "how-long"] },
+    { "slot": "recall-card", "scene": "Your wallet holds a bank card and no won, and the driver is about to start the meter.", "ask": "What do you check?", "options": ["card-ok", "how-long", "stop-here", "how-much"] },
+    { "slot": "use-stop", "scene": "Your map shows you’re right outside the bookshop you want, and the taxi is still rolling.", "ask": "What do you say?", "options": ["to-this-address", "stop-here", "how-long", "one-of-this"] },
+    { "slot": "hear-certainly", "scene": "You ask the driver to pull over beside the pharmacy. They answer with this.", "ask": "What does the answer tell you?", "right": "They’ll pull over", "options": ["They can’t stop there", "They didn’t hear you", "They want the fare first", "certainly-heard"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "use-long", "scene": "You’re wondering if there’s time to phone home during this taxi journey.", "ask": "What do you ask the driver?", "options": ["how-much", "how-long", "card-ok", "stop-here"] },
+    { "slot": "hear-certainly", "scene": "You’ve asked your driver to stop just after the bridge, and you hear this.", "ask": "What should you get ready for?", "right": "Getting out after the bridge", "options": ["certainly-heard", "Staying in until the address", "Explaining where again", "Finding another taxi"] },
+    { "slot": "recall-stop", "scene": "The meter is climbing, and this corner is close enough for you.", "ask": "What do you tell the driver?", "options": ["how-long", "card-ok", "stop-here", "to-this-address"] },
+    { "slot": "recall-card", "scene": "You’d like to keep your remaining cash for the market and pay this driver another way.", "ask": "What do you ask?", "options": ["how-much", "how-long", "pay-cash", "card-ok"] },
+    { "slot": "hear-twenty", "scene": "It’s 3:00 and your train leaves at 3:15. You ask the driver about the ride and hear this.", "ask": "Will you make the train by taxi?", "right": "No, you’ll be about 5 minutes late", "options": ["twenty-minutes-heard", "Yes, with about 5 minutes spare", "Yes, with about 13 minutes spare", "No, you’ll be about 15 minutes late"] },
+    { "slot": "use-stop", "scene": "You’ve just noticed you’re passing the night market, which is where you’d now like to get out.", "ask": "What do you say?", "options": ["how-long", "stop-here", "to-this-address", "card-ok"] },
+    { "slot": "reply-where", "scene": "You’re off to a friend’s new flat, and their message gives the full address.", "ask": "What do you answer?", "options": ["stop-here", "how-long", "to-this-address", "thank-you"] },
+    { "slot": "recall-long", "scene": "Your driver is about to leave, and you want an idea of the journey time.", "ask": "What do you ask?", "options": ["stop-here", "how-much", "what-time-close", "how-long"] }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "id": "order-one",
+ "title": "Order one of something",
+ "teach": [
+  { "expressionId": "one-of-this", "why": "Point and say this. I-geo is this and ha-na is one." },
+  { "expressionId": "eat-here", "why": "Yeo-gi means here, so this says you’ll eat where you are." },
+  { "expressionId": "to-go", "why": "Po-jang means packing up, so this asks for it to take away." }
+ ],
+ "reasons": {},
+ "slots": {
+  "hear-one": { "kind": "listening", "target": "one-of-this", "options": "text" },
+  "hear-staying": { "kind": "listening", "target": "eat-here", "options": "text" },
+  "hear-leaving": { "kind": "listening", "target": "to-go", "options": "text" },
+  "recall-one": { "kind": "recall", "target": "one-of-this", "options": "korean" },
+  "use-one": { "kind": "context", "target": "one-of-this", "options": "korean" },
+  "say-staying": { "kind": "context", "target": "eat-here", "options": "korean" },
+  "recall-leaving": { "kind": "recall", "target": "to-go", "options": "korean" },
+  "say-leaving": { "kind": "context", "target": "to-go", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "recall-one", "scene": "You want a single dumpling from a steamer, and you’re pointing at it.", "ask": "How do you order it?", "options": ["one-of-this", "how-much", "thank-you", "sorry"] },
+    { "slot": "say-staying", "scene": "You’ve ordered and want to sit at the counter with your food. The server asks in English, “Is that for here?”", "ask": "What do you answer?", "options": ["to-go", "eat-here", "one-of-this", "thank-you"] },
+    { "slot": "hear-leaving", "scene": "Your friend has just ordered and then says this to the server.", "ask": "What does your friend want?", "right": "The food packed to take away", "options": ["A seat to eat it in", "A second portion", "to-go", "The bill"] },
+    { "slot": "use-one", "scene": "The pastry labels are only in Korean. You can see the one you’d like, and one is enough.", "ask": "What do you say as you point?", "options": ["how-much", "sorry", "goodbye-staying", "one-of-this"] },
+    { "slot": "hear-staying", "scene": "The traveller ahead of you has ordered noodles and says this.", "ask": "What will they need?", "right": "Somewhere to sit", "options": ["eat-here", "A carrier bag", "A second bowl", "A menu in English"] },
+    { "slot": "say-leaving", "scene": "You’ve ordered coffee, but your bus is due. You’re asked in English whether you’re staying.", "ask": "What do you answer?", "options": ["eat-here", "to-go", "one-of-this", "sorry"] },
+    { "slot": "hear-one", "scene": "Your friend points at a picture on the menu board and says this.", "ask": "How many of that item is it?", "right": "One", "options": ["Two", "Three", "one-of-this", "None, it’s only a question"] },
+    { "slot": "recall-leaving", "scene": "You’d like your meal packed up so you can eat it on the train.", "ask": "What do you say?", "options": ["eat-here", "one-of-this", "card-ok", "to-go"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "hear-staying", "scene": "Your friend is paying for lunch for you both and says this at the counter.", "ask": "Where will you have lunch?", "right": "At this place", "options": ["eat-here", "Back at the hotel", "In a park", "On the train"] },
+    { "slot": "say-leaving", "scene": "You’ve chosen a rice roll to take on a hike. Staff ask in English if you’ll eat it now at a table.", "ask": "What do you answer?", "options": ["eat-here", "to-go", "one-of-this", "goodbye-staying"] },
+    { "slot": "recall-one", "scene": "A tray holds several kinds of skewer. You want just one, of the kind nearest you.", "ask": "How do you ask for it?", "options": ["sorry", "how-much", "one-of-this", "thank-you"] },
+    { "slot": "recall-leaving", "scene": "Your friend is waiting at the hotel, and you’re buying their supper.", "ask": "How do you ask for it to be wrapped up?", "options": ["to-go", "eat-here", "one-of-this", "sorry"] },
+    { "slot": "use-one", "scene": "At an ice cream counter you don’t know the flavour’s name, and one scoop of it will do.", "ask": "What do you say, pointing?", "options": ["thank-you", "one-of-this", "how-much", "excuse-me-attention"] },
+    { "slot": "hear-leaving", "scene": "Someone at the next till has ordered soup and says this.", "ask": "What happens to the soup?", "right": "It leaves the shop with them", "options": ["It’s eaten at a table", "It’s cancelled", "to-go", "It’s swapped for noodles"] },
+    { "slot": "hear-one", "scene": "The customer next to you points at a tart and says this.", "ask": "What are they doing?", "right": "Ordering one", "options": ["Asking the price", "Asking to pay by card", "Ordering two", "one-of-this"] },
+    { "slot": "say-staying", "scene": "You’ve ordered cake and plan to enjoy it on the shop’s sofa. You’re asked in English if it’s to take away.", "ask": "What do you answer?", "options": ["one-of-this", "to-go", "sorry", "eat-here"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "use-one", "scene": "It’s your turn at a food stall. You’d like a single one of the pancakes you’re pointing to.", "ask": "What do you say?", "options": ["how-much", "one-of-this", "goodbye-leaving", "sorry"] },
+    { "slot": "hear-leaving", "scene": "Your friend orders two coffees for your walk and adds this.", "ask": "What should you expect?", "right": "Cups you can carry out", "options": ["to-go", "Mugs at a table", "A third coffee", "The bill and no drinks"] },
+    { "slot": "say-staying", "scene": "You’ve ordered and your bags are already by a free stool. You’re asked in English whether to wrap it.", "ask": "What do you answer?", "options": ["to-go", "one-of-this", "eat-here", "goodbye-staying"] },
+    { "slot": "hear-one", "scene": "Two of you are sharing. Your friend points at a waffle and says this.", "ask": "What will arrive?", "right": "A single waffle", "options": ["A waffle each", "Three waffles", "A price list", "one-of-this"] },
+    { "slot": "say-leaving", "scene": "You’ve ordered at a burger shop. A server asks in English where you’ll eat, and you’ve chosen your hotel room.", "ask": "What do you answer?", "options": ["eat-here", "one-of-this", "to-go", "thank-you"] },
+    { "slot": "hear-staying", "scene": "Your friend says this after ordering, while you wait by the door.", "ask": "What should you look for?", "right": "Somewhere to sit inside", "options": ["The way to the bus stop", "eat-here", "A carrier bag", "A card machine"] },
+    { "slot": "recall-leaving", "scene": "You can’t stay, so you want your sandwich packed for the road.", "ask": "What do you say?", "options": ["eat-here", "card-ok", "one-of-this", "to-go"] },
+    { "slot": "recall-one", "scene": "A stall has peaches in a crate. You want just one, and you’re pointing at them.", "ask": "How do you ask for it?", "options": ["one-of-this", "how-much", "sorry", "to-go"] }
+   ]
+  }
+ ]
+}

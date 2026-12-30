@@ -1,0 +1,79 @@
+{
+ "about": "R01C map of the first path lesson. Data only: the app imports it (R02). Checked by src/path/lesson-map.test.ts; readable copy in first-lesson.md. All Korean is referenced by Expression id. The English scenes are new copy.",
+ "id": "greet-and-ask",
+ "title": "Greet someone and ask for help",
+ "publishedCommit": "0361806",
+ "equalDifficulty": "unproven",
+ "teach": [
+  { "expressionId": "hello", "publishedLabel": "Greet someone", "why": "Hello works any time of day, with anyone." },
+  { "expressionId": "help-me-please", "publishedLabel": "Ask for help", "why": "This is the everyday way to ask for a hand." },
+  { "expressionId": "thank-you", "publishedLabel": "Thank them", "why": "Use Thank you after someone helps you." }
+ ],
+ "purposes": {
+  "hello": "To greet them",
+  "help-me-please": "To ask them for help",
+  "thank-you": "To thank them",
+  "sorry": "To apologise",
+  "goodbye-leaving": "To say goodbye",
+  "goodbye-staying": "To say goodbye",
+  "its-okay": "To turn something down"
+ },
+ "labels": {
+  "play": "Play",
+  "playSlow": "Play slowly",
+  "korean": "{romanization}, {hangul}",
+  "english": "{english}",
+  "purpose": "{purpose}"
+ },
+ "slots": {
+  "recognise-hello": { "kind": "recognition", "target": "hello", "options": "purpose", "pool": ["sorry", "goodbye-leaving", "its-okay", "goodbye-staying"] },
+  "recognise-request": { "kind": "recognition", "target": "help-me-please", "options": "korean", "pool": ["its-okay", "goodbye-staying", "sorry", "goodbye-leaving"] },
+  "listen-thanks": { "kind": "listening", "target": "thank-you", "options": "english", "pool": ["sorry", "goodbye-leaving", "goodbye-staying", "slowly-please"] },
+  "listen-hello": { "kind": "listening", "target": "hello", "options": "english", "pool": ["goodbye-staying", "sorry", "goodbye-leaving", "slowly-please"] },
+  "recall-request": { "kind": "recall", "target": "help-me-please", "options": "korean", "pool": ["sorry", "its-okay", "goodbye-staying", "goodbye-leaving"] },
+  "recall-thanks": { "kind": "recall", "target": "thank-you", "options": "korean", "pool": ["sorry", "slowly-please", "goodbye-leaving", "speak-english"] },
+  "use-hello": { "kind": "context", "target": "hello", "options": "korean", "pool": ["goodbye-staying", "goodbye-leaving", "sorry", "slowly-please"] },
+  "use-thanks": { "kind": "context", "target": "thank-you", "options": "korean", "pool": ["no", "slowly-please", "once-more", "speak-english"] }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "recognise-hello", "scene": "Two people are talking at a hotel front desk. One of them says this.", "ask": "What is it for?", "options": ["thank-you", "hello", "sorry", "help-me-please"] },
+    { "slot": "recognise-request", "scene": "Your suitcase is too heavy for the station stairs, and someone is walking by.", "ask": "Which one asks them for help?", "options": ["hello", "its-okay", "thank-you", "help-me-please"] },
+    { "slot": "listen-thanks", "scene": "Someone speaks at the next café table.", "ask": "What did they say?", "options": ["thank-you", "help-me-please", "hello", "sorry"] },
+    { "slot": "listen-hello", "scene": "Someone speaks in the lift.", "ask": "What did they say?", "options": ["goodbye-staying", "thank-you", "hello", "help-me-please"] },
+    { "slot": "recall-request", "scene": "The ticket machine won’t take your order, and a member of staff is nearby.", "ask": "How do you ask for help?", "options": ["sorry", "hello", "help-me-please", "thank-you"] },
+    { "slot": "recall-thanks", "scene": "A passer-by has walked you to the right street. They’ve helped you.", "ask": "How do you thank them?", "options": ["thank-you", "help-me-please", "sorry", "hello"] },
+    { "slot": "use-hello", "scene": "You walk into a small bookshop and the owner greets you.", "ask": "What do you say back?", "options": ["help-me-please", "hello", "thank-you", "goodbye-staying"] },
+    { "slot": "use-thanks", "scene": "You dropped your scarf, and someone has just handed it back.", "ask": "What do you say?", "options": ["hello", "no", "help-me-please", "thank-you"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "recognise-request", "scene": "Your museum locker is stuck, and a guard is standing next to you.", "ask": "Which one asks them for help?", "options": ["help-me-please", "hello", "goodbye-staying", "thank-you"] },
+    { "slot": "recognise-hello", "scene": "Two people are talking at a bus stop. One of them says this.", "ask": "What is it for?", "options": ["help-me-please", "goodbye-leaving", "hello", "thank-you"] },
+    { "slot": "listen-thanks", "scene": "Someone speaks behind you in a queue.", "ask": "What did they say?", "options": ["hello", "thank-you", "goodbye-leaving", "help-me-please"] },
+    { "slot": "listen-hello", "scene": "Someone speaks in the hotel corridor.", "ask": "What did they say?", "options": ["thank-you", "help-me-please", "sorry", "hello"] },
+    { "slot": "recall-request", "scene": "Your phone won’t join the guesthouse Wi-Fi, and the host is in the kitchen.", "ask": "How do you ask for help?", "options": ["hello", "help-me-please", "thank-you", "its-okay"] },
+    { "slot": "recall-thanks", "scene": "The passenger beside you has told you which bus stop is yours. They’ve helped you.", "ask": "How do you thank them?", "options": ["slowly-please", "hello", "thank-you", "help-me-please"] },
+    { "slot": "use-hello", "scene": "You get into a taxi and the driver greets you.", "ask": "What do you say back?", "options": ["hello", "thank-you", "help-me-please", "goodbye-leaving"] },
+    { "slot": "use-thanks", "scene": "You asked for a phone charger, and a café worker has just brought you one.", "ask": "What do you say?", "options": ["once-more", "help-me-please", "hello", "thank-you"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "recognise-hello", "scene": "Two people are talking at a market stall. One of them says this.", "ask": "What is it for?", "options": ["hello", "help-me-please", "thank-you", "its-okay"] },
+    { "slot": "listen-thanks", "scene": "Someone speaks as you pass a shop doorway.", "ask": "What did they say?", "options": ["help-me-please", "goodbye-staying", "hello", "thank-you"] },
+    { "slot": "recognise-request", "scene": "You can’t reach your bag on the train’s top shelf, and a taller passenger is beside you.", "ask": "Which one asks them for help?", "options": ["thank-you", "help-me-please", "sorry", "hello"] },
+    { "slot": "listen-hello", "scene": "Someone speaks in the park.", "ask": "What did they say?", "options": ["help-me-please", "thank-you", "goodbye-leaving", "hello"] },
+    { "slot": "recall-thanks", "scene": "A stranger has taken your photo at the palace. They’ve helped you.", "ask": "How do you thank them?", "options": ["hello", "thank-you", "help-me-please", "goodbye-leaving"] },
+    { "slot": "recall-request", "scene": "The guesthouse washing machine won’t start, and another guest is there.", "ask": "How do you ask for help?", "options": ["help-me-please", "goodbye-staying", "hello", "thank-you"] },
+    { "slot": "use-hello", "scene": "A neighbour greets you on the guesthouse stairs.", "ask": "What do you say back?", "options": ["thank-you", "sorry", "hello", "help-me-please"] },
+    { "slot": "use-thanks", "scene": "You came in with both hands full, and someone has just held the door for you.", "ask": "What do you say?", "options": ["help-me-please", "hello", "thank-you", "slowly-please"] }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,228 @@
+/* The Stats tab's calendar. Every state differs by shape, not only by colour. */
+.calendar-screen {
+  --frozen-fill: #d9eefc;
+  --frozen-line: #1f6391;
+  overflow-wrap: anywhere;
+}
+@media (prefers-color-scheme: dark) {
+  .calendar-screen {
+    --frozen-fill: #173a57;
+    --frozen-line: #7cc8f2;
+  }
+}
+.calendar-screen .calendar-facts {
+  display: grid;
+  /* One column once large text no longer fits two. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.calendar-screen .calendar-facts div {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.calendar-screen .calendar-facts dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.calendar-screen .calendar-facts dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.calendar-screen .calendar-goal {
+  font-weight: 600;
+}
+.calendar-screen .calendar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.calendar-screen .calendar-nav button {
+  flex: 1 1 8rem;
+  width: auto;
+  min-height: 44px;
+  padding: 10px 8px;
+  font-size: 1rem;
+}
+.calendar-screen .calendar-nav button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.calendar-screen .calendar-awards {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.calendar-screen .calendar-awards li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+/* No spacing between cells, so the connectors of neighbouring days meet. */
+.calendar-screen .calendar-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.calendar-screen th {
+  padding: 0 0 4px;
+  /* Seven columns on a narrow screen: large text grows only as far as a column holds it. */
+  font-size: min(0.75rem, 4vw);
+  color: var(--muted);
+}
+.calendar-screen td {
+  padding: 3px 0;
+  text-align: center;
+  vertical-align: top;
+}
+.calendar-screen time,
+.calendar-screen .calendar-time {
+  position: relative;
+  display: block;
+}
+.calendar-screen .joins-before > :first-child::before,
+.calendar-screen .joins-after > :first-child::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 3px);
+  border-top: 6px solid var(--accent);
+}
+.calendar-screen .joins-before > :first-child::before {
+  left: 0;
+  right: 50%;
+}
+.calendar-screen .joins-after > :first-child::after {
+  left: 50%;
+  right: 0;
+}
+.calendar-screen .calendar-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(84%, 2.75rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  font-size: min(1rem, 6.5vw);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-screen .is-practised .calendar-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+/* The gap in the page's colour keeps the dark edge apart from the cobalt connector beside it. */
+.calendar-screen .is-frozen .calendar-dot {
+  border: 3px solid var(--frozen-line);
+  background: var(--frozen-fill);
+  box-shadow: 0 0 0 2px var(--bg);
+  color: var(--text);
+}
+.calendar-screen .is-travel .calendar-dot {
+  border: 2px dashed var(--accent);
+  background: var(--bg);
+}
+/* Today, still to do: a thick ring. */
+.calendar-screen .is-today .calendar-dot {
+  border: 4px solid var(--accent);
+}
+/* Today in any state: a second ring and an underlined number. */
+.calendar-screen .now .calendar-dot {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+  font-weight: 800;
+  text-decoration: underline;
+}
+.calendar-screen .is-future .calendar-dot {
+  color: var(--muted);
+}
+.calendar-screen td.is-outside time {
+  opacity: 0.75;
+}
+.calendar-screen td.is-outside .calendar-dot {
+  font-size: min(0.85rem, 5.5vw);
+}
+.calendar-screen .calendar-mark {
+  display: block;
+  height: 14px;
+  margin-top: 3px;
+}
+.calendar-screen .calendar-mark svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.calendar-screen .calendar-mark .calendar-frozen-mark {
+  stroke: var(--frozen-line);
+  stroke-width: 1.5;
+}
+.calendar-screen .calendar-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.calendar-screen .calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.calendar-screen .calendar-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.calendar-screen .calendar-key {
+  flex: none;
+  width: 34px;
+}
+
+/* System colours only, kept as drawn: fills, borders and connectors would otherwise be flattened away. */
+@media (forced-colors: active) {
+  .calendar-screen .calendar-table,
+  .calendar-screen .calendar-legend .calendar-key {
+    forced-color-adjust: none;
+    color: CanvasText;
+    --bg: Canvas;
+    --text: CanvasText;
+    --muted: CanvasText;
+    --accent: CanvasText;
+    --on-accent: Canvas;
+    --frozen-fill: Canvas;
+    --frozen-line: CanvasText;
+  }
+  .calendar-screen th {
+    color: CanvasText;
+  }
+  .calendar-screen .is-frozen .calendar-dot {
+    border: 5px double CanvasText;
+  }
+}

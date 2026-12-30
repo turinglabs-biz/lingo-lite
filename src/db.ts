@@ -1,8 +1,14 @@
+import { manualName } from './cutover/manifest.ts'
+import { openManual } from './cutover/manual.ts'
+import { guardProgressWrites } from './cutover/reset.ts'
 import Dexie, { type EntityTable } from 'dexie'
 import { expressions as koreanExpressions } from '../catalog/catalog.ts'
 import { cardKey, newDirectionCard } from './domain/scheduler.ts'
-import type { Answer, ConversationCard, ConversationRun, DirectionCard, FocusMark, IgnoredMark, Introduction, Session, TopicStars } from './domain/types.ts'
+import type { Answer, ConversationCard, ConversationRun, DirectionCard, FocusMark, Introduction, Session, TopicStars } from './domain/types.ts'
 import { activePackId, KOREAN } from './packs/active.ts'
+import { stored } from './preview.ts'
+
+const fixture = typeof __R12_ENABLED__ !== 'undefined' && __R12_ENABLED__
 
 /** Learner settings, part of Progress. */
 export interface Settings {
@@ -23,7 +29,6 @@ export type ProgressDb = Dexie & {
   sessions: EntityTable<Session, 'id'>
   stars: EntityTable<TopicStars, 'topic'>
   focus: EntityTable<FocusMark, 'expressionId'>
-  ignored: EntityTable<IgnoredMark, 'expressionId'>
   conversationCards: EntityTable<ConversationCard, 'conversationId'>
   conversationRuns: EntityTable<ConversationRun, 'id'>
 }
@@ -32,10 +37,12 @@ export type ProgressDb = Dexie & {
  * Each pack keeps its Progress in its own database, so the same local Expression or Conversation id in two packs
  * never shares mastery, a review schedule or a Conversation's state. Korean keeps the database it always had.
  */
-export const progressDbName = (pack: string) => (pack === KOREAN ? 'lingo-lite' : `lingo-lite.pack.${pack}`)
+export const progressDbName = (pack: string) => fixture ? manualName(pack) : stored(pack === KOREAN ? 'lingo-lite' : `lingo-lite.pack.${pack}`)
 
 /** A pack's Progress database, with every schema version. */
 export function openProgress(name: string): ProgressDb {
+  if (fixture) return guardProgressWrites(openManual(name)) as ProgressDb
+
   const db = new Dexie(name) as ProgressDb
 
   db.version(1).stores({
@@ -69,7 +76,7 @@ export function openProgress(name: string): ProgressDb {
     focus: 'expressionId, at',
   })
 
-  // v5: Ignored. A new table; nothing else changes.
+  // v5: a table for the removed Ignore feature. The schema history stays as shipped.
   db.version(5).stores({
     ignored: 'expressionId, at',
   })

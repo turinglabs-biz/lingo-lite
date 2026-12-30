@@ -1,6 +1,6 @@
 # One Progress database per language pack, chosen when the app starts
 
-Status: accepted (2026-12-21, Ticket 11).
+Status: accepted (2026-12-21, Ticket 11). Amended by ADR 0009.
 
 Each language pack keeps its Progress in its own IndexedDB database. Korean keeps `lingo-lite`, the database it always had, and any other pack gets `lingo-lite.pack.<id>`. The language-qualified identity of an Expression, Direction card or Conversation is therefore *(pack database, local id)*: the same local id (`hello`, `ko-take-taxi`) in two packs can never share mastery, a review schedule or a Conversation's state. The pack is chosen once, before the app's modules load (`src/main.tsx`, `src/packs/active.ts`), and switching language restarts the app in the other pack. The restart works offline. Stats (`src/packs/stats.ts`) read every pack's database and add them up.
 

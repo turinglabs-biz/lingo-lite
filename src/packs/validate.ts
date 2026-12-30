@@ -27,7 +27,7 @@ export function validatePack(content: PackContent, manifest: PackManifest): stri
     expressions.set(e.id, e)
     if (!topics.has(e.topic)) problems.push(`${e.id}: unknown topic ${e.topic}`)
     for (const field of ['text', 'pronunciation', 'english'] as const) if (!e[field]?.trim()) problems.push(`${e.id}: missing ${field}`)
-    for (const path of clipPaths(e.id, content.clipExtension)) if (!files.has(path)) problems.push(`${e.id}: missing Clip ${path}`)
+    if (content.sound !== false) for (const path of clipPaths(e.id, content.clipExtension)) if (!files.has(path)) problems.push(`${e.id}: missing Clip ${path}`)
   }
   const say = (id: string, where: string) => {
     if (!expressions.has(id)) problems.push(`${where}: unknown Expression ${id}`)

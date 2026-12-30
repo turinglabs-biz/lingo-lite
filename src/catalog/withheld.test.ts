@@ -76,7 +76,7 @@ it('never introduces, offers or counts a withheld Expression in practice', () =>
     for (const t of Object.values(c.turns)) {
       if (t.kind !== 'reply') continue
       for (const mode of ['guided', 'free'] as const) {
-        for (const id of replyOptions(t, c.topic, [], new Set(), Math.random, 4, mode)) expect(withheld.has(id), `${c.id}: ${id}`).toBe(false)
+        for (const id of replyOptions(t, c.topic, [], Math.random, 4, mode)) expect(withheld.has(id), `${c.id}: ${id}`).toBe(false)
       }
     }
   }
@@ -84,7 +84,7 @@ it('never introduces, offers or counts a withheld Expression in practice', () =>
 
 it('leaves withheld Expressions out of the Topic counts and the Learn buttons', () => {
   const progress = {
-    practiceCatalog: learnCatalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
+    practiceCatalog: learnCatalog, introduced: new Set(), learned: new Set(), focus: new Set(),
     stars: new Map(), foundations: new Set<string>(),
   } as unknown as Progress
   const html = renderToStaticMarkup(createElement(Topics, { progress, openLesson() {}, onOpen() {}, onLearn() {} }))

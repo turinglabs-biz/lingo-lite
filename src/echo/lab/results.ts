@@ -1,4 +1,5 @@
 // The Echo lab's own storage: attempts and settings on this phone, apart from Progress. Recordings are never kept.
+import { stored } from '../../preview.ts'
 import type { EchoModelId } from '../models.ts'
 
 export type AttemptKind = 'careful' | 'mistake' | 'different'
@@ -31,7 +32,13 @@ export interface ClipCheckRow {
   inferMs: number
 }
 
-const KEYS = { attempts: 'echo-lab.attempts', tester: 'echo-lab.tester', model: 'echo-lab.model', on: 'echo-lab.on', clipCheck: 'echo-lab.clip-check' }
+const KEYS = {
+  attempts: stored('echo-lab.attempts'),
+  tester: stored('echo-lab.tester'),
+  model: stored('echo-lab.model'),
+  on: stored('echo-lab.on'),
+  clipCheck: stored('echo-lab.clip-check'),
+}
 
 function read<T>(key: string, fallback: T): T {
   try {

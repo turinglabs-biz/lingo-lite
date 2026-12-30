@@ -67,16 +67,15 @@ it('allows practice on partial material but never awards completion', () => {
 it('offers four distinct choices and keeps staff lines out of speaking practice', () => {
   for (const lesson of [...course([]), ...course(drafts)]) {
     for (const kind of ['meaning','korean'] as const) {
-      const options = choices(lesson, kind, new Set())
+      const options = choices(lesson, kind)
       expect(new Set(options.map(o => o.label)).size).toBe(4)
       expect(options.map(o => o.id)).toContain(kind === 'meaning' ? lesson.listen.id : lesson.say.id)
       if (kind === 'korean') expect(options.some(o => o.term?.heard)).toBe(false)
     }
   }
-  const [first, , days, dates] = course(drafts)
-  expect(choices(days, 'meaning', new Set()).every(o => /open at/.test(o.label))).toBe(true)
-  expect(choices(dates, 'meaning', new Set()).every(o => /July/.test(o.label))).toBe(true)
-  expect(choices(first, 'korean', new Set(['hello'])).map(o => o.id)).not.toContain('hello')
+  const [, , days, dates] = course(drafts)
+  expect(choices(days, 'meaning').every(o => /open at/.test(o.label))).toBe(true)
+  expect(choices(dates, 'meaning').every(o => /July/.test(o.label))).toBe(true)
 })
 
 it('explains every missing value with separate parts, never a composite or phone zero recording', () => {
@@ -90,10 +89,12 @@ it('explains every missing value with separate parts, never a composite or phone
   for (const n of numberGuide(course(drafts)[1])) expect(n.recording?.id).toBe('sino-' + n.value)
 })
 
-it('keeps reference available while withholding a check that depends on an Ignored phrase', () => {
-  const [first, , , , patterns] = course([])
-  expect(canCheck(first, new Set(['hello']))).toBe(true)
-  expect(canCheck(first, new Set(['help-me-please']))).toBe(false)
-  expect(canCheck(first, new Set(['slowly-please']))).toBe(false)
-  expect(canCheck(patterns, new Set(['water-please']))).toBe(false)
+it('withholds a check from a lesson with fewer than four sayable options', () => {
+  const [first] = course([])
+  const sayable = first.examples.filter(({ term }) => !term.heard)
+  const heard = { ...sayable[3], term: { ...sayable[3].term, heard: true as const } }
+  expect(canCheck(first)).toBe(true)
+  expect(canCheck({ ...first, examples: sayable.slice(0, 4) })).toBe(true)
+  expect(canCheck({ ...first, examples: sayable.slice(0, 3) })).toBe(false)
+  expect(canCheck({ ...first, examples: [...sayable.slice(0, 3), heard] })).toBe(false)
 })

@@ -1,0 +1,64 @@
+{
+ "id": "pharmacy-since-when",
+ "title": "Say since when",
+ "teach": [
+  { "expressionId": "since-when-heard", "why": "Eon-je means when and bu-teo means since. They want to know when it started." },
+  { "expressionId": "since-yesterday", "why": "Eo-je is yesterday, and bu-teo means since." },
+  { "expressionId": "stomach-ache", "why": "Bae is your stomach, and a-pa-yo means it hurts." }
+ ],
+ "reasons": {
+  "headache": "Meo-ri is your head, so this says your head hurts.",
+  "pharmacy-where": "This asks where a pharmacy is."
+ },
+ "slots": {
+  "hear-when": { "kind": "listening", "target": "since-when-heard", "options": "text" },
+  "use-when": { "kind": "listening", "target": "since-when-heard", "options": "text" },
+  "reply-since": { "kind": "context", "target": "since-yesterday", "options": "korean", "cue": "since-when-heard" },
+  "recall-since": { "kind": "recall", "target": "since-yesterday", "options": "korean" },
+  "reply-stomach": { "kind": "context", "target": "stomach-ache", "options": "korean", "cue": "problem-heard" },
+  "recall-stomach": { "kind": "recall", "target": "stomach-ache", "options": "korean" },
+  "reply-head": { "kind": "context", "target": "headache", "options": "korean", "cue": "problem-heard" },
+  "recall-find": { "kind": "recall", "target": "pharmacy-where", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-when", "scene": "You’ve just said what hurts, and the pharmacy staff ask this.", "ask": "What do they want to know?", "right": "When it started", "options": ["since-when-heard", "Where it hurts", "How bad it is", "If it’s happened before"] },
+    { "slot": "reply-since", "scene": "The ache began the evening before, and it’s now the next morning.", "ask": "What do you answer?", "options": ["tomorrow", "since-yesterday", "today", "stomach-ache"] },
+    { "slot": "reply-stomach", "scene": "Lunch is long over, but your belly still aches as you reach the pharmacy counter.", "ask": "What do you answer?", "options": ["headache", "pharmacy-where", "stomach-ache", "since-yesterday"] },
+    { "slot": "recall-find", "scene": "Your stomach hurts on a walk, and you want a pharmacist. You stop a local.", "ask": "What do you ask?", "options": ["bathroom-where", "how-long", "station-where", "pharmacy-where"] },
+    { "slot": "use-when", "scene": "Your trouble started the day before, and you hear this at the counter.", "ask": "Which reply is true?", "right": "“Since yesterday”", "options": ["since-when-heard", "“Since today”", "“Since last week”", "“My head hurts”"] },
+    { "slot": "reply-head", "scene": "The pain is in your forehead, and it’s your turn at the pharmacy.", "ask": "What do you reply?", "options": ["stomach-ache", "headache", "since-yesterday", "card-ok"] },
+    { "slot": "recall-since", "scene": "You want the pharmacy to know it isn’t new today: you’ve had it for a day.", "ask": "How do you say that?", "options": ["today", "tomorrow", "since-yesterday", "how-long"] },
+    { "slot": "recall-stomach", "scene": "At a pharmacy, you hold your middle and want to explain why.", "ask": "How do you say what’s wrong?", "options": ["headache", "water-please", "since-yesterday", "stomach-ache"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "recall-since", "scene": "It started on Monday, today is Tuesday, and you’re explaining at a pharmacy.", "ask": "What do you say about when it began?", "options": ["since-yesterday", "today", "tomorrow", "thirty-minutes"] },
+    { "slot": "reply-stomach", "scene": "Your head feels clear, but your tummy is sore. The pharmacy staff turn to you.", "ask": "How do you reply?", "options": ["headache", "stomach-ache", "since-yesterday", "goodbye-staying"] },
+    { "slot": "hear-when", "scene": "The person at the pharmacy counter asks you this next.", "ask": "Which kind of answer fits?", "right": "A time, such as a day", "options": ["A place on your body", "A price in won", "since-when-heard", "The name of your hotel"] },
+    { "slot": "recall-stomach", "scene": "You point below your ribs at a pharmacy and want to put it into words.", "ask": "What do you say?", "options": ["card-ok", "headache", "water-please", "stomach-ache"] },
+    { "slot": "use-when", "scene": "Your friend’s stomach started hurting this morning, and the staff ask this.", "ask": "How should your friend answer?", "right": "“Since this morning”", "options": ["since-when-heard", "“Since yesterday”", "“Since last night”", "“Until tomorrow”"] },
+    { "slot": "reply-since", "scene": "It started as your flight landed, and that was a day ago.", "ask": "What do you tell them?", "options": ["today", "tomorrow", "since-yesterday", "headache"] },
+    { "slot": "recall-find", "scene": "You’re at your guesthouse with a sore stomach and want to know where to find a pharmacist.", "ask": "What do you ask the owner?", "options": ["how-much", "pharmacy-where", "bathroom-where", "english-menu"] },
+    { "slot": "reply-head", "scene": "You’re holding your head at the counter when the question comes.", "ask": "What do you answer?", "options": ["stomach-ache", "pharmacy-where", "goodbye-leaving", "headache"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "reply-head", "scene": "Your stomach has settled, but now your head aches. The pharmacist greets you.", "ask": "What do you say in reply?", "options": ["stomach-ache", "thank-you", "headache", "since-yesterday"] },
+    { "slot": "use-when", "scene": "It’s Friday, and your head began aching two days ago. You hear this at a pharmacy.", "ask": "Which day should you name?", "right": "Wednesday", "options": ["Thursday", "since-when-heard", "Tuesday", "Monday"] },
+    { "slot": "recall-stomach", "scene": "A bus ride has ended, your belly hurts, and you’ve found a pharmacy.", "ask": "How do you explain the problem?", "options": ["headache", "stomach-ache", "water-please", "card-ok"] },
+    { "slot": "recall-since", "scene": "You woke with it yesterday and it hasn’t stopped. The pharmacy needs to know.", "ask": "How do you tell them how long?", "options": ["since-yesterday", "today", "tomorrow", "how-long"] },
+    { "slot": "recall-find", "scene": "Your friend is clutching their stomach and asks you to find out where a pharmacy is.", "ask": "What do you ask someone nearby?", "options": ["station-where", "bathroom-where", "how-long", "pharmacy-where"] },
+    { "slot": "hear-when", "scene": "At a pharmacy, you point to your head and then hear this.", "ask": "What should you tell them now?", "right": "How long it’s been hurting", "options": ["Which side hurts", "Where you’re staying", "What you’ve eaten", "since-when-heard"] },
+    { "slot": "reply-since", "scene": "It came on after last night’s walk and is still there today.", "ask": "How do you answer?", "options": ["since-yesterday", "tomorrow", "today", "stomach-ache"] },
+    { "slot": "reply-stomach", "scene": "You’re pressing a hand to your middle when someone behind the pharmacy counter speaks.", "ask": "What do you answer?", "options": ["since-yesterday", "headache", "stomach-ache", "sorry"] }
+   ]
+  }
+ ]
+}

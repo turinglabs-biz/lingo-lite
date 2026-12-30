@@ -1,0 +1,65 @@
+{
+ "id": "here-or-to-go",
+ "title": "Answer, hear the total, pay",
+ "teach": [
+  { "expressionId": "for-here-heard", "why": "Staff ask this at a counter. Answer that you’re staying, or that you want it to go." },
+  { "expressionId": "price-12000-heard", "why": "Man is 10,000 and i-cheon is 2,000. Together they make 12,000 won." },
+  { "expressionId": "card-ok", "why": "Ask this before you pay, because some places take only cash." }
+ ],
+ "reasons": {
+  "eat-here": "This says you’re staying to eat.",
+  "to-go": "This asks them to pack it for you.",
+  "one-of-this": "Point at the item. Ha-na means one of it."
+ },
+ "slots": {
+  "hear-here-or-to-go": { "kind": "listening", "target": "for-here-heard", "options": "text" },
+  "reply-staying": { "kind": "context", "target": "eat-here", "options": "korean", "cue": "for-here-heard" },
+  "reply-leaving": { "kind": "context", "target": "to-go", "options": "korean", "cue": "for-here-heard" },
+  "hear-total": { "kind": "listening", "target": "price-12000-heard", "options": "text" },
+  "use-total": { "kind": "listening", "target": "price-12000-heard", "options": "text" },
+  "recall-card": { "kind": "recall", "target": "card-ok", "options": "korean" },
+  "use-card": { "kind": "context", "target": "card-ok", "options": "korean" },
+  "order": { "kind": "recall", "target": "one-of-this", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-here-or-to-go", "scene": "You’ve just ordered at a café counter.", "ask": "What do they want to know?", "right": "Whether you’re staying", "options": ["How you’d like to pay", "for-here-heard", "What size you want", "Whether you need a bag"] },
+    { "slot": "order", "scene": "You’re at a bakery counter, pointing at a bun.", "ask": "How do you order one?", "options": ["how-much", "to-go", "one-of-this", "card-ok"] },
+    { "slot": "reply-staying", "scene": "You have an hour free and there’s an empty table by the window.", "ask": "What do you answer?", "options": ["eat-here", "one-of-this", "to-go", "card-ok"] },
+    { "slot": "hear-total", "scene": "The cashier reads out the total for lunch.", "ask": "How much is it?", "right": "12,000 won", "options": ["2,000 won", "20,000 won", "1,200 won", "price-12000-heard"] },
+    { "slot": "recall-card", "scene": "You have no cash on you.", "ask": "How do you ask about paying?", "options": ["one-of-this", "eat-here", "card-ok", "thank-you"] },
+    { "slot": "reply-leaving", "scene": "Your train leaves in ten minutes.", "ask": "What do you answer?", "options": ["to-go", "eat-here", "sorry", "one-of-this"] },
+    { "slot": "use-total", "scene": "You hand over two 10,000 won notes and hear the total.", "ask": "How much change should you get?", "right": "8,000 won", "options": ["800 won", "price-12000-heard", "2,000 won", "18,000 won"] },
+    { "slot": "use-card", "scene": "There’s no card sign at the till, and you’d like to use yours.", "ask": "What do you say first?", "options": ["thank-you", "to-go", "one-of-this", "card-ok"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "hear-total", "scene": "Three friends share a meal and pay the same each. You hear the total.", "ask": "How much does each person pay?", "right": "4,000 won", "options": ["400 won", "7,000 won", "price-12000-heard", "40,000 won"] },
+    { "slot": "reply-leaving", "scene": "You want to have this soup back in your hotel room.", "ask": "What do you answer?", "options": ["eat-here", "to-go", "card-ok", "one-of-this"] },
+    { "slot": "recall-card", "scene": "You’ve finished eating and only have your bank card with you.", "ask": "What do you ask?", "options": ["card-ok", "one-of-this", "sorry", "to-go"] },
+    { "slot": "hear-here-or-to-go", "scene": "A sandwich shop has taken your order, and someone asks you this.", "ask": "Which answer would help them?", "right": "“I’ll sit down here”", "options": ["“No bag, thanks”", "“Just one of these”", "“By card”", "for-here-heard"] },
+    { "slot": "order", "scene": "A street stall sells only what’s on the tray. You point at a pancake.", "ask": "How do you ask for one?", "options": ["eat-here", "one-of-this", "goodbye-leaving", "to-go"] },
+    { "slot": "use-card", "scene": "The snack bar looks like it might want cash, and you have none.", "ask": "What do you check?", "options": ["one-of-this", "sorry", "card-ok", "eat-here"] },
+    { "slot": "reply-staying", "scene": "It’s pouring outside, and your friend has already found two seats.", "ask": "What do you answer?", "options": ["to-go", "thank-you", "one-of-this", "eat-here"] },
+    { "slot": "use-total", "scene": "You have one 10,000 won note in your pocket and hear the total.", "ask": "Do you have enough?", "right": "No, I’m 2,000 won short", "options": ["price-12000-heard", "Yes, exactly enough", "Yes, with 2,000 won left", "No, I’m 10,000 won short"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "reply-staying", "scene": "Your feet hurt and you want to rest in this café for a while.", "ask": "What do you answer?", "options": ["one-of-this", "card-ok", "eat-here", "to-go"] },
+    { "slot": "hear-total", "scene": "The menu listed a set for 9,000 won. You also had a drink, and now you hear the total.", "ask": "How much was the drink?", "right": "3,000 won", "options": ["price-12000-heard", "1,000 won", "300 won", "13,000 won"] },
+    { "slot": "order", "scene": "You’re in front of a cake display and want a single slice of the one you’re pointing at.", "ask": "What do you say?", "options": ["card-ok", "eat-here", "to-go", "one-of-this"] },
+    { "slot": "hear-here-or-to-go", "scene": "The person at a burger counter looks up from your order.", "ask": "What are they deciding?", "right": "Whether to pack it", "options": ["How spicy to make it", "for-here-heard", "Whether to split the bill", "Which table is yours"] },
+    { "slot": "use-card", "scene": "The bill has come, and your cash is locked in the hotel safe.", "ask": "What do you ask?", "options": ["card-ok", "to-go", "eat-here", "one-of-this"] },
+    { "slot": "use-total", "scene": "You’ve put aside 15,000 won for lunch and hear the total.", "ask": "How much is left over?", "right": "3,000 won, enough for a snack", "options": ["13,000 won", "Nothing", "price-12000-heard", "1,500 won"] },
+    { "slot": "reply-leaving", "scene": "Every table is taken, and you’re meeting someone in the park.", "ask": "What do you answer?", "options": ["eat-here", "to-go", "goodbye-staying", "one-of-this"] },
+    { "slot": "recall-card", "scene": "A small noodle shop has no price board and no card machine in sight.", "ask": "How do you ask whether you can pay by card?", "options": ["to-go", "one-of-this", "eat-here", "card-ok"] }
+   ]
+  }
+ ]
+}

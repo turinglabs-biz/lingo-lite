@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { illustrationSiblings } from '../../catalog/illustrations.ts'
-import { playClip } from '../audio/player.ts'
+import { autoPlayClip } from '../audio/player.ts'
 import { catalog, expressionById } from '../catalog/index.ts'
 import { learnCatalog } from '../catalog/inventory.ts'
 import { activePack } from '../packs/active.ts'
@@ -9,7 +9,7 @@ import { Illustration } from '../components/Illustration.tsx'
 import { PlayButtons } from '../components/PlayButtons.tsx'
 import { choiceOptions } from '../domain/choices.ts'
 import { EchoBar } from '../echo/EchoMic.tsx'
-import { useIgnored } from '../progress/ignored.tsx'
+import { useQuiet } from '../quiet.ts'
 import { Prompt } from './parts.tsx'
 
 // The three checked question types. Each is mounted fresh per question (give it a `key`), reports the answer
@@ -21,7 +21,8 @@ interface QuestionProps {
   introduced: Set<string>
   /** Fixed options (e.g. from a Learn plan); computed when omitted. */
   options?: string[]
-  onAnswer: (correct: boolean) => void
+  /** `read`: a Listen question was read in Quiet instead of heard, so it can't grade Listen. */
+  onAnswer: (correct: boolean, read?: boolean) => void
   onNext: () => void
 }
 
@@ -29,13 +30,11 @@ interface QuestionProps {
 const HEARD_IDS = catalog.filter((e) => e.heard).map((e) => e.id)
 
 function useOptions(expressionId: string, introduced: Set<string>, fixed: string[] | undefined, korean: boolean) {
-  const ignored = useIgnored()
-  // Computed once per question so options don't reshuffle while Progress updates. Ignored Expressions are never
-  // offered, and neither are the answer's Illustration siblings (they would also be correct). Korean options (Speak,
-  // See) never include a Heard Expression.
+  // Computed once per question so options don't reshuffle while Progress updates. The answer's Illustration siblings
+  // are never offered (they would also be correct). Korean options (Speak, See) never include a Heard Expression.
   const [options] = useState(() => {
     const siblings = activePack() ? [] : illustrationSiblings(expressionId)
-    const excluded = new Set([...siblings, ...ignored, ...(korean ? HEARD_IDS : [])])
+    const excluded = new Set([...siblings, ...(korean ? HEARD_IDS : [])])
     // Options come from the course (src/catalog/inventory.ts) only: omitted and withheld Expressions are never offered.
     return fixed ?? choiceOptions(expressionById.get(expressionId)!, learnCatalog, excluded, introduced)
   })
@@ -119,7 +118,7 @@ export function SpeakQuestion({ expressionId, introduced, options: fixed, onAnsw
           render={korean}
           onPick={(id) => {
             setStage('done')
-            playClip(expressionId, 'normal')
+            autoPlayClip(expressionId, 'normal')
             onAnswer(id === expressionId)
           }}
         />
@@ -129,16 +128,20 @@ export function SpeakQuestion({ expressionId, introduced, options: fixed, onAnsw
   )
 }
 
-/** The Clip plays → pick the English. */
+/** The Clip plays → pick the English. In Quiet it is written instead, and stays written once it has been shown. */
 export function ListenQuestion({ expressionId, introduced, options: fixed, onAnswer, onNext }: QuestionProps) {
   const options = useOptions(expressionId, introduced, fixed, false)
   const [done, setDone] = useState(false)
+  const quiet = useQuiet()
+  const [read, setRead] = useState(quiet)
+  if (quiet && !done && !read) setRead(true)
   useEffect(() => {
-    playClip(expressionId, 'normal')
+    autoPlayClip(expressionId, 'normal')
   }, [expressionId])
   return (
     <>
       <Prompt label="What does it mean?" expressionId={expressionId}>
+        {read && <ExpressionView expression={expressionById.get(expressionId)!} showEnglish={false} />}
         <PlayButtons expressionId={expressionId} size="large" />
       </Prompt>
       <Choices
@@ -147,7 +150,7 @@ export function ListenQuestion({ expressionId, introduced, options: fixed, onAns
         render={english}
         onPick={(id) => {
           setDone(true)
-          onAnswer(id === expressionId)
+          onAnswer(id === expressionId, read)
         }}
       />
       {done && <Answer expressionId={expressionId} onNext={onNext} />}
@@ -175,7 +178,7 @@ export function SeeQuestion({ expressionId, introduced, options: fixed, onAnswer
         render={korean}
         onPick={(id) => {
           setDone(true)
-          playClip(expressionId, 'normal')
+          autoPlayClip(expressionId, 'normal')
           onAnswer(id === expressionId)
         }}
       />

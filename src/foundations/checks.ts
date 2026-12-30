@@ -15,17 +15,15 @@ export function advance(lesson: Lesson, step: Step, action: string): Step {
 }
 
 // All speaking options must be sayable. Four such options also suffice for a meaning check.
-export function canCheck(lesson: Lesson, ignored: Set<string>) {
-  return !ignored.has(lesson.listen.id) && !ignored.has(lesson.say.id)
-    && lesson.examples.filter(({ term }) => !term.heard && !ignored.has(term.id)).length >= 4
+export function canCheck(lesson: Lesson) {
+  return lesson.examples.filter(({ term }) => !term.heard).length >= 4
 }
 
 export type Choice = { id: string; label: string; term?: Term }
 
-export function choices(lesson: Lesson, kind: 'meaning' | 'korean', ignored: Set<string>): Choice[] {
+export function choices(lesson: Lesson, kind: 'meaning' | 'korean'): Choice[] {
   const meaning = kind === 'meaning'
   const target = meaning ? lesson.listen : lesson.say
-  if (ignored.has(target.id)) return []
   // Distinguish the day and time or date and event, even if the learner recognises a single word.
   if (meaning && !lesson.gap && (lesson.id === 'days' || lesson.id === 'dates')) {
     const alternatives = lesson.id === 'days'
@@ -34,7 +32,7 @@ export function choices(lesson: Lesson, kind: 'meaning' | 'korean', ignored: Set
     return shuffle([{ id: target.id, label: target.english }, ...alternatives.map(label => ({ id: label, label }))], Math.random)
   }
   const other = lesson.examples.map(e => e.term)
-    .filter(t => t.id !== target.id && !ignored.has(t.id) && (meaning || !t.heard))
+    .filter(t => t.id !== target.id &&(meaning || !t.heard))
   return shuffle([target, ...shuffle(other, Math.random).slice(0, 3)], Math.random).map(term => ({
     id: term.id, label: meaning ? term.english : term.romanization, term,
   }))

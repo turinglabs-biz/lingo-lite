@@ -93,20 +93,18 @@ describe('replyOptions', () => {
   const turn = fixture().turns.b as Reply
   it('offers the intended Reply, the distractors, then the Topic, never another accepted one', () => {
     for (let seed = 1; seed < 20; seed++) {
-      const options = replyOptions(turn, 'shopping', catalog, new Set(), seeded(seed))
+      const options = replyOptions(turn, 'shopping', catalog, seeded(seed))
       expect(options).toHaveLength(4)
       expect(options).toContain('no-bag')
       expect(options).toContain('receipt')
       expect(options).not.toContain('bag-please')
     }
   })
-  it('never offers a Heard or Ignored Expression', () => {
+  it('never offers a Heard Expression', () => {
     const heard = new Set(catalog.filter((e) => e.heard).map((e) => e.id))
     for (let seed = 1; seed < 20; seed++) {
-      const options = replyOptions(turn, 'shopping', catalog, new Set(['receipt', 'how-much']), seeded(seed))
+      const options = replyOptions(turn, 'shopping', catalog, seeded(seed))
       expect(options.filter((id) => heard.has(id))).toEqual([])
-      expect(options).not.toContain('receipt')
-      expect(options).not.toContain('how-much')
     }
   })
 })
@@ -163,31 +161,27 @@ describe('Prepare', () => {
   const c = fixture()
   const order = catalog
   it('lets the learner play once every Reply Turn has an introduced accepted Reply', () => {
-    expect(canPlay(c, new Set(), new Set())).toBe(false)
-    expect(canPlay(c, new Set(['bag-please']), new Set())).toBe(true)
-    expect(canPlay(c, new Set(['no-bag']), new Set())).toBe(true)
-  })
-  it('skips a Reply Turn whose accepted Replies are all Ignored', () => {
-    expect(canPlay(c, new Set(), new Set(['no-bag', 'bag-please']))).toBe(true)
+    expect(canPlay(c, new Set())).toBe(false)
+    expect(canPlay(c, new Set(['bag-please']))).toBe(true)
+    expect(canPlay(c, new Set(['no-bag']))).toBe(true)
   })
   it('puts the Replies Play needs first, then the rest, in Catalog order', () => {
-    const batch = prepareBatch(c, order, new Set(), new Set())
+    const batch = prepareBatch(c, order, new Set())
     expect(batch[0]).toBe('no-bag')
     expect(batch.sort()).toEqual(['bag-please', 'bag-price-heard', 'need-bag-heard', 'no-bag'].sort())
   })
-  it('takes at most 15 and leaves out introduced and Ignored Expressions', () => {
+  it('takes at most 15 and leaves out introduced Expressions', () => {
     const store = conversations.find((x) => x.id === 'convenience-store')!
-    const batch = prepareBatch(store, order, new Set(['hello']), new Set(['its-okay']))
+    const batch = prepareBatch(store, order, new Set(['hello']))
     expect(batch.length).toBeLessThanOrEqual(15)
     expect(batch).not.toContain('hello')
-    expect(batch).not.toContain('its-okay')
-    const rest = prepareBatch(store, order, new Set([...batch, 'hello']), new Set(['its-okay']))
+    const rest = prepareBatch(store, order, new Set([...batch, 'hello']))
     expect(rest.some((id) => batch.includes(id))).toBe(false)
   })
   it('the needed Replies, once learned, make the Conversation playable', () => {
     const store = conversations.find((x) => x.id === 'convenience-store')!
-    const batch = prepareBatch(store, order, new Set(), new Set())
-    expect(canPlay(store, new Set(batch), new Set())).toBe(true)
+    const batch = prepareBatch(store, order, new Set())
+    expect(canPlay(store, new Set(batch))).toBe(true)
   })
 })
 
@@ -240,7 +234,7 @@ describe('Free play options', () => {
   const turn = fixture().turns.b as Reply
   it('may offer two accepted Replies, those already met first', () => {
     for (let seed = 1; seed < 10; seed++) {
-      const options = replyOptions(turn, 'shopping', catalog, new Set(), seeded(seed), 4, 'free', new Set(['bag-please']))
+      const options = replyOptions(turn, 'shopping', catalog, seeded(seed), 4, 'free', new Set(['bag-please']))
       expect(options).toHaveLength(4)
       expect(options).toContain('bag-please')
       expect(options).toContain('no-bag')
@@ -273,7 +267,7 @@ describe('Free play variety', () => {
     const met = new Set(turn.accepted.map((a) => a.expressionId))
     const offered = new Set<string>()
     for (let seed = 1; seed <= 40; seed++) {
-      replyOptions(turn, 'health', catalog, new Set(), seeded(seed * 7919 + 13), 4, 'free', met).forEach((id) => offered.add(id))
+      replyOptions(turn, 'health', catalog, seeded(seed * 7919 + 13), 4, 'free', met).forEach((id) => offered.add(id))
     }
     for (const a of turn.accepted) expect(offered.has(a.expressionId), a.expressionId).toBe(true)
   })

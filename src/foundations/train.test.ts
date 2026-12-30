@@ -34,7 +34,7 @@ const reply = (id: string) => station.turns[id] as Reply
 
 function fresh(): Progress {
   return {
-    practiceCatalog: learnCatalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
+    practiceCatalog: learnCatalog, introduced: new Set(), learned: new Set(), focus: new Set(),
     nextBatchSize: 15, dueCount: 0, stars: new Map(), foundations: new Set<string>(), conversationCards: new Map(),
     dueConversations: 0, now: 0,
   } as unknown as Progress
@@ -81,14 +81,14 @@ it('reuses the Start Here attention, thanks and repair by the same ids, and uses
 })
 
 it('passes the unit by catching the directions and asking for the station, offering only sayable Korean', () => {
-  expect(canCheck(unit, new Set())).toBe(true)
+  expect(canCheck(unit)).toBe(true)
   let step: Step = 'listen'
   for (const pick of ['played', 'station-where', 'go-straight-right-heard', 'spoken', 'go-straight-right-heard', 'station-where']) {
     step = advance(unit, step, pick)
   }
   expect(step).toBe('passed')
-  expect(choices(unit, 'meaning', new Set()).map(o => o.label)).toContain('Go straight, then turn right at the intersection.')
-  const korean = choices(unit, 'korean', new Set())
+  expect(choices(unit, 'meaning').map(o => o.label)).toContain('Go straight, then turn right at the intersection.')
+  const korean = choices(unit, 'korean')
   expect(korean).toHaveLength(4)
   expect(korean.map(o => o.id)).toContain('station-where')
   expect(korean.some(o => o.term?.heard)).toBe(false)
@@ -116,7 +116,7 @@ it('asks for the station, catches the directions and thanks them; the inside-the
     for (const mode of ['guided', 'free'] as const) {
       for (const seed of [0.1, 0.5, 0.9]) {
         const r = forMode(turn, mode)
-        const options = replyOptions(r, station.topic, [], new Set(), () => seed, 4, mode)
+        const options = replyOptions(r, station.topic, [], () => seed, 4, mode)
         expect(new Set(options).size, id).toBe(4)
         expect(options.every(o => approved.has(o) && !expressionById.get(o)!.heard), id).toBe(true)
         expect(options.filter(o => checkReply(r, o).correct), id).toHaveLength(1)
@@ -126,7 +126,7 @@ it('asks for the station, catches the directions and thanks them; the inside-the
 })
 
 it('plays with nothing learned, is listed and opens directly; only Guided runs schedule the Conversation', () => {
-  expect(canPlay(station, new Set(), new Set())).toBe(true)
+  expect(canPlay(station, new Set())).toBe(true)
   expect(scheduleAfterRun(undefined, station.id, { mode: 'free', missed: 0, textShown: false }, 0)).toBeUndefined()
   expect(scheduleAfterRun(undefined, station.id, { mode: 'guided', missed: 0, textShown: false }, 0)?.conversationId).toBe(station.id)
   const page = (openId: string | null) => renderToStaticMarkup(createElement(ConversationsPage, {

@@ -1,0 +1,43 @@
+{
+ "about": "R09: the Korean path in order, after the first lesson. What each lesson teaches, what it builds from taught parts, and its number of scored checks. scripts/path-check.ts holds every lesson to it. This syllabus and the first lesson define the approved Korean travel core. coverage.json tracks all 140 phrases including reference.",
+ "lessons": [
+  { "id": "ask-again", "slice": "R09A", "title": "Ask them to repeat", "teach": ["excuse-me-attention", "once-more", "slowly-please"], "checks": 8 },
+  { "id": "sorry-and-goodbye", "slice": "R09A", "title": "Say sorry and goodbye", "teach": ["sorry", "goodbye-staying", "goodbye-leaving"], "checks": 8 },
+
+  { "id": "numbers-1-to-3", "slice": "R09B", "title": "Numbers 1 to 3", "teach": ["sino-1", "sino-2", "sino-3"], "checks": 6 },
+  { "id": "numbers-4-to-6", "slice": "R09B", "title": "Numbers 4 to 6", "teach": ["sino-4", "sino-5", "sino-6"], "checks": 6 },
+  { "id": "numbers-7-to-9", "slice": "R09B", "title": "Numbers 7 to 9", "teach": ["sino-7", "sino-8", "sino-9"], "checks": 6 },
+  { "id": "bigger-numbers", "slice": "R09B", "title": "Build bigger numbers", "teach": ["sino-10", "thirty-minutes", "exit-six-heard"], "builds": { "sino-11": ["sino-10", "sino-1"], "sino-20": ["sino-2", "sino-10"], "sino-21": ["sino-2", "sino-10", "sino-1"] }, "checks": 8 },
+  { "id": "count-money", "slice": "R09B", "title": "Count money", "teach": ["sino-100", "sino-1000", "sino-10000"], "builds": { "price-1000": ["sino-1000"], "price-10000": ["sino-10000"], "price-50000": ["sino-5", "sino-10000"] }, "checks": 8 },
+  { "id": "people-and-hours", "slice": "R09B", "title": "Count people and hours", "teach": ["one-person", "two-people", "three-oclock"], "checks": 8 },
+  { "id": "numbers-checkpoint", "slice": "R09B", "title": "Choose the right number", "teach": [], "builds": { "sino-15": ["sino-10", "sino-5"], "sino-18": ["sino-10", "sino-8"] }, "checks": 10 },
+
+  { "id": "relative-days", "slice": "R09C", "title": "Yesterday, today, tomorrow", "teach": ["yesterday", "today", "tomorrow"], "checks": 8 },
+  { "id": "weekends", "slice": "R09C", "title": "Weekends and afternoons", "teach": ["weekday-6", "weekday-7", "afternoon"], "checks": 8 },
+  { "id": "opening-times", "slice": "R09C", "title": "Ask about opening times", "teach": ["what-time-open", "what-time-close", "saturday-open-heard"], "checks": 8 },
+
+  { "id": "months", "slice": "R09D", "title": "Name the month", "teach": ["month-7", "month-6", "month-10"], "builds": { "month-8": ["sino-8"], "month-9": ["sino-9"], "month-12": ["sino-10", "sino-2"] }, "checks": 8 },
+  { "id": "booking-dates", "slice": "R09D", "title": "Confirm booking dates", "teach": ["july-arrival", "july-departure", "confirm-arrival"], "builds": { "confirm-departure": ["confirm-arrival", "july-departure"] }, "checks": 8 },
+
+  { "id": "useful-sentences", "slice": "R09E", "title": "Build useful sentences", "teach": ["english-menu", "bathroom-where", "water-please"], "checks": 8 },
+
+  { "id": "order-one", "slice": "R09F", "title": "Order one of something", "teach": ["one-of-this", "eat-here", "to-go"], "checks": 8 },
+  { "id": "here-or-to-go", "slice": "R09F", "title": "Answer, hear the total, pay", "teach": ["for-here-heard", "price-12000-heard", "card-ok"], "checks": 8 },
+
+  { "id": "shop-price", "slice": "R09G", "title": "Ask the price", "teach": ["how-much", "price-4500-heard", "insert-card-heard"], "checks": 8 },
+  { "id": "cash-only", "slice": "R09G", "title": "Pay by card or in cash", "teach": ["cash-only-heard", "pay-cash"], "checks": 8 },
+
+  { "id": "directions", "slice": "R09H", "title": "Left, right, straight on", "teach": ["left", "right", "go-straight"], "checks": 8 },
+  { "id": "find-the-station", "slice": "R09H", "title": "Find the station and exit", "teach": ["station-where", "go-straight-right-heard", "which-exit"], "checks": 8 },
+
+  { "id": "taxi-destination", "slice": "R09I", "title": "Tell the driver where", "teach": ["where-to-heard", "to-this-address", "certainly-heard"], "checks": 8 },
+  { "id": "taxi-time-and-stop", "slice": "R09I", "title": "Ask how long, then stop", "teach": ["how-long", "twenty-minutes-heard", "stop-here"], "checks": 8 },
+
+  { "id": "hotel-reservation", "slice": "R09J", "title": "Show your reservation", "teach": ["have-reservation", "reservation-heard", "passport-heard"], "checks": 8 },
+  { "id": "hotel-room", "slice": "R09J", "title": "Get your room", "teach": ["here-you-are", "room-heard", "checkin-from-three-heard"], "checks": 8 },
+  { "id": "hotel-checkout", "slice": "R09J", "title": "Leave your luggage, check out", "teach": ["keep-luggage", "checkout-time", "checkout-heard"], "checks": 8 },
+
+  { "id": "pharmacy-symptom", "slice": "R09K", "title": "Say what’s wrong", "teach": ["pharmacy-where", "problem-heard", "headache"], "checks": 8 },
+  { "id": "pharmacy-since-when", "slice": "R09K", "title": "Say since when", "teach": ["since-when-heard", "since-yesterday", "stomach-ache"], "checks": 8 }
+ ]
+}

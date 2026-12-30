@@ -5,17 +5,20 @@
 // written only into the private test build (npm run test:packs:browser).
 //
 //   node scripts/lab-pack.ts <outDir>   writes <outDir>/packs/lab/manifest.json and <outDir>/packs/lab/<version>/…
+//
+// The second private pack (scripts/mock-pack.ts) builds its lessons and files with the helpers here.
 import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { VOICES } from '../src/audio/voices.ts'
 import type { PackContent, PackDescriptor, PackExpression, PackManifest } from '../src/packs/types.ts'
+import type { Kind, LessonMap, OptionsAs } from '../src/path/lesson.ts'
 import { clipPaths } from '../src/packs/validate.ts'
 
 export const LAB_VERSION = '1'
 
 /** How a private build lists the Lab pack (LINGO_PRIVATE_PACKS=lab). */
-export const labDescriptor: PackDescriptor = { id: 'lab', name: 'Lab test pack', manifest: 'packs/lab/manifest.json' }
+export const labDescriptor: PackDescriptor = { id: 'lab', name: 'Lab test pack', flag: '🧪', manifest: 'packs/lab/manifest.json' }
 
 const said = (id: string, topic: PackExpression['topic'], word: string, english: string, extra: Partial<PackExpression> = {}): PackExpression => ({
   id,
@@ -48,6 +51,49 @@ const expressions: PackExpression[] = [
   said('where-to-heard', 'transport', 'where-to', 'Where to?', { heard: true, tier: 1 }),
   said('certainly-heard', 'transport', 'cer-tain-ly', 'Certainly.', { heard: true }),
 ]
+
+const ASKS: Record<Kind, string> = {
+  recognition: 'Which one fits?',
+  listening: 'What did they say?',
+  recall: 'How do you say it?',
+  context: 'What do you say?',
+}
+
+/** A slot in short: its kind, its target, what the options show, and the three wrong options. */
+export type SlotSpec = [Kind, string, OptionsAs, [string, string, string]]
+
+/**
+ * A synthetic lesson with three forms from compact data. Every scene is different, because tests find a question by its
+ * scene. Where the options are the pack's text, the scene says what to pick, so a person can try the lesson too.
+ */
+export function syntheticLesson(
+  expressions: PackExpression[],
+  { id, title, teach, slots }: { id: string; title: string; teach: string[]; slots: Record<string, SlotSpec> },
+): LessonMap {
+  const english = (e: string) => expressions.find((x) => x.id === e)!.english
+  const specs = Object.entries(slots)
+  const purposeIds = specs.filter(([, s]) => s[2] === 'purpose').flatMap(([, s]) => [s[1], ...s[3]])
+  return {
+    id,
+    title,
+    publishedCommit: 'synthetic',
+    equalDifficulty: 'unproven',
+    teach: teach.map((e) => ({ expressionId: e, publishedLabel: english(e), why: `Synthetic note about “${english(e)}”.` })),
+    purposes: Object.fromEntries(purposeIds.map((e) => [e, `To mean “${english(e)}”`])),
+    labels: { play: 'Play', playSlow: 'Play slowly', korean: '{romanization}, {hangul}', english: '{english}', purpose: '{purpose}' },
+    slots: Object.fromEntries(specs.map(([name, [kind, target, options, pool]]) => [name, { kind, target, options, pool }])),
+    forms: ['primary', 'retest-1', 'retest-2'].map((form, f) => ({
+      id: form,
+      checks: specs.map(([slot, [kind, target, options, pool]], i) => {
+        // The right answer moves between checks and forms.
+        const shown: string[] = [...pool]
+        shown.splice((i + f) % 4, 0, target)
+        const hint = options === 'korean' ? ` You mean “${english(target)}”.` : ''
+        return { slot, scene: `Synthetic scene ${i + 1} of ${id}, ${form}.${hint}`, ask: ASKS[kind], options: shown }
+      }),
+    })),
+  }
+}
 
 export const labContent: PackContent = {
   id: 'lab',
@@ -107,6 +153,37 @@ export const labContent: PackContent = {
       },
     },
   ],
+  edition: '1',
+  path: [
+    syntheticLesson(expressions, {
+      id: 'lab-courtesy',
+      title: 'Lab courtesy lesson',
+      teach: ['hello', 'thank-you', 'where-to-heard'],
+      slots: {
+        'recognise-hello': ['recognition', 'hello', 'purpose', ['sorry', 'goodbye-leaving', 'yes']],
+        'listen-where': ['listening', 'where-to-heard', 'english', ['certainly-heard', 'how-long', 'stop-here']],
+        'recall-thanks': ['recall', 'thank-you', 'korean', ['sorry', 'yes', 'no']],
+        'use-hello': ['context', 'hello', 'korean', ['goodbye-leaving', 'sorry', 'no']],
+        'listen-thanks': ['listening', 'thank-you', 'english', ['sorry', 'once-more', 'here-you-are']],
+        'recall-hello': ['recall', 'hello', 'korean', ['goodbye-leaving', 'pardon', 'yes']],
+        'recognise-thanks': ['recognition', 'thank-you', 'korean', ['sorry', 'here-you-are', 'once-more']],
+        'listen-hello': ['listening', 'hello', 'english', ['goodbye-leaving', 'pardon', 'sorry']],
+      },
+    }),
+    syntheticLesson(expressions, {
+      id: 'lab-ride',
+      title: 'Lab ride lesson',
+      teach: ['to-this-address', 'stop-here', 'how-much'],
+      slots: {
+        'recognise-address': ['recognition', 'to-this-address', 'purpose', ['bathroom-where', 'how-long', 'card-ok']],
+        'listen-stop': ['listening', 'stop-here', 'english', ['how-long', 'bathroom-where', 'once-more']],
+        'recall-price': ['recall', 'how-much', 'korean', ['card-ok', 'how-long', 'bathroom-where']],
+        'use-stop': ['context', 'stop-here', 'korean', ['here-you-are', 'slowly-please', 'once-more']],
+        'listen-price': ['listening', 'how-much', 'english', ['card-ok', 'how-long', 'here-you-are']],
+        'recall-address': ['recall', 'to-this-address', 'korean', ['bathroom-where', 'card-ok', 'here-you-are']],
+      },
+    }),
+  ],
 }
 
 /** FNV-1a: a stable number per Clip, so every Clip has its own tone. */
@@ -144,9 +221,10 @@ export function labClip(id: string, voice: string, slow: boolean): Buffer {
   return out
 }
 
-/** Every file of the Lab pack's version, by path under packs/lab/<version>/. */
-export function labFiles(content: PackContent = labContent): Map<string, Buffer> {
+/** Every file of one pack version, by path under packs/<id>/<version>/. A pack without sound has no Clips. */
+export function packFiles(content: PackContent): Map<string, Buffer> {
   const files = new Map<string, Buffer>([['content.json', Buffer.from(JSON.stringify(content))]])
+  if (content.sound === false) return files
   for (const e of content.expressions) {
     for (const voice of VOICES) {
       files.set(`audio/${voice}/${e.id}.${content.clipExtension}`, labClip(e.id, voice, false))
@@ -157,28 +235,30 @@ export function labFiles(content: PackContent = labContent): Map<string, Buffer>
   return files
 }
 
+export const labFiles = (content: PackContent = labContent) => packFiles(content)
+
 export const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex')
 
 export function labManifest(files = labFiles(), content: PackContent = labContent): PackManifest {
   return { id: content.id, version: content.version, files: [...files].map(([path, b]) => ({ path, bytes: b.length, sha256: sha256(b) })) }
 }
 
-/** Writes the Lab pack where a local test server serves it. */
-export function writeLabPack(outDir: string) {
-  const files = labFiles()
-  const root = join(outDir, 'packs', 'lab')
+/** Writes a pack where a local test server serves it. */
+export function writePack(outDir: string, content: PackContent) {
+  const files = packFiles(content)
+  const root = join(outDir, 'packs', content.id)
   for (const [path, b] of files) {
-    const target = join(root, LAB_VERSION, path)
+    const target = join(root, content.version, path)
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, b)
   }
-  writeFileSync(join(root, 'manifest.json'), JSON.stringify(labManifest(files)))
+  writeFileSync(join(root, 'manifest.json'), JSON.stringify(labManifest(files, content)))
   return { root, files: files.size }
 }
 
 if (import.meta.main) {
   const outDir = process.argv[2]
   if (!outDir) throw new Error('Usage: node scripts/lab-pack.ts <outDir>')
-  const { root, files } = writeLabPack(outDir)
+  const { root, files } = writePack(outDir, labContent)
   console.log(`Lab pack: ${files} files in ${root}`)
 }

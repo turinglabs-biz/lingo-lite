@@ -1,0 +1,56 @@
+{
+  "id": "booking-dates",
+  "title": "Confirm booking dates",
+  "teach": [
+    {"expressionId": "july-arrival", "why": "Read numeric dates year, month, day. In this line July comes before the fifteenth, and the verb tells you it’s check-in."},
+    {"expressionId": "july-departure", "why": "Listen for the eighteenth and the check-out verb. The same month comes first, so the day and the action tell the dates apart."},
+    {"expressionId": "confirm-arrival", "why": "Ask whether the date is right with ma-ja-yo? To check the departure date, use check-out and the eighteenth in the same question pattern."}
+  ],
+  "builds": ["confirm-departure"],
+  "reasons": {
+    "confirm-departure": "Ask whether the check-out date is right. The date comes before ma-ja-yo, just as in the arrival question.",
+    "month-9": "The month uses the number nine followed by wol."
+  },
+  "slots": {
+    "print": {"kind": "recognition", "target": "july-arrival", "options": "text"},
+    "hear-in": {"kind": "listening", "target": "july-arrival", "options": "text"},
+    "hear-out": {"kind": "listening", "target": "july-departure", "options": "text"},
+    "hear-month": {"kind": "listening", "target": "month-9", "options": "text"},
+    "say-in": {"kind": "recall", "target": "july-arrival", "options": "korean"},
+    "say-out": {"kind": "recall", "target": "july-departure", "options": "korean"},
+    "check-in": {"kind": "context", "target": "confirm-arrival", "options": "korean"},
+    "check-out": {"kind": "context", "target": "confirm-departure", "options": "korean"}
+  },
+  "forms": [
+    { "id": "primary", "checks": [
+      {"slot": "print", "scene": "A booking form lists departure as 2027. 7. 18. Read the guest’s Korean note for arrival.", "ask": "Which dates go in the calendar?", "options": ["Arrive July 16, leave July 18", "july-arrival", "Arrive July 16, leave August 18", "Arrive July 15, leave August 18"], "right": "Arrive July 15, leave July 18"},
+      {"slot": "check-out", "scene": "The host gives you the key. Before leaving the desk, you want to check whether July 18 is the day you hand it back.", "ask": "What do you ask?", "options": ["confirm-arrival", "july-departure", "july-arrival", "confirm-departure"]},
+      {"slot": "hear-in", "scene": "You’re adding a guest’s message to a booking calendar.", "ask": "Which entry matches the message?", "options": ["july-arrival", "Departure · July 15", "Arrival · July 18", "Departure · July 18"], "right": "Arrival · July 15"},
+      {"slot": "say-out", "scene": "You’re telling the host your plans. July 18 is when you’ll leave and return the key.", "ask": "What do you say?", "options": ["july-arrival", "confirm-departure", "july-departure", "confirm-arrival"]},
+      {"slot": "hear-month", "scene": "A host says the month when rooms next become available.", "ask": "Which month can you book?", "options": ["August", "October", "month-9", "December"], "right": "September"},
+      {"slot": "say-in", "scene": "You’re sending a voice message to a guesthouse. You’ll be arriving and picking up your key on July 15.", "ask": "What do you say?", "options": ["july-arrival", "july-departure", "confirm-arrival", "confirm-departure"]},
+      {"slot": "hear-out", "scene": "A guest has left a short message about the booking. You arrange room cleaning when guests leave.", "ask": "Which date should you put down for cleaning?", "options": ["July 15", "June 18", "June 15", "july-departure"], "right": "July 18"},
+      {"slot": "check-in", "scene": "Two emails give different arrival dates. You want reception to confirm July 15 as the day you can collect the key.", "ask": "What do you ask?", "options": ["july-arrival", "confirm-arrival", "july-departure", "confirm-departure"]}
+    ] },
+    { "id": "retest-1", "checks": [
+      {"slot": "hear-month", "scene": "You hear when a friend will visit. Your spare room is free only through the end of August.", "ask": "Which reply fits?", "options": ["Yes, you’re coming in August", "Yes, you’re coming in July", "month-9", "Yes, you’re coming in June"], "right": "Sorry, it’s taken by then"},
+      {"slot": "say-in", "scene": "You’re splitting the trip between two hotels. You tell the second hotel you’ll start your stay there on July 15.", "ask": "What do you say?", "options": ["july-arrival", "july-departure", "confirm-arrival", "confirm-departure"]},
+      {"slot": "hear-out", "scene": "You’re listening to a traveller’s hotel plan. Your own stay ends on July 17.", "ask": "Who checks out first?", "options": ["You leave a day later", "You leave three days later", "You leave the same day", "july-departure"], "right": "You leave a day earlier"},
+      {"slot": "print", "scene": "A guest’s written booking has this note and a separate key return date of July 18.", "ask": "How should this Korean line be labelled?", "options": ["Key return · July 18", "july-arrival", "Key pickup · July 18", "Key return · July 15"], "right": "Key pickup · July 15"},
+      {"slot": "check-out", "scene": "You’ve booked an onward train for July 18. You need to make sure that’s also the date your room booking ends.", "ask": "What do you ask at the desk?", "options": ["confirm-arrival", "july-departure", "july-arrival", "confirm-departure"]},
+      {"slot": "hear-in", "scene": "A visitor gives one date from a hotel itinerary. You can meet them at the hotel on either the fifteenth or the eighteenth.", "ask": "When should you meet them if you want to be there at arrival?", "options": ["On July 18", "july-arrival", "On June 15", "On June 18"], "right": "On July 15"},
+      {"slot": "check-in", "scene": "The inn has asked you to double-check the start of your stay. You think it begins on July 15.", "ask": "What question do you send?", "options": ["confirm-arrival", "july-arrival", "july-departure", "confirm-departure"]},
+      {"slot": "say-out", "scene": "You tell a friend when your hotel stay ends, once you’ve packed and paid. That’s July 18.", "ask": "What do you say?", "options": ["july-arrival", "confirm-departure", "july-departure", "confirm-arrival"]}
+    ] },
+    { "id": "retest-2", "checks": [
+      {"slot": "hear-out", "scene": "A guest is arranging a ride from the hotel to the airport for check-out day.", "ask": "Which calendar entry should the driver make?", "options": ["Hotel pickup · July 15", "Hotel drop-off · July 18", "Hotel drop-off · July 15", "july-departure"], "right": "Hotel pickup · July 18"},
+      {"slot": "say-in", "scene": "The owner needs to know when to meet you with the keys. You state that you’ll check in on July 15.", "ask": "What do you say?", "options": ["july-arrival", "july-departure", "confirm-arrival", "confirm-departure"]},
+      {"slot": "hear-month", "scene": "You can travel in September, October or December. You hear which month a host has a room free.", "ask": "What do you tell your travel partner?", "options": ["Start planning for October", "month-9", "The host only has November", "Start planning for December"], "right": "Start planning for September"},
+      {"slot": "print", "scene": "You’re organising rides for a guest. Read the note in the written booking. The return ride is already set for July 18.", "ask": "When do you need a ride there for check-in?", "options": ["On July 18", "july-arrival", "On June 15", "On June 18"], "right": "On July 15"},
+      {"slot": "check-out", "scene": "A friend can help with your bags on July 18. Ask the host whether that’s the last day of the booking.", "ask": "What do you ask?", "options": ["confirm-arrival", "july-departure", "july-arrival", "confirm-departure"]},
+      {"slot": "say-out", "scene": "The property manager wants your departure date for the inventory check. You’re leaving on July 18.", "ask": "What do you say?", "options": ["july-departure", "july-arrival", "confirm-departure", "confirm-arrival"]},
+      {"slot": "check-in", "scene": "You changed your first night and want to ask the owner if the new arrival date is July 15.", "ask": "What do you ask?", "options": ["july-arrival", "july-departure", "confirm-arrival", "confirm-departure"]},
+      {"slot": "hear-in", "scene": "You hear a booking update. You had pencilled in July 18 for the start of the stay.", "ask": "How should you change your note?", "options": ["Move arrival three days later", "Move departure three days earlier", "july-arrival", "Move departure three days later"], "right": "Move arrival three days earlier"}
+    ] }
+  ]
+}

@@ -1,0 +1,28 @@
+/* A tab that comes back with phrases on screen shows them once that is saved (src/reference.ts). Preview only.
+   Opacity and not visibility, so focus and the search field stay as they were. A dialog is painted apart from #root. */
+:root[data-reference-covered] :is(#root, dialog:not(.reference-notice)) {
+  opacity: 0;
+}
+/* Round as in the live app, and wider only when large text would push "0.75×" out of it (R11). */
+.play-buttons .play.slow,
+.play-buttons.large .play.slow {
+  width: auto;
+  min-width: 44px;
+  padding: 0 4px;
+  border-radius: 999px;
+}
+.play-buttons.large .play.slow {
+  min-width: 64px;
+}
+.reference-notice {
+  max-width: 360px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+.reference-notice button {
+  width: 100%;
+  margin-top: 8px;
+}

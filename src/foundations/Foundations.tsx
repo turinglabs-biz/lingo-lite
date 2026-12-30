@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { playClip, startRecording, stopClip } from '../audio/player.ts'
+import { autoPlayClip, startRecording, stopClip } from '../audio/player.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
 import { PlayButtons } from '../components/PlayButtons.tsx'
 import { ShowCard } from '../components/ShowCard.tsx'
 import { db } from '../db.ts'
-import { HelpButton } from '../help/Help.tsx'
+import { HelpButton, QuietControl } from '../help/Help.tsx'
 import { shuffle } from '../domain/choices.ts'
-import { useIgnored } from '../progress/ignored.tsx'
 import { Counting } from './Counting.tsx'
 import { advance, canCheck, choices, recommend, type Step } from './checks.ts'
 import { course, type Lesson, type Term } from './course.ts'
@@ -111,6 +110,7 @@ function FullScreen({ term, close }: { term: Term; close: () => void }) {
       <ShowCard expression={term} onClose={close} />
       <button className="secondary-action" onClick={close}>Close</button>
       {/* The card is modal, so it carries its own Help button; Help opens over it. */}
+      <QuietControl />
       <HelpButton />
     </dialog>
   )
@@ -132,12 +132,11 @@ function Example({ term, label, show }: { term: Term; label?: string; show: () =
 }
 
 function Check({ lesson, finish }: { lesson: Lesson; finish: (passed: boolean) => void }) {
-  const ignored = useIgnored()
   const [step, setStep] = useState<Step>('listen')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [meaning] = useState(() => choices(lesson, 'meaning', ignored))
-  const [korean] = useState(() => choices(lesson, 'korean', ignored))
+  const [meaning] = useState(() => choices(lesson, 'meaning'))
+  const [korean] = useState(() => choices(lesson, 'korean'))
   const listening = step === 'listen' || step === 'meaning'
 
   async function answer(pick: string) {
@@ -155,7 +154,7 @@ function Check({ lesson, finish }: { lesson: Lesson; finish: (passed: boolean) =
           return
         }
       }
-      void playClip(lesson.say.id, 'normal')
+      void autoPlayClip(lesson.say.id, 'normal')
       finish(next === 'passed')
     } else {
       if (next === 'say') stopClip()
@@ -184,7 +183,6 @@ export function Foundations({ lesson, completed, open, close, practise }: Naviga
   /** Opens a travel unit's Conversation, whether or not any lesson is done. */
   practise?: (conversationId: string) => void
 }) {
-  const ignored = useIgnored()
   const [showing, show] = useState<Term>()
   const [stage, setStage] = useState<'study' | 'check' | 'passed' | 'practised'>('study')
   const [practice, setPractice] = useState(false)
@@ -214,9 +212,9 @@ export function Foundations({ lesson, completed, open, close, practise }: Naviga
               <Example key={term.id} label={label} term={term} show={() => show(term)} />
             ))}
           </ul>
-          {canCheck(lesson, ignored) ? (
+          {canCheck(lesson) && (
             <button className="primary-action" onClick={() => { stopClip(); setStage('check') }}>Try both checks</button>
-          ) : <p>Some phrases are marked Ignored. Restore them in Phrasebook to try both checks.</p>}
+          )}
           {conversation}
           {lesson.groups.map(group => (
             <details key={group.title}>

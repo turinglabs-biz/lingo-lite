@@ -1,8 +1,12 @@
+import { createContext, useContext } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, defaultSettings, type Settings } from './db.ts'
 
+export const ReadOnlySettings = createContext(false)
+
 export function useSettings(): Settings {
-  return useLiveQuery(() => db.settings.get('settings'), []) ?? defaultSettings
+  const readOnly = useContext(ReadOnlySettings)
+  return useLiveQuery(() => readOnly ? defaultSettings : db.settings.get('settings'), [readOnly]) ?? defaultSettings
 }
 
 export async function updateSettings(changes: Partial<Omit<Settings, 'id'>>) {

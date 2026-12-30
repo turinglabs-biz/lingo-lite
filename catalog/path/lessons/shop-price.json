@@ -1,0 +1,63 @@
+{
+ "id": "shop-price",
+ "title": "Ask the price",
+ "teach": [
+  { "expressionId": "how-much", "why": "Eol-ma asks for the amount. Point at the thing and ask." },
+  { "expressionId": "price-4500-heard", "why": "Sa-cheon is 4,000 and o-baek is 500." },
+  { "expressionId": "insert-card-heard", "why": "Ka-deu is card. Put yours into the reader." }
+ ],
+ "reasons": {
+  "card-ok": "This asks whether you can pay by card."
+ },
+ "slots": {
+  "recall-price": { "kind": "recall", "target": "how-much", "options": "korean" },
+  "use-price": { "kind": "context", "target": "how-much", "options": "korean" },
+  "hear-price": { "kind": "listening", "target": "price-4500-heard", "options": "text" },
+  "change-price": { "kind": "listening", "target": "price-4500-heard", "options": "text" },
+  "enough-price": { "kind": "listening", "target": "price-4500-heard", "options": "text" },
+  "hear-insert": { "kind": "listening", "target": "insert-card-heard", "options": "text" },
+  "use-insert": { "kind": "listening", "target": "insert-card-heard", "options": "text" },
+  "use-card": { "kind": "context", "target": "card-ok", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-price", "scene": "You hear the price of a coffee at the till.", "ask": "How much is it?", "right": "4,500 won", "options": ["price-4500-heard", "5,400 won", "4,050 won", "45,000 won"] },
+    { "slot": "recall-price", "scene": "A pair of socks on a stall has no tag, and you want to know what they cost.", "ask": "What do you ask?", "options": ["card-ok", "how-much", "one-of-this", "thank-you"] },
+    { "slot": "hear-insert", "scene": "You’re at a convenience store till with your card in your hand.", "ask": "What are you asked to do?", "right": "Put your card in the reader", "options": ["Sign your name", "Hand over cash", "insert-card-heard", "Show a points card"] },
+    { "slot": "change-price", "scene": "You pay for a snack with a 5,000 won note and hear the price.", "ask": "What change should you get?", "right": "500 won", "options": ["950 won", "1,500 won", "5,500 won", "price-4500-heard"] },
+    { "slot": "use-price", "scene": "You’re holding up a keyring in a souvenir shop. Before deciding, you need its price.", "ask": "What do you say?", "options": ["one-of-this", "to-go", "how-much", "card-ok"] },
+    { "slot": "use-insert", "scene": "You asked whether cards are all right, and this is the reply.", "ask": "What does it tell you?", "right": "You can pay by card", "options": ["insert-card-heard", "Only cash is accepted", "The card machine is broken", "You’ve already paid"] },
+    { "slot": "use-card", "scene": "The hat’s price is on the tag, and all you carry is a bank card.", "ask": "What do you ask before buying?", "options": ["thank-you", "one-of-this", "pay-cash", "card-ok"] },
+    { "slot": "enough-price", "scene": "You have 4,000 won in your pocket and hear the price of a drink.", "ask": "Is that enough?", "right": "No, you’re 500 won short", "options": ["Yes, exactly enough", "price-4500-heard", "Yes, with 500 won left", "No, you’re 1,400 won short"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "use-price", "scene": "A market seller hands you a scarf to feel. You like it, but your budget is tight.", "ask": "What do you ask first?", "options": ["to-go", "how-much", "one-of-this", "thank-you"] },
+    { "slot": "hear-insert", "scene": "You’ve said you’ll pay by card at a bookshop, and you hear this.", "ask": "Where should your card go?", "right": "Into the card reader", "options": ["insert-card-heard", "Back into your wallet", "On the counter beside the books", "Into the bag with the books"] },
+    { "slot": "change-price", "scene": "You buy a bottle of juice with a 10,000 won note and hear the price.", "ask": "How much should come back?", "right": "5,500 won", "options": ["4,600 won", "5,950 won", "price-4500-heard", "6,500 won"] },
+    { "slot": "recall-price", "scene": "You’re pointing at an umbrella and wondering what you’d have to pay.", "ask": "What do you ask?", "options": ["card-ok", "sorry", "one-of-this", "how-much"] },
+    { "slot": "enough-price", "scene": "You have one 5,000 won note and hear the price of a sandwich.", "ask": "Can you buy it with that?", "right": "Yes, with 500 won left", "options": ["price-4500-heard", "No, you need 400 won more", "Yes, with 950 won left", "No, you need 40,000 won more"] },
+    { "slot": "use-card", "scene": "The souvenir has a clear price sticker. You’ve spent your last coins and have only plastic.", "ask": "What do you check?", "options": ["one-of-this", "pay-cash", "card-ok", "thank-you"] },
+    { "slot": "hear-price", "scene": "You’re asking about a postcard set, and the seller says this.", "ask": "Which price tag matches?", "right": "₩4,500", "options": ["₩5,400", "price-4500-heard", "₩45,000", "₩4,050"] },
+    { "slot": "use-insert", "scene": "You’ve held out your card to the cashier, and you hear this.", "ask": "What does it mean for your payment?", "right": "You can go ahead with your card", "options": ["You need notes instead", "You must pay at another counter", "There is nothing to pay", "insert-card-heard"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "change-price", "scene": "You hand over 9,500 won for one item and hear the price.", "ask": "What should you get back?", "right": "5,000 won", "options": ["4,100 won", "price-4500-heard", "5,450 won", "4,000 won"] },
+    { "slot": "use-insert", "scene": "You weren’t sure this stall took cards. You show yours and hear this.", "ask": "What have you learned?", "right": "Cards are fine here", "options": ["insert-card-heard", "It’s cash only", "Cards cost extra", "Your card has been refused"] },
+    { "slot": "use-price", "scene": "The bakery’s labels have fallen off, and you want to know what a loaf will set you back.", "ask": "What do you say?", "options": ["one-of-this", "card-ok", "how-much", "to-go"] },
+    { "slot": "enough-price", "scene": "You’re getting two of the same item. You hear the price of one.", "ask": "What do two cost?", "right": "9,000 won", "options": ["8,000 won", "10,800 won", "price-4500-heard", "90,000 won"] },
+    { "slot": "hear-insert", "scene": "The person at the cinema snack counter says this as you hold your card.", "ask": "What should you do now?", "right": "Slot your card into the machine", "options": ["Type your phone number", "Pay with coins", "Wait for a receipt", "insert-card-heard"] },
+    { "slot": "use-card", "scene": "You know the fare from the sign, but your wallet holds no cash.", "ask": "What do you ask?", "options": ["card-ok", "one-of-this", "pay-cash", "goodbye-staying"] },
+    { "slot": "hear-price", "scene": "You ask about a pair of hair clips and hear this.", "ask": "What would you write down as the price?", "right": "4,500 won", "options": ["45,000 won", "price-4500-heard", "5,400 won", "4,050 won"] },
+    { "slot": "recall-price", "scene": "A fruit seller has strawberries with no sign. You want to hear the cost.", "ask": "What do you ask?", "options": ["sorry", "card-ok", "thank-you", "how-much"] }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "id": "numbers-4-to-6",
+ "title": "Numbers 4 to 6",
+ "teach": [
+  { "expressionId": "sino-4", "why": "Sa is 4. Listen for the open vowel, with no m at the end." },
+  { "expressionId": "sino-5", "why": "O, said like “oh”, is 5, not zero." },
+  { "expressionId": "sino-6", "why": "Yuk is 6." }
+ ],
+ "slots": {
+  "hear-4": { "kind": "listening", "target": "sino-4", "options": "text" },
+  "say-4": { "kind": "recall", "target": "sino-4", "options": "korean" },
+  "hear-5": { "kind": "listening", "target": "sino-5", "options": "text" },
+  "say-5": { "kind": "context", "target": "sino-5", "options": "korean" },
+  "read-6": { "kind": "recognition", "target": "sino-6", "options": "text" },
+  "say-6": { "kind": "recall", "target": "sino-6", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-4", "scene": "You ask which bus goes to the palace and hear this.", "ask": "Which bus do you catch?", "right": "Bus 4", "options": ["Bus 3", "sino-4", "Bus 1", "Bus 5"] },
+    { "slot": "say-5", "scene": "A neighbour holding the lift asks your floor. You live on floor 5 this week.", "ask": "What number do you say?", "options": ["sino-5", "sino-4", "native-5", "sino-2"] },
+    { "slot": "read-6", "scene": "A poster shows this as the exit number for the night market.", "ask": "Which exit is it?", "right": "6", "options": ["5", "9", "sino-6", "4"] },
+    { "slot": "say-4", "scene": "The ticket clerk asks which platform is on your printout. It reads platform 4.", "ask": "What number do you say?", "options": ["sino-3", "sino-5", "native-4", "sino-4"] },
+    { "slot": "hear-5", "scene": "You ask how many minutes until the next shuttle and hear this.", "ask": "How long is the wait, in minutes?", "right": "5", "options": ["sino-5", "4", "6", "2"] },
+    { "slot": "say-6", "scene": "A courier asks for your room number, and you’re in room 6 of a small guesthouse.", "ask": "How do you say it?", "options": ["sino-5", "sino-6", "sino-4", "native-6"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "hear-5", "scene": "Your room is on floor 2. You ask which floor the laundry is on and hear this.", "ask": "How many floors up do you go?", "right": "3", "options": ["5", "sino-5", "4", "1"] },
+    { "slot": "say-6", "scene": "You tell a driver which gate to drop you at. Your friend texted “gate 6”.", "ask": "What number do you say?", "options": ["sino-6", "sino-5", "native-6", "sino-3"] },
+    { "slot": "say-4", "scene": "A shop assistant asks which bus you’re waiting for, so they can point out the stop. It’s the 4.", "ask": "What do you answer?", "options": ["sino-5", "native-4", "sino-4", "sino-1"] },
+    { "slot": "read-6", "scene": "A note on your hostel bunk shows this as your locker number.", "ask": "Which locker is yours?", "right": "Locker 6", "options": ["Locker 5", "Locker 4", "Locker 9", "sino-6"] },
+    { "slot": "hear-4", "scene": "A film starts in 10 minutes. You ask how many minutes away the cinema is and hear this.", "ask": "How many minutes do you have to spare?", "right": "6", "options": ["sino-4", "4", "7", "5"] },
+    { "slot": "say-5", "scene": "At a station help point, you name exit 5 to ask staff to guide you there.", "ask": "Which number do you say?", "options": ["sino-4", "sino-5", "sino-6", "native-5"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "say-5", "scene": "Reception asks which floor to send a heater to. You’re on floor 5.", "ask": "What number do you give?", "options": ["sino-5", "native-5", "sino-6", "sino-1"] },
+    { "slot": "read-6", "scene": "A platform sign shows this above the airport train.", "ask": "Which platform do you want for the airport?", "right": "6", "options": ["4", "sino-6", "5", "3"] },
+    { "slot": "hear-4", "scene": "Exits 3 and 4 face opposite sides of a road. You ask which is nearer the temple and hear this.", "ask": "What should you do?", "right": "Use exit 4", "options": ["Use exit 3", "Use exit 1", "sino-4", "Use exit 5"] },
+    { "slot": "say-6", "scene": "A taxi driver asks which wing of the hospital you’re visiting. Your message says wing 6.", "ask": "What number do you say?", "options": ["native-6", "sino-4", "sino-5", "sino-6"] },
+    { "slot": "hear-5", "scene": "Walking there takes 8 minutes. You ask how long the bus takes and hear this many minutes.", "ask": "Which is quicker?", "right": "The bus, by 3 minutes", "options": ["sino-5", "Walking, by 3 minutes", "The bus, by 5 minutes", "They take the same time"] },
+    { "slot": "say-4", "scene": "A traveller asks which floor the guesthouse kitchen is on. You know it’s floor 4.", "ask": "What number do you say?", "options": ["sino-6", "sino-4", "sino-3", "native-4"] }
+   ]
+  }
+ ]
+}

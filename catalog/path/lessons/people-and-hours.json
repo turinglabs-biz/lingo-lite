@@ -1,0 +1,63 @@
+{
+ "id": "people-and-hours",
+ "title": "Count people and hours",
+ "teach": [
+  { "expressionId": "one-person", "why": "Count people with native Korean numbers, not the ones for prices. Han is one." },
+  { "expressionId": "two-people", "why": "Count people with native Korean numbers, not the ones for prices. Du is two." },
+  { "expressionId": "three-oclock", "why": "Hours use native Korean numbers too. Se is three, and si marks the hour." }
+ ],
+ "reasons": {
+  "thirty-minutes": "Minutes use the numbers for prices: three tens, then bun."
+ },
+ "slots": {
+  "recall-two": { "kind": "recall", "target": "two-people", "options": "korean" },
+  "hear-three": { "kind": "listening", "target": "three-oclock", "options": "text" },
+  "use-one": { "kind": "context", "target": "one-person", "options": "korean" },
+  "read-two": { "kind": "recognition", "target": "two-people", "options": "text" },
+  "recall-three": { "kind": "recall", "target": "three-oclock", "options": "korean" },
+  "hear-one": { "kind": "listening", "target": "one-person", "options": "text" },
+  "use-two": { "kind": "context", "target": "two-people", "options": "korean" },
+  "use-minutes": { "kind": "context", "target": "thirty-minutes", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "recall-two", "scene": "You and a friend walk into a restaurant, and they ask how many you are.", "ask": "How do you answer?", "options": ["sino-2", "one-person", "two-people", "one-of-this"] },
+    { "slot": "hear-three", "scene": "You ask when the free tour starts this afternoon.", "ask": "When does it start?", "right": "At 3:00", "options": ["At 4:00", "three-oclock", "In 3 minutes", "At 3:30"] },
+    { "slot": "use-one", "scene": "You’re travelling alone and want a seat at a noodle bar. They ask how many you are.", "ask": "What do you say?", "options": ["one-person", "sino-1", "two-people", "one-of-this"] },
+    { "slot": "read-two", "scene": "A restaurant messages to ask the size of your group, and your friend types this.", "ask": "How many people are coming?", "right": "Two", "options": ["One", "Three", "Four", "two-people"] },
+    { "slot": "use-minutes", "scene": "The laundry staff ask how long you’d like the dryer for. You want half an hour.", "ask": "What do you say?", "options": ["three-oclock", "sino-3", "thirty-minutes", "one-person"] },
+    { "slot": "hear-one", "scene": "The guest ahead of you is asked how big their party is.", "ask": "How many seats do they need?", "right": "One", "options": ["one-person", "Two", "Four", "Five"] },
+    { "slot": "recall-three", "scene": "You’re arranging to meet a friend on the hour, three hours after noon.", "ask": "How do you say the time?", "options": ["sino-3", "thirty-minutes", "two-people", "three-oclock"] },
+    { "slot": "use-two", "scene": "At the boat hire hut they ask how many of you are getting in. It’s you and your sister.", "ask": "What do you say?", "options": ["one-of-this", "two-people", "sino-2", "one-person"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "hear-one", "scene": "A tour needs at least two people to run. The only other guest is asked how many are with them.", "ask": "With you, can the tour run?", "right": "Yes, that makes exactly two", "options": ["No, you’re one short", "Yes, that makes three", "Yes, that makes four", "one-person"] },
+    { "slot": "recall-three", "scene": "Your check-in time is three in the afternoon, and you want to repeat it back.", "ask": "How do you say the time?", "options": ["thirty-minutes", "three-oclock", "sino-3", "one-person"] },
+    { "slot": "use-two", "scene": "You’re picking up tickets for yourself and your partner. The desk asks how many are going in.", "ask": "What do you say?", "options": ["two-people", "one-person", "thirty-minutes", "sino-2"] },
+    { "slot": "hear-three", "scene": "It’s 1:00, and you’ve asked when the castle’s last entry is.", "ask": "How long do you have?", "right": "Two hours", "options": ["Three hours", "Half an hour", "three-oclock", "Three minutes"] },
+    { "slot": "use-minutes", "scene": "You’ll be back at the desk half an hour from now, and they ask how long you’ll be.", "ask": "What do you say?", "options": ["sino-3", "two-people", "three-oclock", "thirty-minutes"] },
+    { "slot": "read-two", "scene": "A guesthouse owner asks by message who is staying, and your friend replies with this.", "ask": "Which is the smallest room that fits everyone?", "right": "A room for two", "options": ["A single room", "two-people", "A room for three", "A room for four"] },
+    { "slot": "use-one", "scene": "Your friend is staying in, so you go to the barbecue place alone. Staff ask how many you are.", "ask": "What do you say?", "options": ["two-people", "one-of-this", "one-person", "sino-1"] },
+    { "slot": "recall-two", "scene": "You phone to book a table for yourself and a colleague.", "ask": "How do you say how many?", "options": ["two-people", "sino-2", "three-oclock", "one-person"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "read-two", "scene": "A boat tour has three seats left. A group books by message and gives its size.", "ask": "After this booking, how many seats are left?", "right": "1", "options": ["two-people", "0", "2", "3"] },
+    { "slot": "use-minutes", "scene": "The massage chair takes a set time. You want half an hour, and they ask how long.", "ask": "What do you say?", "options": ["three-oclock", "one-person", "thirty-minutes", "sino-3"] },
+    { "slot": "hear-three", "scene": "You ask when the market opens and plan to arrive an hour later.", "ask": "When do you arrive?", "right": "At 4:00", "options": ["At 2:00", "At 3:30", "At 5:00", "three-oclock"] },
+    { "slot": "recall-two", "scene": "A photographer asks how many will be in the picture. It’s you and your dad.", "ask": "How do you answer?", "options": ["one-person", "two-people", "one-of-this", "sino-2"] },
+    { "slot": "hear-one", "scene": "There are two free seats. The person in front of you says how many they are.", "ask": "How many seats are left for you?", "right": "One", "options": ["None", "one-person", "Both", "It depends on the time"] },
+    { "slot": "use-two", "scene": "You and a friend join the queue for a cable car, and they count people per cabin.", "ask": "They ask how many you are. What do you say?", "options": ["sino-2", "one-person", "three-oclock", "two-people"] },
+    { "slot": "recall-three", "scene": "You want to tell a new friend that the match kicks off on the hour, at three.", "ask": "How do you say the time?", "options": ["three-oclock", "one-of-this", "thirty-minutes", "sino-3"] },
+    { "slot": "use-one", "scene": "You’re joining a cooking class by yourself, and the teacher asks how many you are.", "ask": "What do you say?", "options": ["sino-1", "two-people", "one-person", "one-of-this"] }
+   ]
+  }
+ ]
+}

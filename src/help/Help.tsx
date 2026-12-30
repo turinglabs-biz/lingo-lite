@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { stopClip } from '../audio/player.ts'
 import { expressionById } from '../catalog/index.ts'
 import { helpSections } from '../catalog/essentials.ts'
@@ -8,11 +8,20 @@ import { PlayButtons } from '../components/PlayButtons.tsx'
 import { ShowCard } from '../components/ShowCard.tsx'
 import { PhraseResults } from '../screens/Phrasebook.tsx'
 import { activePack } from '../packs/active.ts'
+import { openReference, useReference } from '../reference.ts'
 
 // Help (Ticket 09): one tap from every signed-in screen, including active lessons, reviews and Conversations. It opens
 // as a modal over whatever is on screen, so nothing underneath unmounts: an answer in progress, a Conversation's turn
 // and a lesson's step are all where the learner left them when Help closes. Help only shows and plays phrases; it
 // never records an answer, touches a session or changes Progress.
+
+// With the learning loop: Quiet's button, and what to say when Help can't open.
+const LazyQuiet = __LEARNING_LOOP__ ? lazy(() => import('./QuietButton.tsx')) : null
+const ReferenceNotice = __LEARNING_LOOP__ ? lazy(() => import('./ReferenceNotice.tsx')) : null
+const useShowing = __LEARNING_LOOP__ ? useReference : () => {}
+
+/** Quiet beside Help. A modal screen adds its own, as with HelpButton. */
+export const QuietControl = () => LazyQuiet && <Suspense fallback={null}><LazyQuiet /></Suspense>
 
 const listeners = new Set<() => void>()
 
@@ -31,17 +40,25 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const value = useMemo(
     () => () => {
-      listeners.forEach((l) => l())
-      stopClip()
-      setOpen(true)
+      const show = () => {
+        listeners.forEach((l) => l())
+        stopClip()
+        setOpen(true)
+      }
+      // A waiting lesson question first saves that Help was opened. If it can't, Help stays closed.
+      if (__LEARNING_LOOP__) openReference(show)
+      else show()
     },
     [],
   )
+  useShowing(open)
   return (
     <OpenHelp.Provider value={value}>
       {children}
+      <QuietControl />
       <HelpButton />
       {open && <HelpDialog onClose={() => setOpen(false)} />}
+      {ReferenceNotice && <Suspense fallback={null}><ReferenceNotice /></Suspense>}
     </OpenHelp.Provider>
   )
 }
@@ -97,11 +114,13 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
         <div className="show-frame">
           <ShowCard expression={e} onClose={back} />
           <button type="button" className="secondary-action" onClick={back}>Back to Help</button>
+          <QuietControl />
         </div>
       ) : (
         <div className="help-body">
           <header className="help-head">
             <h2 id="help-title" tabIndex={-1} ref={heading}>Help</h2>
+            <QuietControl />
             <button type="button" className="secondary-action help-close" onClick={close}>Close</button>
           </header>
           <p className="muted small">Show a card or play it aloud. Closing Help takes you back to where you were.</p>

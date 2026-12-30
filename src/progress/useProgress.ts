@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { learnCatalog } from '../catalog/inventory.ts'
 import { offeredConversations } from '../catalog/publicConversations.ts'
 import { db } from '../db.ts'
-import { cardsWithoutIgnored, dueCards, nextBatch, streaks, totalXp, withoutIgnored } from '../domain/progress.ts'
+import { dueCards, nextBatch, streaks, totalXp } from '../domain/progress.ts'
 import { learnedDirection, scheduledCards } from '../domain/directions.ts'
 import { isLearned } from '../domain/scheduler.ts'
 import type { Answer, ConversationCard, DirectionCard, Session } from '../domain/types.ts'
@@ -13,11 +13,9 @@ export interface Progress {
   introduced: Set<string>
   /** Focus Expressions, in the order they were put in Focus. */
   focus: Set<string>
-  /** Ignored Expressions: never introduced, reviewed or practised, and left out of counts and Stars. */
-  ignored: Set<string>
-  /** The course (src/catalog/inventory.ts) without Ignored Expressions — what Batches and counts are built from. */
+  /** The course (src/catalog/inventory.ts): what Batches and counts are built from. */
   practiceCatalog: typeof learnCatalog
-  /** Direction cards without those of Ignored Expressions — what sessions are built from. */
+  /** The scheduled Direction cards of course Expressions: what sessions are built from. */
   practiceCards: DirectionCard[]
   cards: DirectionCard[]
   /** Every stored card, as kept (for XP and the shared Stats). */
@@ -58,18 +56,17 @@ export function useNow(intervalMs = 60_000) {
 export function useProgress(): Progress | undefined {
   const now = useNow()
   const raw = useLiveQuery(async () => {
-    const [introductions, cards, answers, sessions, stars, focus, ignored, conversationCards, foundations] = await Promise.all([
+    const [introductions, cards, answers, sessions, stars, focus, conversationCards, foundations] = await Promise.all([
       db.introductions.toArray(),
       db.cards.toArray(),
       db.answers.toArray(),
       db.sessions.toArray(),
       db.stars.toArray(),
       db.focus.orderBy('at').toArray(),
-      db.ignored.toArray(),
       db.conversationCards.toArray(),
       db.foundations.toArray(),
     ])
-    return { introductions, cards, answers, sessions, stars, focus, ignored, conversationCards, foundations }
+    return { introductions, cards, answers, sessions, stars, focus, conversationCards, foundations }
   }, [])
   return raw ? summarizeProgress(raw, now) : undefined
 }
@@ -82,7 +79,6 @@ export interface StoredProgress {
   sessions: Session[]
   stars: { topic: string; stars: number }[]
   focus: { expressionId: string }[]
-  ignored: { expressionId: string }[]
   conversationCards: ConversationCard[]
   foundations: { id: string }[]
 }
@@ -104,9 +100,6 @@ export function summarizeProgress(raw: StoredProgress, now: number): Progress {
   )
   const introduced = new Set(raw.introductions.map((i) => i.expressionId).filter((id) => known.has(id)))
   const focus = new Set(raw.focus.map((f) => f.expressionId).filter((id) => known.has(id)))
-  const ignored = new Set(raw.ignored.map((m) => m.expressionId).filter((id) => known.has(id)))
-  const practiceCatalog = withoutIgnored(learnCatalog, ignored)
-  const practiceCards = cardsWithoutIgnored(cards, ignored)
   // Each Expression's deciding card for Learned: Speak, or Listen for a Heard Expression.
   const learnedCards = new Map(
     cards.filter((c) => c.direction === learnedDirection({ heard: heard.has(c.expressionId) })).map((c) => [c.expressionId, c]),
@@ -115,9 +108,8 @@ export function summarizeProgress(raw: StoredProgress, now: number): Progress {
     foundations: new Set(raw.foundations.map(l => l.id)),
     introduced,
     focus,
-    ignored,
-    practiceCatalog,
-    practiceCards,
+    practiceCatalog: learnCatalog,
+    practiceCards: cards,
     cards,
     storedCards: raw.cards,
     learnedCards,
@@ -125,8 +117,8 @@ export function summarizeProgress(raw: StoredProgress, now: number): Progress {
     answers: raw.answers,
     sessions: raw.sessions,
     stars: new Map(raw.stars.map((s) => [s.topic, s.stars])),
-    dueCount: dueCards(practiceCards, now).length,
-    nextBatchSize: nextBatch(practiceCatalog, introduced, focus).length,
+    dueCount: dueCards(cards, now).length,
+    nextBatchSize: nextBatch(learnCatalog, introduced, focus).length,
     // XP counts every card ever Learned, including those a Heard Expression no longer schedules.
     xp: totalXp(raw.answers, raw.cards, raw.sessions),
     streak: streaks(raw.sessions, now),

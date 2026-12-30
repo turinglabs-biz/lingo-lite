@@ -1,0 +1,61 @@
+{
+ "id": "relative-days",
+ "title": "Yesterday, today, tomorrow",
+ "teach": [
+  { "expressionId": "yesterday", "why": "Eo-je is the day that has just passed." },
+  { "expressionId": "today", "why": "O-neul is the day you’re in now." },
+  { "expressionId": "tomorrow", "why": "Nae-il is the day after this one." }
+ ],
+ "reasons": {},
+ "slots": {
+  "hear-yesterday": { "kind": "listening", "target": "yesterday", "options": "text" },
+  "hear-today": { "kind": "listening", "target": "today", "options": "text" },
+  "hear-tomorrow": { "kind": "listening", "target": "tomorrow", "options": "text" },
+  "recall-yesterday": { "kind": "recall", "target": "yesterday", "options": "korean" },
+  "recall-tomorrow": { "kind": "recall", "target": "tomorrow", "options": "korean" },
+  "use-yesterday": { "kind": "context", "target": "yesterday", "options": "korean" },
+  "use-today": { "kind": "context", "target": "today", "options": "korean" },
+  "use-tomorrow": { "kind": "context", "target": "tomorrow", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-yesterday", "scene": "It’s the 10th of May. A new friend tells you when they landed in Korea, and you hear this.", "ask": "What date did they land?", "right": "9 May", "options": ["yesterday", "10 May", "11 May", "8 May"] },
+    { "slot": "use-today", "scene": "Your museum ticket is dated 3 June, and it’s 3 June. Staff ask in English which day your ticket is for.", "ask": "What do you say?", "options": ["yesterday", "today", "tomorrow", "now"] },
+    { "slot": "hear-tomorrow", "scene": "It’s the 5th of May. You ask when a shop’s sale starts and hear this.", "ask": "On what date does it start?", "right": "6 May", "options": ["4 May", "5 May", "tomorrow", "7 May"] },
+    { "slot": "recall-yesterday", "scene": "You left your umbrella at a café the day before this one.", "ask": "Which word tells staff when?", "options": ["today", "now", "tomorrow", "yesterday"] },
+    { "slot": "hear-today", "scene": "It’s the 21st of July. You ask when a festival ends and hear this.", "ask": "What is its last date?", "right": "21 July", "options": ["today", "20 July", "22 July", "23 July"] },
+    { "slot": "use-tomorrow", "scene": "It’s Friday and you want a Saturday table. The host asks in English which day.", "ask": "What do you say?", "options": ["today", "tomorrow", "yesterday", "now"] },
+    { "slot": "use-yesterday", "scene": "Your receipt is dated 14 April and today is 15 April. A clerk asks in English when you bought the item.", "ask": "What do you say?", "options": ["now", "today", "yesterday", "tomorrow"] },
+    { "slot": "recall-tomorrow", "scene": "A tour desk is full for the rest of this day. You want the very next day.", "ask": "Which word do you use?", "options": ["yesterday", "today", "now", "tomorrow"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "recall-yesterday", "scene": "It’s Wednesday. You want to say you visited the palace on Tuesday.", "ask": "Which word do you use?", "options": ["yesterday", "tomorrow", "today", "now"] },
+    { "slot": "hear-tomorrow", "scene": "It’s the 30th of August. You ask when your train pass runs out and hear this.", "ask": "What is its last date?", "right": "31 August", "options": ["29 August", "tomorrow", "30 August", "28 August"] },
+    { "slot": "hear-today", "scene": "It’s the 12th of June. You ask which day your parcel will arrive and hear this.", "ask": "When should you expect it?", "right": "12 June", "options": ["11 June", "13 June", "14 June", "today"] },
+    { "slot": "use-tomorrow", "scene": "You check out on 8 March and it’s 7 March. Reception asks in English when you’re leaving.", "ask": "What do you say?", "options": ["yesterday", "today", "tomorrow", "now"] },
+    { "slot": "hear-yesterday", "scene": "It’s the 8th of April. You ask a stallholder which day the fresh stock ran out and hear this.", "ask": "On what date did it run out?", "right": "7 April", "options": ["8 April", "9 April", "yesterday", "6 April"] },
+    { "slot": "use-today", "scene": "Your concert seat is for 12 September, which is the date on your phone. A guide asks in English when the show is.", "ask": "What do you say?", "options": ["today", "tomorrow", "yesterday", "now"] },
+    { "slot": "recall-tomorrow", "scene": "You’d like to collect your laundry after one night.", "ask": "Which day do you name?", "options": ["today", "tomorrow", "now", "yesterday"] },
+    { "slot": "use-yesterday", "scene": "You arrived on Sunday and it’s now Monday. A host asks in English which day you got here.", "ask": "What do you say?", "options": ["now", "today", "tomorrow", "yesterday"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "hear-today", "scene": "It’s the 4th of October. You’ve booked three nights, ask which is your first night, and hear this.", "ask": "On what date do you check out?", "right": "7 October", "options": ["6 October", "today", "8 October", "4 October"] },
+    { "slot": "use-yesterday", "scene": "Your SIM card stopped working on 1 December. It’s 2 December, and a clerk asks in English when it stopped.", "ask": "What do you say?", "options": ["yesterday", "today", "tomorrow", "now"] },
+    { "slot": "hear-tomorrow", "scene": "It’s the 17th of November. You ask a friend which day they fly and hear this.", "ask": "When do they fly?", "right": "18 November", "options": ["16 November", "17 November", "tomorrow", "19 November"] },
+    { "slot": "recall-yesterday", "scene": "A dry cleaner can’t find your coat. You handed it in the day before this one.", "ask": "Which day do you name?", "options": ["tomorrow", "today", "now", "yesterday"] },
+    { "slot": "use-tomorrow", "scene": "The palace is shut on Tuesdays. It’s Tuesday, and you’ll go the first day it opens. A guide asks in English when.", "ask": "What do you say?", "options": ["today", "tomorrow", "yesterday", "now"] },
+    { "slot": "hear-yesterday", "scene": "It’s the 25th of January. You ask what day your friend’s ferry ticket was for and hear this.", "ask": "What date was on the ticket?", "right": "24 January", "options": ["25 January", "26 January", "yesterday", "23 January"] },
+    { "slot": "recall-tomorrow", "scene": "A shop can have your glasses ready after one night, and that suits you.", "ask": "Which day do you agree to?", "options": ["tomorrow", "yesterday", "today", "now"] },
+    { "slot": "use-today", "scene": "You’re flying home in a few hours. At the hotel desk, staff ask in English which day your flight is.", "ask": "What do you say?", "options": ["yesterday", "tomorrow", "now", "today"] }
+   ]
+  }
+ ]
+}

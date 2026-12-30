@@ -1,0 +1,61 @@
+{
+ "id": "weekends",
+ "title": "Weekends and afternoons",
+ "teach": [
+  { "expressionId": "weekday-6", "why": "To-yo-il starts with to. Listen to the first sound, because weekday names end alike." },
+  { "expressionId": "weekday-7", "why": "I-ryo-il starts with i. It ends in il, as other weekday names do." },
+  { "expressionId": "afternoon", "why": "O-hu means afternoon. It’s also the word printed for p.m." }
+ ],
+ "reasons": {},
+ "slots": {
+  "hear-saturday": { "kind": "listening", "target": "weekday-6", "options": "text" },
+  "hear-sunday": { "kind": "listening", "target": "weekday-7", "options": "text" },
+  "hear-afternoon": { "kind": "listening", "target": "afternoon", "options": "text" },
+  "recall-saturday": { "kind": "recall", "target": "weekday-6", "options": "korean" },
+  "recall-sunday": { "kind": "recall", "target": "weekday-7", "options": "korean" },
+  "use-saturday": { "kind": "context", "target": "weekday-6", "options": "korean" },
+  "use-sunday": { "kind": "context", "target": "weekday-7", "options": "korean" },
+  "use-afternoon": { "kind": "context", "target": "afternoon", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-saturday", "scene": "You ask which day the night market is on and hear this.", "ask": "Which day is it?", "right": "Saturday", "options": ["weekday-6", "Sunday", "Friday", "Monday"] },
+    { "slot": "recall-sunday", "scene": "It’s Wednesday. You want to say Sunday to a tour desk.", "ask": "Which word do you use?", "options": ["weekday-6", "weekday-7", "afternoon", "tomorrow"] },
+    { "slot": "hear-afternoon", "scene": "A guide says this just before “three o’clock”.", "ask": "When should you turn up?", "right": "3 in the afternoon", "options": ["3 in the morning", "Saturday at 3", "afternoon", "Sunday at 3"] },
+    { "slot": "use-saturday", "scene": "It’s Monday. Your friend is free only on the first day of the weekend. A host asks in English which day to book.", "ask": "What do you say?", "options": ["weekday-7", "afternoon", "tomorrow", "weekday-6"] },
+    { "slot": "hear-sunday", "scene": "A friend names the day of their flight home. You want dinner with them the evening before.", "ask": "Which evening do you keep free?", "right": "Saturday", "options": ["weekday-7", "Friday", "Sunday", "Monday"] },
+    { "slot": "use-afternoon", "scene": "You want to sleep late, so a morning tour is no good. Staff ask in English what time of day you’d like.", "ask": "What do you say?", "options": ["weekday-6", "afternoon", "weekday-7", "today"] },
+    { "slot": "recall-saturday", "scene": "It’s Tuesday. You want to tell a ticket seller Saturday.", "ask": "Which word do you use?", "options": ["weekday-7", "tomorrow", "weekday-6", "afternoon"] },
+    { "slot": "use-sunday", "scene": "You work until Saturday night and leave on Monday. A guide asks in English which day you can join.", "ask": "What do you say?", "options": ["weekday-6", "afternoon", "yesterday", "weekday-7"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "hear-sunday", "scene": "You ask which day the palace tour is free and hear this.", "ask": "Which day is it?", "right": "Sunday", "options": ["weekday-7", "Saturday", "Friday", "Wednesday"] },
+    { "slot": "recall-saturday", "scene": "A baseball ticket seller asks in English which day. It’s Thursday, and you want the day before Sunday.", "ask": "What do you say?", "options": ["weekday-7", "weekday-6", "tomorrow", "afternoon"] },
+    { "slot": "hear-afternoon", "scene": "Your pickup is at two, and the driver says this before the time.", "ask": "When will the car come?", "right": "Two in the afternoon", "options": ["Two in the morning", "Saturday at two", "afternoon", "Sunday at two"] },
+    { "slot": "use-sunday", "scene": "It’s Friday. You’re busy tomorrow but free the day after. A host asks in English which day you’ll come.", "ask": "What do you say?", "options": ["weekday-6", "tomorrow", "afternoon", "weekday-7"] },
+    { "slot": "hear-saturday", "scene": "You ask which day your order will be ready and hear this. You leave town on Friday.", "ask": "How late is that?", "right": "One day too late", "options": ["weekday-6", "Two days too late", "In time, on Thursday", "In time, on Friday"] },
+    { "slot": "use-afternoon", "scene": "You’ll be busy until lunch. A salon asks in English whether you want morning, afternoon or evening. You want the middle one.", "ask": "What do you say?", "options": ["weekday-7", "afternoon", "weekday-6", "tomorrow"] },
+    { "slot": "recall-sunday", "scene": "It’s Monday. A bike rental asks in English for your day. You choose the last day of the weekend.", "ask": "What do you say?", "options": ["afternoon", "weekday-6", "weekday-7", "yesterday"] },
+    { "slot": "use-saturday", "scene": "It’s Wednesday. You want the weekend cooking class that isn’t the Sunday one.", "ask": "Which day do you name?", "options": ["weekday-7", "afternoon", "today", "weekday-6"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "hear-saturday", "scene": "You ask when a museum opens late and hear this. You arrive in the city two days before that.", "ask": "Which day do you arrive?", "right": "Thursday", "options": ["Friday", "weekday-6", "Saturday", "Sunday"] },
+    { "slot": "use-afternoon", "scene": "A tailor is open all day. You can only come between lunch and dinner, and they ask in English what time of day.", "ask": "What do you say?", "options": ["afternoon", "weekday-6", "weekday-7", "today"] },
+    { "slot": "hear-sunday", "scene": "It’s Friday. You ask which day the street is closed to cars and hear this.", "ask": "How long until then?", "right": "Two days", "options": ["One day", "Three days", "weekday-7", "A week"] },
+    { "slot": "recall-saturday", "scene": "You’re buying a ferry ticket for Saturday, and it’s Monday.", "ask": "Which word do you use?", "options": ["weekday-7", "afternoon", "tomorrow", "weekday-6"] },
+    { "slot": "use-sunday", "scene": "It’s Tuesday. A temple stay begins on Saturday or Sunday. You can’t make Saturday.", "ask": "Which day do you choose?", "options": ["weekday-6", "weekday-7", "tomorrow", "afternoon"] },
+    { "slot": "hear-afternoon", "scene": "A clerk says this, then “five”, when telling you when to collect your bag.", "ask": "When can you collect it?", "right": "At 5 p.m.", "options": ["At 5 a.m.", "On Saturday at 5", "afternoon", "On Sunday at 5"] },
+    { "slot": "recall-sunday", "scene": "It’s Thursday. You want to say you’ll return on Sunday.", "ask": "Which word do you use?", "options": ["weekday-7", "weekday-6", "afternoon", "tomorrow"] },
+    { "slot": "use-saturday", "scene": "It’s Monday. You fly out on Sunday and want the market trip on the day before that.", "ask": "Which day do you ask for?", "options": ["yesterday", "weekday-7", "afternoon", "weekday-6"] }
+   ]
+  }
+ ]
+}

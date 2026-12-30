@@ -38,5 +38,11 @@ export const KOREAN = 'ko'
 
 export const activePackId = () => active?.content.id ?? KOREAN
 
+/** Whether this language has lessons. Korean's are built in. */
+export const hasPath = () => !active || !!active.content.path?.length
+
+/** Whether this language has recordings. */
+export const hasSound = () => active?.content.sound !== false
+
 /** The target text's language, for lang attributes. */
 export const targetLang = () => active?.content.lang ?? 'ko'

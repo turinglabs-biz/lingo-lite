@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { playClip } from '../audio/player.ts'
+import { autoPlayClip } from '../audio/player.ts'
 import { catalog, expressionById } from '../catalog/index.ts'
 import { ExpressionView } from '../components/ExpressionView.tsx'
 import { Illustration } from '../components/Illustration.tsx'
 import { PlayButtons } from '../components/PlayButtons.tsx'
 import { EchoBar } from '../echo/EchoMic.tsx'
 import { afterAttemptGrade, planLearnSession, type LearnStep } from '../domain/learnPlan.ts'
-import { useIgnored } from '../progress/ignored.tsx'
 import { grade, introduce, recordCheck, touchSession } from '../progress/store.ts'
 import { Prompt, SessionFrame } from './parts.tsx'
 import { ListenQuestion, SpeakQuestion } from './questions.tsx'
@@ -34,20 +33,17 @@ export function LearnSession({
   const [index, setIndex] = useState(0)
   // Distractors prefer what the learner has met, including this Batch.
   const [known] = useState(() => new Set([...introduced, ...batch]))
-  const ignored = useIgnored()
   const step = steps[index]
 
   useEffect(() => {
     if (step?.kind === 'expose') {
       introduce(step.id)
-      playClip(step.id, 'normal')
+      autoPlayClip(step.id, 'normal')
     }
   }, [step])
 
-  /** Moves on, skipping every step of an Expression the learner has marked Ignored during the session. */
   async function next() {
-    let following = index + 1
-    while (following < steps.length && ignored.has(steps[following].id)) following++
+    const following = index + 1
     if (following < steps.length) setIndex(following)
     else onEnd(await tracker.finish())
   }
@@ -58,9 +54,10 @@ export function LearnSession({
     await recordCheck(tracker.sessionId, step.id, correct)
   }
 
-  /** A Speak attempt, or a Listen attempt for a Heard Expression: graded into the schedule. */
-  async function onAttempt(correct: boolean) {
+  /** A Speak attempt, or a Listen attempt for a Heard Expression: graded into the schedule, unless it was only read. */
+  async function onAttempt(correct: boolean, read = false) {
     if (!tracker.sessionId || (step.kind !== 'speak' && step.kind !== 'listen')) return
+    if (read) return onCheck(correct)
     tracker.countAnswer(correct)
     const { becameLearned } = await grade(tracker.sessionId, step.id, step.kind, correct ? 'good' : 'missed')
     if (becameLearned) tracker.countLearned(step.id)

@@ -31,7 +31,7 @@ const reply = (id: string) => ride.turns[id] as Reply
 
 function fresh(): Progress {
   return {
-    practiceCatalog: catalog, introduced: new Set(), learned: new Set(), ignored: new Set(), focus: new Set(),
+    practiceCatalog: catalog, introduced: new Set(), learned: new Set(), focus: new Set(),
     nextBatchSize: 15, dueCount: 0, stars: new Map(), foundations: new Set<string>(), conversationCards: new Map(),
     dueConversations: 0, now: 0,
   } as unknown as Progress
@@ -71,14 +71,14 @@ it('reuses the Start Here greeting, thanks and repair by the same ids, so reuse 
 })
 
 it('passes the unit by catching the ETA and saying the address request, offering only sayable Korean', () => {
-  expect(canCheck(taxi, new Set())).toBe(true)
+  expect(canCheck(taxi)).toBe(true)
   let step: Step = 'listen'
   for (const pick of ['played', 'to-this-address', 'twenty-minutes-heard', 'spoken', 'twenty-minutes-heard', 'to-this-address']) {
     step = advance(taxi, step, pick)
   }
   expect(step).toBe('passed')
-  expect(choices(taxi, 'meaning', new Set()).map(o => o.label)).toContain('It takes about twenty minutes.')
-  const korean = choices(taxi, 'korean', new Set())
+  expect(choices(taxi, 'meaning').map(o => o.label)).toContain('It takes about twenty minutes.')
+  const korean = choices(taxi, 'korean')
   expect(korean).toHaveLength(4)
   expect(korean.map(o => o.id)).toContain('to-this-address')
   expect(korean.some(o => o.term?.heard)).toBe(false)
@@ -120,7 +120,7 @@ it('accepts only the intent in Guided play, approved alternatives in Free play, 
     for (const mode of ['guided', 'free'] as const) {
       for (const seed of [0.1, 0.5, 0.9]) {
         const r = forMode(turn, mode)
-        const options = replyOptions(r, ride.topic, [], new Set(), () => seed, 4, mode)
+        const options = replyOptions(r, ride.topic, [], () => seed, 4, mode)
         expect(new Set(options).size, id).toBe(4)
         expect(options.every(o => approved.has(o) && !expressionById.get(o)!.heard), id).toBe(true)
         expect(options.filter(o => checkReply(r, o).correct), id).toHaveLength(mode === 'guided' || turn.accepted.length === 1 ? 1 : 2)
@@ -130,7 +130,7 @@ it('accepts only the intent in Guided play, approved alternatives in Free play, 
 })
 
 it('plays with nothing learned and leaves Expression schedules alone; only Guided runs schedule the Conversation', () => {
-  expect(canPlay(ride, new Set(), new Set())).toBe(true)
+  expect(canPlay(ride, new Set())).toBe(true)
   expect(scheduleAfterRun(undefined, ride.id, { mode: 'free', missed: 0, textShown: false }, 0)).toBeUndefined()
   expect(scheduleAfterRun(undefined, ride.id, { mode: 'guided', missed: 0, textShown: false }, 0)?.conversationId).toBe(ride.id)
   const page = (openId: string | null) => renderToStaticMarkup(createElement(ConversationsPage, {

@@ -1,0 +1,77 @@
+{
+ "id": "numbers-checkpoint",
+ "title": "Choose the right number",
+ "teach": [],
+ "builds": ["sino-15", "sino-18"],
+ "reasons": {
+  "sino-11": "Ten, then one. They run together when spoken.",
+  "sino-15": "Ten, then five. They run together when spoken.",
+  "sino-18": "Ten, then eight.",
+  "sino-21": "Two tens, then one.",
+  "exit-six-heard": "Exits use the numbers for prices. Listen for the one just before chul-gu.",
+  "one-person": "People take native Korean numbers. Han is one.",
+  "two-people": "People take native Korean numbers. Du is two.",
+  "three-oclock": "Hours take native Korean numbers. Se is three.",
+  "thirty-minutes": "Minutes take the numbers for prices: three tens, then bun.",
+  "price-10000": "A single ten-thousand, then won."
+ },
+ "slots": {
+  "use-11": { "kind": "context", "target": "sino-11", "options": "korean" },
+  "hear-exit": { "kind": "listening", "target": "exit-six-heard", "options": "text" },
+  "recall-two-people": { "kind": "recall", "target": "two-people", "options": "korean" },
+  "hear-15": { "kind": "listening", "target": "sino-15", "options": "text" },
+  "recall-three-oclock": { "kind": "recall", "target": "three-oclock", "options": "korean" },
+  "read-21": { "kind": "recognition", "target": "sino-21", "options": "text" },
+  "use-minutes": { "kind": "context", "target": "thirty-minutes", "options": "korean" },
+  "hear-price": { "kind": "listening", "target": "price-10000", "options": "text" },
+  "recall-18": { "kind": "recall", "target": "sino-18", "options": "korean" },
+  "use-one-person": { "kind": "context", "target": "one-person", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-15", "scene": "You ask which platform your train leaves from.", "ask": "Where do you go?", "right": "Platform 15", "options": ["Platform 5", "Platform 50", "sino-15", "Platform 14"] },
+    { "slot": "recall-two-people", "scene": "You’re checking in with one friend, and the host asks how many are staying.", "ask": "How do you answer?", "options": ["two-people", "sino-2", "one-person", "thirty-minutes"] },
+    { "slot": "use-11", "scene": "A porter offers to carry your case up to your floor. You’re on floor 11.", "ask": "Which number do you say?", "options": ["sino-21", "sino-10", "one-person", "sino-11"] },
+    { "slot": "hear-price", "scene": "You ask what a phone cable costs. You have three 5,000 won notes.", "ask": "How many notes do you hand over?", "right": "Two", "options": ["One", "price-10000", "All three", "Three, and it’s still not enough"] },
+    { "slot": "recall-three-oclock", "scene": "Your walking tour starts on the hour, at three. You want to check the time with the guide.", "ask": "How do you say the time?", "options": ["thirty-minutes", "sino-3", "three-oclock", "one-person"] },
+    { "slot": "read-21", "scene": "A card on your restaurant table shows this number.", "ask": "Which table are you at?", "right": "Table 21", "options": ["sino-21", "Table 12", "Table 20", "Table 22"] },
+    { "slot": "use-minutes", "scene": "A friend is waiting outside and asks how long you’ll be. You need half an hour.", "ask": "What do you say?", "options": ["sino-3", "thirty-minutes", "three-oclock", "sino-20"] },
+    { "slot": "recall-18", "scene": "You’re reading out your coach seat, number 18.", "ask": "How do you say it?", "options": ["sino-8", "sino-11", "sino-15", "sino-18"] },
+    { "slot": "use-one-person", "scene": "You’re alone at the door of a small restaurant, and they ask how many you are.", "ask": "What do you say?", "options": ["one-person", "sino-1", "two-people", "one-of-this"] },
+    { "slot": "hear-exit", "scene": "Your friend is waiting at Exit 9. You’ve asked staff which exit is for the palace.", "ask": "Is your friend at the palace exit?", "right": "No, it’s Exit 6", "options": ["Yes", "exit-six-heard", "No, it’s Exit 3", "No, it’s Exit 8"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "read-21", "scene": "This is written on your cloakroom tag.", "ask": "Which hook has your coat?", "right": "Hook 21", "options": ["Hook 11", "Hook 20", "Hook 27", "sino-21"] },
+    { "slot": "use-minutes", "scene": "You’re hiring a karaoke room for half an hour, and they ask how long you want.", "ask": "What do you say?", "options": ["thirty-minutes", "three-oclock", "sino-10", "sino-3"] },
+    { "slot": "hear-exit", "scene": "Only exits with even numbers have a lift, and you have a heavy case.", "ask": "Does the exit they name have a lift?", "right": "Yes, it’s an even number", "options": ["No, it’s Exit 7", "exit-six-heard", "No, it’s Exit 1", "No, it’s Exit 9"] },
+    { "slot": "recall-18", "scene": "The bus to your hostel is number 18, and you’re asking whether this is the stop.", "ask": "How do you say the number?", "options": ["sino-21", "sino-8", "sino-18", "sino-10"] },
+    { "slot": "hear-15", "scene": "You ask how many stops are left. You’ve counted 10 of them already.", "ask": "You hear the total for the whole line. How many are left?", "right": "5", "options": ["15", "2", "8", "sino-15"] },
+    { "slot": "use-one-person", "scene": "You’re buying a single day pass for yourself. The desk asks how many people it’s for.", "ask": "What do you say?", "options": ["one-of-this", "two-people", "one-person", "sino-1"] },
+    { "slot": "recall-three-oclock", "scene": "You’re telling a taxi firm when to pick you up: on the hour, at three.", "ask": "How do you say the time?", "options": ["three-oclock", "sino-3", "thirty-minutes", "two-people"] },
+    { "slot": "use-11", "scene": "You’re ordering by number, and the set you want is number 11 on the board.", "ask": "Which number do you say?", "options": ["sino-1", "sino-11", "sino-10", "sino-21"] },
+    { "slot": "hear-price", "scene": "Two of you split the cost of a map, and you’ve asked the price.", "ask": "How much does each of you pay?", "right": "5,000 won", "options": ["500 won", "10,000 won", "price-10000", "50,000 won"] },
+    { "slot": "recall-two-people", "scene": "You want seats together for yourself and your mum, and the usher asks how many you are.", "ask": "How do you answer?", "options": ["sino-2", "two-people", "thirty-minutes", "one-person"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "recall-three-oclock", "scene": "The desk asks when you’d like your spa slot. You want it on the hour, at three.", "ask": "How do you say the time?", "options": ["sino-3", "one-person", "thirty-minutes", "three-oclock"] },
+    { "slot": "hear-price", "scene": "You ask the price of a scarf, then notice a sign: 20,000 won off anything over 30,000 won.", "ask": "Does the scarf get the discount?", "right": "No, it costs too little", "options": ["price-10000", "Yes, it costs 100,000 won", "Yes, it costs 50,000 won", "Yes, it costs 40,000 won"] },
+    { "slot": "recall-18", "scene": "You’re giving your room number over the phone: 18.", "ask": "How do you say it?", "options": ["sino-15", "sino-18", "sino-20", "sino-8"] },
+    { "slot": "use-one-person", "scene": "You’ve come to a pottery workshop alone, and they’re counting aprons per group.", "ask": "They ask how many you are. What do you say?", "options": ["sino-1", "one-of-this", "one-person", "two-people"] },
+    { "slot": "read-21", "scene": "This number is on the screen of a waiting room. You hold ticket 23.", "ask": "How many tickets are called before yours?", "right": "One more, number 22", "options": ["sino-21", "None, you’re next", "Two more", "Eleven more"] },
+    { "slot": "recall-two-people", "scene": "You and your brother want to share a tent, and the campsite asks how many you are.", "ask": "How do you answer?", "options": ["one-person", "sino-2", "two-people", "three-oclock"] },
+    { "slot": "hear-exit", "scene": "Your map shows a bank at Exit 2, a park at Exit 6 and a market at Exit 7.", "ask": "Where does the exit they name bring you out?", "right": "By the park", "options": ["By the bank", "exit-six-heard", "By the market", "None of these"] },
+    { "slot": "use-11", "scene": "Your suitcase is in locker 11, and the staff ask which one is stuck.", "ask": "Which number do you say?", "options": ["sino-11", "sino-1", "sino-21", "sino-20"] },
+    { "slot": "hear-15", "scene": "It’s the 13th today. You ask which day of the month the festival starts.", "ask": "How long until it starts?", "right": "Two days", "options": ["It starts today", "Five days", "Twelve days", "sino-15"] },
+    { "slot": "use-minutes", "scene": "You’d like to leave your bags for half an hour, and the shop asks how long.", "ask": "What do you say?", "options": ["sino-3", "thirty-minutes", "two-people", "three-oclock"] }
+   ]
+  }
+ ]
+}

@@ -48,6 +48,15 @@ describe('pack checks', () => {
     expect(validatePack(labContent, manifest)).toEqual(['hello: missing Clip audio/male/hello.slow.wav'])
   })
 
+  it('ask no Clips of a pack that says it has no sound', () => {
+    const content: PackContent = { ...copy(), sound: false }
+    const manifest = labManifest(labFiles(content), content)
+    expect(manifest.files.map((f) => f.path)).toEqual(['content.json'])
+    expect(validatePack(content, manifest)).toEqual([])
+    delete content.sound
+    expect(validatePack(content, manifest)).toContain('hello: missing Clip audio/female/hello.wav')
+  })
+
   it('reject content for another version or pack', () => {
     const manifest = { ...labManifest(), version: '2' }
     expect(validatePack(labContent, manifest)).toContain('content is version 1, not 2')

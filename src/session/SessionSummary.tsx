@@ -9,7 +9,8 @@ export interface SummaryData {
   streak: number
 }
 
-export function SessionSummary({ data, onDone }: { data: SummaryData; onDone: () => void }) {
+/** `rewards`: whether this activity earns XP and counts for the day streak. */
+export function SessionSummary({ data, rewards, onDone }: { data: SummaryData; rewards: boolean; onDone: () => void }) {
   const accuracy = data.answers ? Math.round((data.correct / data.answers) * 100) : 0
   return (
     <section className="session summary">
@@ -22,19 +23,23 @@ export function SessionSummary({ data, onDone }: { data: SummaryData; onDone: ()
           <p className="muted">jal-hae-sseo-yo, well done.</p>
         </>
       )}
-      <div className="summary-grid">
+      <div className="summary-grid" style={rewards ? undefined : { gridTemplateColumns: '1fr' }}>
         <div>
           <b>{accuracy}%</b>
           <span>accuracy</span>
         </div>
-        <div>
-          <b>+{data.xp}</b>
-          <span>XP</span>
-        </div>
-        <div>
-          <b>{data.streak}</b>
-          <span>day streak</span>
-        </div>
+        {rewards && (
+          <>
+            <div>
+              <b>+{data.xp}</b>
+              <span>XP</span>
+            </div>
+            <div>
+              <b>{data.streak}</b>
+              <span>day streak</span>
+            </div>
+          </>
+        )}
       </div>
       {data.newlyLearned.length > 0 && (
         <div className="newly-learned">

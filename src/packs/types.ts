@@ -1,5 +1,6 @@
 import type { Tier, TopicId } from '../../catalog/catalog.ts'
 import type { Conversation } from '../domain/conversation.ts'
+import type { LessonMap } from '../path/lesson.ts'
 
 // The language-pack boundary (spec: Language-pack boundary). Korean is built into the app and installed with it, as it
 // always was. Any other pack is downloaded on request into its own versioned cache, keeps its Progress in its own
@@ -9,6 +10,8 @@ import type { Conversation } from '../domain/conversation.ts'
 export interface PackDescriptor {
   id: string
   name: string
+  /** Shown beside the name, before the pack is downloaded too. */
+  flag?: string
   /** Where the pack's manifest is, relative to the app. */
   manifest: string
 }
@@ -62,6 +65,12 @@ export interface PackContent {
   quickPhrases: string[]
   help: { title: string; ids: string[] }[]
   conversations: Conversation[]
+  /** Its lessons in order, for the learning loop (src/path/). Without any, the app has no path in this language. */
+  path?: LessonMap[]
+  /** Names its path once that is whole. Without one, passing every lesson completes nothing (src/path/awards.ts). */
+  edition?: string
+  /** False: it ships no Clips. Its listening questions are always written and nothing offers to play. */
+  sound?: false
 }
 
 /** Where an installed pack stands. Ready is written only after every file passed its check. */

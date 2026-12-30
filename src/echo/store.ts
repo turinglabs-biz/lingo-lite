@@ -1,9 +1,10 @@
 // Keeps Echo's files on the phone for offline use: the model and the speech engine (ONNX Runtime's WebAssembly), in
 // Cache Storage. Nothing here is precached: the files are only downloaded when the learner turns Echo on.
 import engineAsset from 'onnxruntime-web/ort-wasm-simd-threaded.jsep.wasm?url'
+import { stored } from '../preview.ts'
 import { ECHO_MODELS, modelPath, type EchoModel } from './models.ts'
 
-const CACHE = 'echo'
+const CACHE = stored('echo')
 
 /** Size of the speech engine, measured at build time. */
 export const ENGINE_BYTES: number = __ECHO_ENGINE_BYTES__

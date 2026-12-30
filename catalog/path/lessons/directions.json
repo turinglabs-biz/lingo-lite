@@ -1,0 +1,61 @@
+{
+ "id": "directions",
+ "title": "Left, right, straight on",
+ "teach": [
+  { "expressionId": "left", "why": "Wen-jjok is the left-hand side. Jjok means side or direction." },
+  { "expressionId": "right", "why": "O-reun-jjok is the right-hand side. It ends in the word for side, jjok." },
+  { "expressionId": "go-straight", "why": "Jjuk means straight on, without turning. Ga-se-yo politely tells someone to go." }
+ ],
+ "reasons": {},
+ "slots": {
+  "hear-left": { "kind": "listening", "target": "left", "options": "text" },
+  "hear-right": { "kind": "listening", "target": "right", "options": "text" },
+  "hear-straight": { "kind": "listening", "target": "go-straight", "options": "text" },
+  "recall-right": { "kind": "recall", "target": "right", "options": "korean" },
+  "recall-straight": { "kind": "recall", "target": "go-straight", "options": "korean" },
+  "use-left": { "kind": "context", "target": "left", "options": "korean" },
+  "use-right": { "kind": "context", "target": "right", "options": "korean" },
+  "use-straight": { "kind": "context", "target": "go-straight", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "hear-left", "scene": "In a station, the lift is on your left, the stairs on your right and an escalator ahead. A guard says this.", "ask": "How should you go up?", "right": "Go by lift", "options": ["Go by stairs", "left", "Go by escalator", "Stay on this floor"] },
+    { "slot": "recall-straight", "scene": "A visitor stops at a crossroads. The palace they want is further up this same road.", "ask": "What do you tell them?", "options": ["left", "right", "go-straight", "sorry"] },
+    { "slot": "use-right", "scene": "Your map puts the café on the right-hand side of this lane. Your friend asks which side to watch.", "ask": "What do you say?", "options": ["right", "left", "go-straight", "once-more"] },
+    { "slot": "hear-straight", "scene": "You’re at a junction looking for a market, and a shopkeeper says this.", "ask": "What should you do?", "right": "Carry on without turning", "options": ["Turn to the left", "Turn to the right", "Go back the way you came", "go-straight"] },
+    { "slot": "use-left", "scene": "You’re sharing a map. The hotel is on the side of the street where your left hand is.", "ask": "Which side do you tell your friend?", "options": ["right", "go-straight", "left", "thank-you"] },
+    { "slot": "hear-right", "scene": "A sign shows toilets to the right, ticket desk to the left and café ahead. A cleaner says this to you.", "ask": "Where are they sending you?", "right": "To the toilets", "options": ["right", "To the ticket desk", "To the café", "Back outside"] },
+    { "slot": "use-straight", "scene": "A driver slows at a junction. Your map shows your guesthouse further ahead, with no turn here.", "ask": "What do you tell the driver?", "options": ["left", "go-straight", "right", "goodbye-leaving"] },
+    { "slot": "recall-right", "scene": "A cyclist asks the way to the river. The sign beside you points to the river on the right.", "ask": "Which way do you tell them?", "options": ["left", "go-straight", "excuse-me-attention", "right"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "hear-right", "scene": "A museum has Hall A through the left door and Hall B through the right. You ask where the show is and hear this.", "ask": "Where is it?", "right": "In Hall B", "options": ["In Hall A", "In this entrance room", "right", "On the floor above"] },
+    { "slot": "use-left", "scene": "Your friend is walking ahead to a fork. On your map, the night market is down the left branch.", "ask": "What do you call out?", "options": ["left", "right", "go-straight", "once-more"] },
+    { "slot": "recall-straight", "scene": "Another tourist is about to turn off, but the tower they want is directly ahead.", "ask": "How do you direct them?", "options": ["right", "left", "bathroom-where", "go-straight"] },
+    { "slot": "hear-left", "scene": "Your map shows a bakery to the left of the gate and a bank to the right. A passer-by answers you with this.", "ask": "What will you find that way?", "right": "The bakery", "options": ["The bank", "left", "A shop straight ahead", "A shop behind you"] },
+    { "slot": "use-right", "scene": "A visitor asks for the lift. You can see it just round the corner on your right-hand side.", "ask": "What do you say?", "options": ["left", "go-straight", "right", "sorry"] },
+    { "slot": "hear-straight", "scene": "You’re driving a hire scooter with a friend behind. At the lights, the friend says this.", "ask": "What does your friend want?", "right": "You to keep heading forward", "options": ["go-straight", "You to turn left", "You to turn right", "You to stop here"] },
+    { "slot": "recall-right", "scene": "You’re guiding a friend who has their eyes on their phone. The doorway is on their right.", "ask": "What do you tell them?", "options": ["left", "go-straight", "thank-you", "right"] },
+    { "slot": "use-straight", "scene": "A family asks whether to turn for the beach. The sign shows it dead ahead.", "ask": "What do you answer?", "options": ["left", "go-straight", "right", "goodbye-staying"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "use-left", "scene": "A taxi is nearing a corner. Your hotel’s map shows the entrance road branching off to the driver’s left.", "ask": "What do you tell the driver?", "options": ["go-straight", "left", "right", "once-more"] },
+    { "slot": "hear-straight", "scene": "A park map shows a pond to the left, a shrine to the right and a pavilion ahead. A gardener says this.", "ask": "What will you reach?", "right": "The pavilion", "options": ["The pond", "The shrine", "go-straight", "The gate behind you"] },
+    { "slot": "recall-right", "scene": "A delivery rider asks you which side the building’s entrance is. It’s on the right.", "ask": "What do you answer?", "options": ["right", "left", "go-straight", "sorry"] },
+    { "slot": "hear-left", "scene": "Two identical corridors lead off the lobby. You show your room key, and a porter says this.", "ask": "Which corridor is yours?", "right": "The left-hand one", "options": ["The right-hand one", "The one straight ahead", "left", "Neither, take the lift"] },
+    { "slot": "recall-straight", "scene": "A runner asks whether the stadium means turning here. You know it doesn’t: it’s further along.", "ask": "What do you tell them?", "options": ["right", "left", "once-more", "go-straight"] },
+    { "slot": "use-right", "scene": "You’re sharing an umbrella. To dodge a puddle, you both need to step to your right.", "ask": "Which way do you say?", "options": ["left", "go-straight", "sorry", "right"] },
+    { "slot": "use-straight", "scene": "Your friend pauses at a side alley. Your map says the temple is still ahead on the main road.", "ask": "What do you say?", "options": ["go-straight", "left", "right", "excuse-me-attention"] },
+    { "slot": "hear-right", "scene": "At a car park exit, the station is to the right and the shops are to the left. The attendant says this.", "ask": "Where will this take you?", "right": "To the station", "options": ["To the shops", "right", "Back into the car park", "To a road straight ahead"] }
+   ]
+  }
+ ]
+}

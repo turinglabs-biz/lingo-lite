@@ -2,6 +2,7 @@
 // on a Speak question. Hidden while Echo is off in Settings. It never changes a Grade or XP; in a session it counts as input for Practice time.
 import { useContext } from 'react'
 import { expressionById } from '../catalog/index.ts'
+import { useQuiet } from '../quiet.ts'
 import { SessionInput } from '../session/sessionInput.ts'
 import { EchoButton, EchoScore } from './EchoButton.tsx'
 import { useEchoStatus } from './EchoProvider.tsx'
@@ -18,7 +19,12 @@ function useMainFlowEcho(expressionId: string) {
  * A full-width mic with the score below it: at first exposure and after an answer (say it back after the Clip), and on
  * a Speak question before answering (say it from memory to check yourself).
  */
-export function EchoBar({ expressionId, hint = 'Say it back to see how close you were' }: { expressionId: string; hint?: string }) {
+export function EchoBar(props: { expressionId: string; hint?: string }) {
+  // Quiet offers no microphone inside a session. The Phrasebook's own mic button stays.
+  return useQuiet() ? null : <Bar {...props} />
+}
+
+function Bar({ expressionId, hint = 'Say it back to see how close you were' }: { expressionId: string; hint?: string }) {
   const { status, echo } = useMainFlowEcho(expressionId)
   // A Heard Expression is never said by the learner, so there is nothing to echo.
   if (status.kind === 'off' || expressionById.get(expressionId)?.heard) return null

@@ -1,0 +1,60 @@
+{
+ "id": "ask-again",
+ "title": "Ask them to repeat",
+ "teach": [
+  { "expressionId": "excuse-me-attention", "why": "Use this to call someone over or stop them with a question. It isn’t an apology." },
+  { "expressionId": "once-more", "why": "Use this when you missed what was said and need to hear it another time." },
+  { "expressionId": "slowly-please", "why": "Use this when the trouble is speed and the words run into each other." }
+ ],
+ "slots": {
+  "use-attention": { "kind": "context", "target": "excuse-me-attention", "options": "korean" },
+  "recall-attention": { "kind": "recall", "target": "excuse-me-attention", "options": "korean" },
+  "hear-attention": { "kind": "listening", "target": "excuse-me-attention", "options": "text" },
+  "recall-once": { "kind": "recall", "target": "once-more", "options": "korean" },
+  "use-once": { "kind": "context", "target": "once-more", "options": "korean" },
+  "hear-slow": { "kind": "listening", "target": "slowly-please", "options": "text" },
+  "recall-slow": { "kind": "recall", "target": "slowly-please", "options": "korean" },
+  "use-slow": { "kind": "context", "target": "slowly-please", "options": "korean" }
+ },
+ "forms": [
+  {
+   "id": "primary",
+   "checks": [
+    { "slot": "use-attention", "scene": "The waiter is busy across the room and you want to order.", "ask": "What do you call out?", "options": ["excuse-me-attention", "thank-you", "once-more", "slowly-please"] },
+    { "slot": "use-once", "scene": "The clerk spoke nice and slowly, but a passing lorry drowned out every word.", "ask": "What do you say?", "options": ["slowly-please", "once-more", "thank-you", "excuse-me-attention"] },
+    { "slot": "hear-slow", "scene": "A traveller at the ticket window says this to the clerk.", "ask": "What does the traveller want?", "right": "Slower speech", "options": ["The words repeated louder", "Someone to come over", "slowly-please", "The price written down"] },
+    { "slot": "recall-attention", "scene": "A market seller has turned away, and you want them to look your way.", "ask": "How do you get their attention?", "options": ["once-more", "slowly-please", "thank-you", "excuse-me-attention"] },
+    { "slot": "recall-slow", "scene": "A guide is about to explain the route, and you can only follow Korean at an easy pace.", "ask": "What do you ask for first?", "options": ["slowly-please", "once-more", "excuse-me-attention", "thank-you"] },
+    { "slot": "hear-attention", "scene": "At a busy snack bar, a customer says this towards the kitchen.", "ask": "What is the customer doing?", "right": "Calling someone over", "options": ["Saying sorry for a mistake", "excuse-me-attention", "Asking to hear a price again", "Asking for slower speech"] },
+    { "slot": "recall-once", "scene": "Your phone buzzed and you missed the platform number a helper told you.", "ask": "How do you ask to hear it again?", "options": ["excuse-me-attention", "slowly-please", "once-more", "thank-you"] },
+    { "slot": "use-slow", "scene": "You can hear the receptionist perfectly, but two tries have both been far too fast to follow.", "ask": "What do you ask?", "options": ["thank-you", "excuse-me-attention", "goodbye-staying", "slowly-please"] }
+   ]
+  },
+  {
+   "id": "retest-1",
+   "checks": [
+    { "slot": "recall-once", "scene": "The bus driver answered calmly, but the engine was so loud you caught nothing.", "ask": "What do you ask for?", "options": ["once-more", "slowly-please", "thank-you", "excuse-me-attention"] },
+    { "slot": "recall-attention", "scene": "You need to ask the way, and the nearest person is walking just ahead of you.", "ask": "How do you stop them?", "options": ["thank-you", "excuse-me-attention", "once-more", "slowly-please"] },
+    { "slot": "use-slow", "scene": "A pharmacist is about to give instructions, and quick Korean always loses you.", "ask": "What do you request before they start?", "options": ["once-more", "excuse-me-attention", "slowly-please", "thank-you"] },
+    { "slot": "hear-attention", "scene": "You’re behind the counter for a photo, and a visitor says this to you.", "ask": "What should you do?", "right": "See what they need", "options": ["Say it all again", "Talk more slowly", "Wave them goodbye", "excuse-me-attention"] },
+    { "slot": "use-once", "scene": "A child shouted just as your host said the door code, which was spoken at an easy pace.", "ask": "What do you say?", "options": ["once-more", "slowly-please", "excuse-me-attention", "goodbye-leaving"] },
+    { "slot": "hear-slow", "scene": "Your friend says this to someone giving directions.", "ask": "What should that person change?", "right": "How fast they talk", "options": ["Which street they chose", "slowly-please", "How loud the radio is", "Where they are standing"] },
+    { "slot": "use-attention", "scene": "Your side dishes have run out and the server is over by the door.", "ask": "What do you say first?", "options": ["goodbye-staying", "thank-you", "excuse-me-attention", "once-more"] },
+    { "slot": "recall-slow", "scene": "The words from the man at the kiosk blur together, though his voice is loud and clear.", "ask": "What do you ask?", "options": ["thank-you", "excuse-me-attention", "hello", "slowly-please"] }
+   ]
+  },
+  {
+   "id": "retest-2",
+   "checks": [
+    { "slot": "use-attention", "scene": "A museum guard is facing the other way, and you have a question.", "ask": "How do you start?", "options": ["slowly-please", "excuse-me-attention", "thank-you", "once-more"] },
+    { "slot": "hear-slow", "scene": "During a cooking class, a student says this to the teacher.", "ask": "What is the student’s difficulty?", "right": "The talk is too fast", "options": ["slowly-please", "The room is too noisy", "Nobody is coming over", "The pan is too hot"] },
+    { "slot": "recall-once", "scene": "An announcement covered the end of a stranger’s slow, careful directions.", "ask": "How do you ask for another go?", "options": ["slowly-please", "excuse-me-attention", "once-more", "thank-you"] },
+    { "slot": "use-slow", "scene": "Your new friend chats so quickly that one word runs into the next.", "ask": "What do you ask them to do?", "options": ["excuse-me-attention", "thank-you", "goodbye-leaving", "slowly-please"] },
+    { "slot": "hear-attention", "scene": "You hear this in a restaurant, aimed at a passing server.", "ask": "What happens next, most likely?", "right": "The server comes to the table", "options": ["excuse-me-attention", "The server talks more slowly", "The server repeats the bill", "The server says goodbye"] },
+    { "slot": "use-once", "scene": "You lost the café Wi-Fi code under the noise of the coffee grinder. The pace was fine.", "ask": "What do you say?", "options": ["excuse-me-attention", "once-more", "slowly-please", "thank-you"] },
+    { "slot": "recall-attention", "scene": "The stallholder is chatting with their back to you, and you’d like to buy something.", "ask": "What do you call?", "options": ["once-more", "thank-you", "excuse-me-attention", "slowly-please"] },
+    { "slot": "recall-slow", "scene": "A taxi driver is about to tell you about the fare, and you need an unhurried pace.", "ask": "What do you say?", "options": ["once-more", "thank-you", "excuse-me-attention", "slowly-please"] }
+   ]
+  }
+ ]
+}

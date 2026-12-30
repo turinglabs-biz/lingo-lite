@@ -36,10 +36,7 @@ export function Topics({
       <ul className="list">
         {/* Only Topics with course Expressions (src/catalog/inventory.ts); a Topic left with none isn't listed. */}
         {topics.filter((t) => learnCatalog.some((e) => e.topic === t.id)).map((t) => {
-          // Ignored Expressions are left out of the Topic's counts, as they are of its Stars.
-          const all = learnCatalog.filter((e) => e.topic === t.id).map((e) => e.id)
-          const ids = all.filter((id) => !progress.ignored.has(id))
-          const ignoredHere = all.length - ids.length
+          const ids = learnCatalog.filter((e) => e.topic === t.id).map((e) => e.id)
           const introduced = ids.filter((id) => progress.introduced.has(id)).length
           const learned = ids.filter((id) => progress.learned.has(id)).length
           const batchSize = topicBatch(progress.practiceCatalog, t.id, progress.introduced, progress.focus).length
@@ -49,7 +46,6 @@ export function Topics({
                 <span>{t.name}</span>
                 <span className="muted small">
                   {introduced}/{ids.length} introduced · {learned} Learned
-                  {ignoredHere > 0 && ` · ${ignoredHere} Ignored`}
                 </span>
                 <span className="meter">
                   <i className="introduced" style={{ width: `${(introduced / Math.max(ids.length, 1)) * 100}%` }} />

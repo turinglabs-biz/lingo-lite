@@ -26,6 +26,7 @@ import { findPhrases, phraseIds } from '../src/catalog/search.ts'
 import { BOARD, boardPhrases, boardRows, boardStepMs, FLAG, flagReel } from '../src/welcome/board.ts'
 import { SEOUL } from '../src/welcome/destinations.ts'
 import { MAX_TRIP_MS, steps } from '../src/welcome/reels.ts'
+import { readAll } from './relaunch-scenarios.mjs'
 
 const OUT = '.cache/ticket-10'
 mkdirSync(OUT, { recursive: true })
@@ -459,7 +460,7 @@ try {
       // Start learning: into the app, which never shows the board.
       await page.getByRole('link', { name: 'Start learning', exact: true }).click()
       await page.waitForURL(base)
-      await button(page, 'Start Here · Say these first').waitFor()
+      await button(page, 'Continue').waitFor()
       results.app = await appChecks(page, context, 'started')
     }
     await context.close()
@@ -675,7 +676,7 @@ try {
     await settled(page)
     await page.screenshot({ path: `${OUT}/landing-390x844-dark.png` })
     await page.getByRole('link', { name: 'Start learning', exact: true }).click()
-    await button(page, 'Start Here · Say these first').waitFor()
+    await button(page, 'Continue').waitFor()
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.primary-action')).backgroundColor), 'rgb(157, 181, 255)', 'dark primary is light cobalt')
     await page.screenshot({ path: `${OUT}/app-home-390x844-dark.png` })
     await context.close()
@@ -693,7 +694,7 @@ try {
     const { context, page, pageRequests } = await open()
     await page.addInitScript(init)
     await page.goto(url)
-    await button(page, 'Start Here · Say these first').waitFor()
+    await button(page, 'Continue').waitFor()
     assert.equal(page.url(), base, `${how}: opens the app`)
     assert.ok(!pageRequests.some(p => p.startsWith('/welcome')), `${how}: never loads the landing`)
     assert.equal(await page.locator('.board, .flap, .reels').count(), 0, `${how}: no board`)
@@ -725,23 +726,24 @@ try {
     out.serviceWorker = 'registered by the app (none on the landing)'
     await page.screenshot({ path: `${OUT}/app-home-390x844.png` })
 
-    const stored = () => page.evaluate(async () => {
-      const db = await new Promise((resolve, reject) => { const r = indexedDB.open('lingo-lite'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
-      const tables = {}
-      for (const name of db.objectStoreNames) tables[name] = await new Promise(resolve => { const r = db.transaction(name).objectStore(name).getAll(); r.onsuccess = () => resolve(r.result) })
-      db.close()
-      return tables
-    })
-    const before = JSON.stringify(await stored())
+    /** Everything in every database on the device, but the clock reading that Home renews each time it opens. */
+    const stored = async () => {
+      const all = await page.evaluate(readAll)
+      delete all['lingo-lite-loop'].stores.state
+      return all
+    }
+    const before = await stored()
     const nothingLearned = async where => {
       const db = await stored()
-      for (const t of ['cards', 'introductions', 'stars', 'focus', 'ignored', 'foundations', 'sessions', 'answers', 'conversationCards', 'conversationRuns'])
-        assert.deepEqual(db[t] ?? [], [], `${where}: ${t} is empty`)
-      assert.equal(JSON.stringify(db), before, `${where}: storage unchanged`)
+      for (const t of ['cards', 'introductions', 'stars', 'focus', 'foundations', 'sessions', 'answers', 'conversationCards', 'conversationRuns'])
+        assert.deepEqual(db['lingo-lite-manual'].stores[t], [], `${where}: ${t} is empty`)
+      for (const t of ['runs', 'responses', 'finishes', 'introductions', 'cards']) assert.deepEqual(db['lingo-lite-loop.ko'].stores[t], [], `${where}: the path's ${t} is empty`)
+      assert.deepEqual(db, before, `${where}: storage unchanged`)
     }
 
     // Korean basics: Start Here's first lesson shows and plays hello and thank you; looking writes nothing.
-    await button(page, 'Start Here · Say these first').click()
+    await button(page, 'Topics').click()
+    await button(page, /^1\. Say these first/).click()
     for (const id of ['hello', 'thank-you']) {
       await button(page, show(id)).click()
       const card = page.locator('.show')
@@ -760,7 +762,7 @@ try {
       assert.ok(quickPhrases.includes(g.id), `${g.id} is pinned`)
       assert.equal(phraseIds(findPhrases(g.query))[0], g.id, `"${g.query}" finds ${g.id} first`)
       await page.getByRole('button', { name: 'Home', exact: true }).click()
-      await button(page, 'Start Here · Say these first').waitFor()
+      await button(page, 'Continue').waitFor()
       const start = Date.now()
       await page.getByRole('button', { name: 'Phrasebook', exact: true }).click()
       await page.locator('.pins .pin', { hasText: new RegExp(`^${english(g.id).replace(/[?.*+()]/g, '\\$&')}$`) }).click()
@@ -785,7 +787,12 @@ try {
     }
     await nothingLearned('gold-path lookup')
     await page.getByRole('button', { name: 'Stats', exact: true }).click()
-    assert.match((await page.getByRole('heading', { name: 'Expressions', exact: true }).locator('xpath=following-sibling::*[1]').textContent()).trim(), /^0 of \d+ introduced · 0 Learned$/)
+    assert.match(await page.locator('.calendar-facts').innerText(), /Current streak\s+0 days/)
+    await noSidewaysScroll(page, 'Stats')
+    await page.getByRole('button', { name: 'Topics', exact: true }).click()
+    await page.locator('li.row.topic').first().waitFor()
+    const counts = (await page.locator('li.row.topic .muted').allTextContents()).map(text => /^0\/(\d+) introduced · 0 Learned$/.exec(text.trim()))
+    assert.ok(counts.length && counts.every(Boolean), 'nothing is introduced or Learned')
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     await noBoard('Settings')
     await noSidewaysScroll(page, 'Settings')
@@ -793,7 +800,7 @@ try {
 
     // A return visit goes straight back into the app.
     await page.goto(base)
-    await button(page, 'Start Here · Say these first').waitFor()
+    await button(page, 'Continue').waitFor()
     assert.equal(page.url(), base, 'returning: the app, not the landing')
     await noBoard('returning')
     out.returning = 'reload of / opens the app'
