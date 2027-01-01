@@ -82,7 +82,8 @@ export default defineConfig({
         // The relaunch must replace an old copy that is still open; the preview waits (R01A).
         ...(cutover && { skipWaiting: true, clientsClaim: true }),
         // Precache everything, including every Clip, so the app works fully offline after the first load.
-        globPatterns: ['**/*.{js,css,html,svg,png,mp3,webmanifest}'],
+        // Of the fonts only the app's own two: the landing's other alphabets are never needed.
+        globPatterns: ['**/*.{js,css,html,svg,png,mp3,webmanifest}', 'assets/{onest-latin-wght,barlow-semi-condensed-latin-600}-normal-*.woff2'],
         // Echo's model and engine are downloaded only when the learner turns Echo on (ADR 0004).
         // A language pack other than Korean is never precached: it downloads on request into its own cache.
         globIgnores: ['models/**', '**/*.wasm', '**/*.onnx', 'packs/**'],

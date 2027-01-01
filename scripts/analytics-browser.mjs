@@ -211,6 +211,7 @@ async function app(target) {
   browser = await chromium.launch()
   const profile = await browser.newContext({ viewport: { width: 390, height: 844 } })
   const asked = []
+  const paused = (page) => page.getByText(/^Paused: \d+ of \d+ answered\.$/)
   const problems = []
   profile.on('request', (r) => { if (new URL(r.url()).pathname.startsWith('/analytics')) asked.push([r.method(), new URL(r.url()).pathname, r.postData()]) })
   profile.on('weberror', (e) => problems.push(e.error().message))
@@ -221,7 +222,7 @@ async function app(target) {
   await page.getByRole('switch', { name: 'Quiet', exact: true }).click()
   await button(page, 'Continue').click()
   await button(page, 'Pause lesson').click()
-  await button(page, 'Resume lesson').waitFor()
+  await paused(page).waitFor()
   assert.deepEqual(asked, [], 'nothing is asked or sent before Settings is opened')
 
   const other = await profile.newPage()
@@ -234,7 +235,8 @@ async function app(target) {
   await arrived('turning it on', 'sharing_enabled')
 
   // Started before opting in, so only its finish counts.
-  await button(page, 'Resume lesson').click()
+  await paused(page).waitFor()
+  await button(page, 'Continue').click()
   await finish(page)
   await arrived('a finish', 'practice_finished/lesson/same_day')
   await page.reload()
@@ -242,7 +244,8 @@ async function app(target) {
   await arrived('a new lesson, and nothing again for the old one', 'practice_started/lesson')
   await page.locator('.session-title').waitFor()
   await page.reload()
-  await button(page, 'Resume lesson').click()
+  await paused(page).waitFor()
+  await button(page, 'Continue').click()
   await arrived('resuming is not a new start')
 
   await share(other).uncheck()
@@ -252,7 +255,7 @@ async function app(target) {
 
   await share(other).check()
   await arrived('turning it on again', 'sharing_enabled')
-  await button(page, 'Done for now').click()
+  await page.getByRole('button', { name: /^Done for (now|today)$/ }).click()
   await button(page, 'Continue').waitFor()
   const before = (await runs(page)).length
   await profile.setOffline(true)

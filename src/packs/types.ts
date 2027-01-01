@@ -69,6 +69,8 @@ export interface PackContent {
   path?: LessonMap[]
   /** Names its path once that is whole. Without one, passing every lesson completes nothing (src/path/awards.ts). */
   edition?: string
+  /** What a finish says in this language, and how it is read or what it means. Without it, “Well done”. */
+  praise?: { text: string; meaning: string }
   /** False: it ships no Clips. Its listening questions are always written and nothing offers to play. */
   sound?: false
 }

@@ -89,6 +89,7 @@ export async function manualSummaries(page) {
   const topic = await toSummary(page)
   await button(page, 'Done').click()
   await page.locator('nav.tabs').getByRole('button', { name: 'Home', exact: true }).click()
+  await button(page, 'Your path').click()
   await button(page, 'Conversations').click()
   await page.locator('.conversation-row').first().click()
   await button(page, 'Play with hints').click()

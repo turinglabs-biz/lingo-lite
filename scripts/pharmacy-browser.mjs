@@ -120,9 +120,13 @@ try {
     await click('Home')
     await button('Continue').waitFor()
     assert.equal(await page.locator('.home-hero h1').textContent(), firstLesson.title)
-    await page.getByText(`Next up: ${firstLesson.title}.`, { exact: true }).waitFor()
-    assert.equal(await page.getByText(/reviews? (is|are) due/).count(), 0, 'no review is due')
+    await page.getByText(`Learn ${firstLesson.teach.length} new phrases and use them.`, { exact: true }).waitFor()
+    // Reviews and Conversations are on Your path, one tap from Home.
+    await click('Your path')
     await button('Conversations').waitFor()
+    assert.equal(await page.getByText(/reviews? (is|are) due/).count(), 0, 'no review is due')
+    await click('Back to Home')
+    await button('Continue').waitFor()
     await noBoard()
   }
   const hitsOnScreen = () => page.locator('.row-main[aria-label^="Show "]').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
@@ -464,6 +468,8 @@ try {
   const sorted = db => Object.fromEntries(Object.entries(db).map(([k, v]) => [k, [...v].sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)]))
   const before = sorted(await backStored())
   await back.reload()
+  const toRoute = () => back.getByRole('button', { name: 'Your path', exact: true }).click()
+  await toRoute()
   await back.getByText('1 review is due.', { exact: true }).waitFor() // only the ordinary card is due
   await back.getByRole('button', { name: 'Review due phrases', exact: true }).waitFor()
   await back.getByRole('button', { name: 'Conversations', exact: true }).waitFor()
@@ -475,6 +481,7 @@ try {
   for (const text of await back.locator('li.row.topic').allTextContents()) assert.match(text, /· 0 Learned/)
   await back.getByRole('button', { name: 'Home', exact: true }).click()
   // Conversations: the due original script is neither listed nor counted.
+  await toRoute()
   await back.getByRole('button', { name: 'Conversations', exact: true }).click()
   await back.locator('.conversations-page').getByText('Ask for help at a pharmacy', { exact: true }).waitFor()
   assert.equal(await back.locator('.conversations-page').getByText(original.title, { exact: true }).count(), 0)
@@ -489,6 +496,7 @@ try {
   assert.deepEqual(sorted(await backStored()), before, 'withheld Progress is kept untouched in storage')
   for (const [name, rows] of Object.entries({ ...seeded, loopCards: seeded.cards })) assert.equal(before[name].length, rows.length, name)
   // The review session is the ordinary card alone, and offers no withheld line as a Korean option.
+  await toRoute()
   await back.getByRole('button', { name: 'Review due phrases', exact: true }).click()
   // Position counts from 0: one question in all.
   await back.locator('.session-progress[aria-label="0 of 1"]').waitFor({ state: 'attached' })

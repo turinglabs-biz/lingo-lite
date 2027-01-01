@@ -12,10 +12,13 @@ import { setQuiet, useQuiet } from '../quiet.ts'
 import { referenceOpen } from '../reference.ts'
 import { SessionFrame } from '../session/parts.tsx'
 import { DiscardButton } from './Discard.tsx'
+import { chime, wake } from './game/chime.ts'
+import { Flap } from './game/Flap.tsx'
+import './game/game.css'
 import { cues, drawn, expression, firstLesson, isListening, lessonMap, optionLabel, whyOf, type LessonMap } from './lesson.ts'
 import { isScored, RATINGS, stepsOf, type Challenge, type Marks, type Response } from './plan.ts'
 import { ResultScreen, type Result } from './ResultScreen.tsx'
-import { answer, claimResult, clearedIn, creditFinishes, finishRun, isGone, mark, next, openAttempt, outlook, passedElsewhere, type Attempt } from './store.ts'
+import { answer, claimResult, clearedIn, creditFinishes, dayReward, finishRun, isGone, mark, next, openAttempt, outlook, passedElsewhere, type Attempt } from './store.ts'
 
 // One attempt, from what is saved about it: due reviews, the new Expressions, the scored checks, then the result. A set
 // of reviews (R07) is the same with reviews only. Every step is saved before the next one shows, so the attempt can be
@@ -116,23 +119,26 @@ export function LessonScreen({ attempt: opened, onDone, onNext, onRecall, onGone
   }
   const seeResults = async () => {
     stopClip()
+    wake()
     // The date is captured once: a retry after midnight still credits the day the lesson was finished.
     finishedAt.current ??= new Date()
     const finish = await finishRun(runId, finishedAt.current)
     await creditFinishes()
-    const [passedBefore, cleared, view] = await Promise.all([passedElsewhere(finish), clearedIn(runId), outlook()])
+    const [passedBefore, cleared, view, reward] = await Promise.all([passedElsewhere(finish), clearedIn(runId), outlook(), dayReward(finish.date)])
     // Last, so a read that fails before it can't use up the celebration.
     const claimed = await claimResult(finish)
-    setResult({ finish, passedBefore, cleared, view, ...claimed })
+    setResult({ finish, passedBefore, cleared, view, ...(reward ? { reward } : {}), ...claimed })
   }
   const forward: Forward = at === steps.length - 1 ? { label: 'See results', go: seeResults } : { label: 'Next', go: goOn }
 
   const answered = steps.slice(0, at).filter((s) => 'challenge' in s).length
   const title = 'teach' in step ? `New phrase ${teach.indexOf(step.teach) + 1} of ${teach.length}` : `${answered + 1} of ${challenges.length}`
   const challenge = 'challenge' in step ? challenges[step.challenge] : undefined
+  // The bar moves as an answer is saved, so the last one fills it.
+  const position = answered + ('challenge' in step && responses.has(step.challenge) ? 1 : 0)
 
   return (
-    <SessionFrame title={title} position={answered} total={challenges.length} onQuit={onDone} quitLabel={kind ? 'Pause review' : 'Pause lesson'} below={<LanguageSlot />}>
+    <SessionFrame title={title} position={position} total={challenges.length} onQuit={onDone} quitLabel={kind ? 'Pause review' : 'Pause lesson'} below={<LanguageSlot />}>
       {attempt.finish ? (
         <Notice key="finished" title={kind ? 'This review is finished' : 'This lesson is finished'} onGone={onGone} forward={{ label: 'See results', go: seeResults }} />
       ) : content === 'blocked' ? (
@@ -290,7 +296,12 @@ function Question({ runId, index, challenge: c, map, standalone, saved, response
     stopClip()
     // Fixed now, so a retry saves the same answer. The saved one wins if another tab answered first.
     const how = { assisted: !!marks.assisted, mode }
-    void saver.save(async () => onAnswered(await answer(runId, index, choice, how)))
+    wake()
+    void saver.save(async () => {
+      const saved = await answer(runId, index, choice, how)
+      onAnswered(saved)
+      if (saved.correct) chime('right')
+    })
   }
 
   return (
@@ -395,8 +406,12 @@ const Answer = ({ target }: { target: string }) => (
 function Feedback({ challenge: c, why, response }: { challenge: Challenge; why: string; response: Response }) {
   const heading = useFocusOnMount<HTMLHeadingElement>()
   return (
-    <div className="path-feedback">
-      <h3 tabIndex={-1} ref={heading}>{c.selfRated ? (response.correct ? 'You recalled it' : 'You needed help') : response.correct ? 'Correct' : 'Not quite'}</h3>
+    <div className={`path-feedback ${response.correct ? 'is-right' : 'is-missed'}`}>
+      <div className="verdict">
+        <Flap mood={response.correct ? 'happy' : 'oops'} />
+        {response.correct && <span className="sparks" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} className="paper" />)}</span>}
+        <h3 tabIndex={-1} ref={heading}>{c.selfRated ? (response.correct ? 'You recalled it' : 'You needed help') : response.correct ? 'Correct' : 'Not quite'}</h3>
+      </div>
       {isScored(c) && response.assisted && <p>You opened Help or other phrases, so this one doesn’t count toward your score.</p>}
       {c.cue && <p>What they said means “{expression(c.cue).english}”</p>}
       {why && <p>{why}</p>}

@@ -228,8 +228,8 @@ async function browser(engine, site, options = {}) {
     await page.locator('.home-hero h1').or(start).first().waitFor()
     if (await start.count()) await start.first().click()
     await page.locator('.home-hero h1').waitFor()
-    // The title comes before the saved data. The path is listed only once that is read, so its database exists.
-    await page.locator('.path-list').waitFor()
+    // The title comes before the saved data. The streak is there only once that is read, so its database exists.
+    await page.locator('.path-streak').waitFor()
     return page
   }
   /** Everything stored. With the server gone, it is read from a page of the app that is already open. */
@@ -279,18 +279,46 @@ const hangul = (id) => expression(id).hangul
 /** Waits until this phrase's Korean is written in the lesson. */
 const reads = (page, id) => page.waitForFunction((korean) => document.querySelector('.session')?.innerText.replace(/\s+/g, ' ').includes(korean), hangul(id))
 const HELPED = 'this one won’t count toward your score'
+/** Home always offers Continue. Only this line says that it goes on with a saved attempt. */
+const isPaused = (page) => page.getByText(/^Paused: \d+ of \d+ answered\.$/).waitFor()
 const pause = async (page) => {
   await button(page, 'Pause lesson').click()
-  await button(page, 'Resume lesson').waitFor()
+  await isPaused(page)
 }
 const resume = async (page) => {
-  await button(page, 'Resume lesson').click()
+  await isPaused(page)
+  await button(page, 'Continue').click()
   await page.locator('.session').waitFor()
 }
+/** The lessons, reviews, Conversations and a paused attempt's end are on Your path, one tap from Home. */
+async function toRoute(page) {
+  const route = page.locator('.path-route')
+  await button(page, 'Your path').or(route).first().waitFor()
+  if (!(await route.count())) await button(page, 'Your path').click()
+  await route.waitFor()
+}
+async function toHome(page) {
+  await button(page, 'Back to Home').click()
+  await page.locator('.path-home .path-streak').waitFor()
+}
+/** Waits for something Your path says, and goes back to Home. */
+async function onRoute(page, text) {
+  await toRoute(page)
+  await page.getByText(text).waitFor()
+  await toHome(page)
+}
 const discard = async (page) => {
+  const inLesson = await page.locator('.session').count()
+  if (!inLesson) await toRoute(page)
   await button(page, 'Discard attempt').click()
   await button(page, 'Yes, discard').click()
+  if (!inLesson) {
+    await button(page, 'Discard attempt').waitFor({ state: 'detached' })
+    await toHome(page)
+  }
 }
+/** Leaves a result. After the finish that won the day it says "today". */
+const leave = (page) => page.getByRole('button', { name: /^Done for (now|today)$/ }).click()
 const HELD = named('lingo-lite.reference.')
 /** Waits until no tab says it shows phrases. A killed one takes 3 seconds (STALE_MS in src/reference.ts). */
 const noPhrases = (page) => page.waitForFunction((held) => Object.keys(localStorage).every((k) => !k.startsWith(held) || Date.now() - Number(localStorage.getItem(k)) > 3000), HELD)
@@ -434,7 +462,20 @@ async function lesson(page, plan, how = () => ({}), from = 0) {
 }
 
 const seeResults = (page) => button(page, 'See results').click()
-const heading = (page, name) => page.getByRole('heading', { level: 1, name, exact: true }).waitFor()
+/** The day's first finish has the day as its main heading, and how the lesson went under it. */
+const heading = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor()
+/** Flap's place on the finish, frame by frame, until the sequence has ended. It reads the screen, not the styles. */
+const friendMoves = (page) => page.evaluate(() => new Promise((resolve) => {
+  const seen = new Set()
+  const until = performance.now() + 4000
+  const look = () => {
+    const box = document.querySelector('.reward-friend .flap-body').getBoundingClientRect()
+    seen.add(Math.round(box.top))
+    if (document.querySelector('.playing') && performance.now() < until) requestAnimationFrame(look)
+    else resolve({ places: seen.size, travel: Math.max(...seen) - Math.min(...seen), ended: !document.querySelector('.playing'), moving: document.getAnimations().length })
+  }
+  look()
+}))
 const wrongAt = (...indexes) => (_, i) => ({ silent: true, wrong: indexes.includes(i) })
 const appOf = (dump) => JSON.stringify(dump[APP])
 
@@ -477,12 +518,13 @@ async function getPack(page, name) {
   await picker.waitFor({ state: 'detached' })
 }
 /** Switches, and waits for the other Home and what it offers. */
-async function switchTo(page, name, offers = 'Continue') {
+async function switchTo(page, name) {
   await button(await openPicker(page), `Switch to ${name}`).click()
   await languageIs(page, name)
-  await button(page, offers).waitFor()
+  await button(page, 'Continue').waitFor()
 }
 async function beginPack(w, page, pack, start = 'Continue') {
+  if (/phrases$/.test(start) && !(await page.locator('.session').count())) await toRoute(page)
   await button(page, start).click()
   return openRun(w, page, pack)
 }
@@ -564,10 +606,14 @@ const passed = (date, lessons = PATH) => lessons.map((l) => finishOn(date, { run
 const lessonRow = (page, map) => page.locator('.path-list li').filter({ has: page.locator('strong', { hasText: new RegExp(`^${map.title}$`) }) })
 /** Home after passing one Korean lesson: it says so, and the next one is the one thing to do. */
 async function movedOn(page, map = firstLesson) {
-  await lessonRow(page, map).getByText('Passed', { exact: true }).waitFor()
-  await page.getByText(`Next up: ${PATH[PATH.indexOf(map) + 1].title}.`, { exact: true }).waitFor()
+  await offers(page, PATH[PATH.indexOf(map) + 1].title)
   assert.equal(await button(page, 'Continue').count(), 1)
+  await toRoute(page)
+  await lessonRow(page, map).getByText('Passed', { exact: true }).waitFor()
+  await toHome(page)
 }
+/** What Home's Continue opens. */
+const offers = (page, title) => page.locator('.path-home h1').getByText(title, { exact: true }).waitFor()
 
 /** A Korean Home whose path is passed, with these cards. The passes were yesterday, so today isn't credited yet. */
 async function reviewing(engine, cards, site = app) {
@@ -576,7 +622,7 @@ async function reviewing(engine, cards, site = app) {
   await w.put(page, LOOP, 'cards', cards)
   await w.put(page, LOOP, 'finishes', passed(dateOf(Date.now() - DAY)))
   await page.reload()
-  await page.getByText('Lesson passed: 8 of 8 correct.').waitFor()
+  await onRoute(page, 'Lesson passed: 8 of 8 correct.')
   await page.getByText('Today’s goal: one full lesson').waitFor()
   return { w, page }
 }
@@ -589,7 +635,7 @@ async function lastLesson(w, page, pack, now = Date.now()) {
   const map = { lab: labContent, mock: mockContent }[pack].path
   await w.put(page, loopOf(pack), 'finishes', map.slice(0, -1).map((l) => finishOn(dateOf(now - DAY), { runId: `seed-${l.id}`, pack, lessonId: l.id })))
   await page.reload()
-  await page.getByText(`Next up: ${map.at(-1).title}.`, { exact: true }).waitFor()
+  await offers(page, map.at(-1).title)
   return beginPack(w, page, pack)
 }
 /** The achievements listed in Stats, oldest first. */
@@ -685,11 +731,13 @@ async function slices(engine, ids) {
       await page.getByText(`${scored.length} of ${scored.length} correct`, { exact: true }).waitFor()
       const finish = (await w.dump(page))[LOOP].stores.finishes.find((f) => f.runId === run.id)
       assert.deepEqual([finish.lessonId, finish.passed, finish.total], [id, true, scored.length])
-      await button(page, 'Done for now').click()
-      await lessonRow(page, map).getByText('Passed', { exact: true }).waitFor()
+      await leave(page)
       const after = PATH[PATH.indexOf(map) + 1]
+      if (!after) assert.equal(await page.locator('.home-hero h1').innerText() === map.title, false, 'no lesson is next')
+      await toRoute(page)
+      await lessonRow(page, map).getByText('Passed', { exact: true }).waitFor()
       if (after) await lessonRow(page, after).getByText('Next', { exact: true }).waitFor()
-      else assert.equal(await button(page, 'Continue').count(), 0)
+      await toHome(page)
     }
   } finally { await w.close() }
   return w.problems
@@ -844,6 +892,7 @@ async function everyScreen(w) {
   await noIgnore('Start Here')
 
   await tab('Home')
+  await toRoute(page)
   await button(page, 'Conversations').click()
   await page.locator('.conversation-row').first().click()
   await button(page, 'Play with hints').click()
@@ -899,20 +948,31 @@ const scenarios = {
       assert.equal(await page.evaluate(() => window.ended), 2, 'both recordings really reached their end')
       await seeResults(page)
       await heading(page, 'Lesson passed')
-      await focusOn(page, 'Lesson passed', 'the result takes focus')
+      await focusOn(page, 'Daily goal complete', 'the result takes focus')
       const text = flat(await page.locator('.session').innerText())
-      assert.ok(text.includes('7 of 8 correct') && text.includes('Your first practice day') && !text.includes('unlocks at'), text)
+      assert.ok(text.includes('7 of 8 correct') && text.includes('First practice day.') && !text.includes('unlocks at'), text)
       assert.equal(await page.locator('.path-credit.celebrate').count(), 1)
       // Hello was only recognised, so it is due and is the one thing left to do.
-      assert.deepEqual(await page.locator('.session button').allInnerTexts(), ['Next lesson', 'Review due phrases', 'Done for now'])
+      assert.deepEqual(await page.locator('.session button').allInnerTexts(), ['Done for today', 'Next lesson', 'Review due phrases'])
       assert.ok(text.includes('1 review still due.') && text.includes(`Next up: ${PATH[1].title}.`), text)
-      await button(page, 'Done for now').click()
+      await leave(page)
       await page.getByText('Daily goal complete').waitFor()
       await page.getByText('Streak: 1 day · Freezes: 0 of 5').waitFor()
       await page.reload()
       await movedOn(page)
+      const counted = await w.dump()
+      for (let i = 0; i < 2; i++) {
+        await button(page, 'See today’s finish again').click()
+        await heading(page, 'Daily goal complete')
+        const again = flat(await page.locator('.reward').innerText())
+        for (const part of ['day streak', '1 of 7 days to a freeze', 'First practice day.', 'Lesson passed', '7 of 8 correct']) assert.ok(again.includes(part), `${part} in ${again}`)
+        await button(page, 'Back to Home').click()
+      }
 
       const after = await w.dump()
+      // Opening Home notes the time each time, to notice a clock that moves back. Nothing else may differ.
+      const but = (dump) => ({ ...dump, [SHARED]: { stores: { ...dump[SHARED].stores, state: dump[SHARED].stores.state.map((s) => ({ ...s, last: { ...s.last, at: 0 } })) } } })
+      assert.deepEqual(but(after), but(counted), 'seeing the finish again counts and claims nothing')
       assert.equal(appOf(after), appOf(before), 'a lesson leaves the other screens’ Progress alone')
       onlyOwn(after)
       const { responses, finishes, cards, introductions } = after[LOOP].stores
@@ -946,12 +1006,12 @@ const scenarios = {
       await seeResults(page)
       await heading(page, 'Lesson complete')
       const text = flat(await page.locator('.session').innerText())
-      for (const part of ['6 of 8 correct', 'Next lesson unlocks at 80%. 7 of 8 needed to pass this lesson.', 'Your first practice day']) assert.ok(text.includes(part), `${part} in ${text}`)
-      assert.deepEqual(await page.locator('.session button').allInnerTexts(), ['Review and retry', 'Review due phrases', 'Done for now'])
-      await button(page, 'Done for now').click()
-      await page.getByText('Lesson complete: 6 of 8 correct. Next lesson unlocks at 80%.').waitFor()
-      assert.equal(await button(page, 'Continue').count(), 0)
-      await button(page, 'Retry lesson').waitFor()
+      for (const part of ['6 of 8 correct', 'Next lesson unlocks at 80%. 7 of 8 needed to pass this lesson.', 'First practice day.']) assert.ok(text.includes(part), `${part} in ${text}`)
+      assert.deepEqual(await page.locator('.session button').allInnerTexts(), ['Done for today', 'Review and retry', 'Review due phrases'])
+      await leave(page)
+      await page.getByText('6 of 8 last time. Get 7 to open the next lesson.').waitFor()
+      assert.equal(await page.locator('.path-home .primary-action').count(), 1, 'one main action')
+      await onRoute(page, 'Lesson complete: 6 of 8 correct. Next lesson unlocks at 80%.')
       const { [LOOP]: loop, [SHARED]: shared } = await w.dump()
       assert.deepEqual(loop.stores.responses.filter((r) => r.mode === 'silent').map((r) => r.index), [2, 3])
       assert.equal(loop.stores.finishes[0].passed, false)
@@ -992,9 +1052,10 @@ const scenarios = {
       await respond(page, plan.challenges[0], { silent: true })
       await feedback(page).waitFor()
       await pause(page)
-      assert.equal(await button(page, 'Retry lesson').count(), 0, 'only the open attempt can go on')
+      assert.equal(await page.getByText(/last time/).count(), 0, 'only the open attempt can go on')
       await discard(page)
-      await button(page, 'Retry lesson').click()
+      await page.getByText('5 of 8 last time. Get 7 to open the next lesson.').waitFor()
+      await button(page, 'Continue').click()
       plan = await startRetry()
       forms.push(plan.formId)
       assert.deepEqual(forms, ['primary', 'retest-1', 'retest-2', 'primary', 'retest-1', 'retest-2'])
@@ -1003,9 +1064,9 @@ const scenarios = {
       await heading(page, 'Lesson passed')
       assert.deepEqual(await page.locator('.session button').allInnerTexts(), ['Next lesson', 'Review due phrases', 'Done for now'])
       await page.getByText('8 of 8 correct', { exact: true }).waitFor()
-      await button(page, 'Done for now').click()
+      await leave(page)
       await movedOn(page)
-      assert.equal(await button(page, 'Retry lesson').count(), 0)
+      assert.equal(await page.getByText(/last time/).count(), 0)
       const { [LOOP]: loop, [SHARED]: shared } = await w.dump()
       assert.equal(loop.stores.finishes.length, 5)
       assert.deepEqual(loop.stores.finishes.find((f) => f.runId === firstFinish.runId), firstFinish, 'an earlier score never changes')
@@ -1021,7 +1082,8 @@ const scenarios = {
       const page = await w.enter()
       await lesson(page, await begin(w, page), wrongAt())
       await seeResults(page)
-      await button(page, 'Done for now').click()
+      await leave(page)
+      await toRoute(page)
       await button(page, 'Revisit').click()
       await page.locator('#question').waitFor()
       const { plan } = await latestRun(w)
@@ -1032,10 +1094,11 @@ const scenarios = {
       await page.getByText('Your earlier pass still counts.').waitFor()
       await page.getByText('5 of 8 correct', { exact: true }).waitFor()
       assert.deepEqual(await page.locator('.session button').allInnerTexts(), ['Next lesson', 'Review due phrases', 'Done for now'])
-      await button(page, 'Done for now').click()
+      await leave(page)
       await movedOn(page)
+      assert.equal(await page.getByText(/last time/).count(), 0)
+      await toRoute(page)
       await button(page, 'Revisit').waitFor()
-      assert.equal(await button(page, 'Retry lesson').count(), 0)
       const { [LOOP]: loop, [SHARED]: shared } = await w.dump()
       assert.deepEqual(loop.stores.finishes.map((f) => f.passed).sort(), [false, true])
       assert.equal(shared.stores.days.length, 1)
@@ -1072,6 +1135,7 @@ const scenarios = {
       await refuse(a, SHARED, 'counted')
       await seeResults(a)
       await button(a, 'Retry save').waitFor()
+      await toRoute(b)
       await button(b, 'Revisit').click()
       await b.locator('#question').waitFor()
       await lesson(b, (await latestRun(w)).plan, wrongAt())
@@ -1082,6 +1146,9 @@ const scenarios = {
       for (const page of [a, b]) await heading(page, 'Lesson passed')
       const celebrations = (await Promise.all([a, b].map((p) => p.locator('.path-credit.celebrate').count()))).sort()
       assert.deepEqual(celebrations, [0, 1])
+      // Whichever tab claims the day, its first achievement is celebrated there.
+      const medals = (await Promise.all([a, b].map((p) => p.locator('.path-credit.celebrate .medals', { hasText: 'First practice day' }).count()))).sort()
+      assert.deepEqual(medals, [0, 1])
       const { [LOOP]: loop, [SHARED]: shared } = await w.dump()
       assert.deepEqual([loop.stores.runs.length, loop.stores.finishes.length], [2, 2])
       assert.deepEqual([shared.stores.days.length, shared.stores.counted.length], [1, 2])
@@ -1163,7 +1230,7 @@ const scenarios = {
       await w.kill()
       const again = await w.enter()
       await again.getByText('Daily goal complete').waitFor()
-      await again.getByText('Lesson complete: 6 of 8 correct.').waitFor()
+      await again.getByText('6 of 8 last time.').waitFor()
       await again.reload()
       await again.getByText('Daily goal complete').waitFor()
       const after = await w.dump()
@@ -1225,8 +1292,9 @@ const scenarios = {
       await refuse(page, null)
       await button(page, 'Retry save').click()
       await heading(page, 'Lesson passed')
-      await page.getByText('Your first practice day for 2027-01-04').waitFor()
-      await button(page, 'Done for now').click()
+      await heading(page, 'Daily goal complete for 2027-01-04')
+      await page.getByText('First practice day.').waitFor()
+      await leave(page)
       await page.getByText('Today’s goal: one full lesson').waitFor()
       const { [LOOP]: loop, [SHARED]: shared } = await w.dump()
       const [f] = loop.stores.finishes
@@ -1350,19 +1418,23 @@ const scenarios = {
       await begin(w, page)
       await pause(page)
       await page.getByText('Paused: 0 of 8 answered.').waitFor()
+      assert.equal(await page.locator('.path-list').count(), 0, 'the path is not on Home')
+      await toRoute(page)
+      await focusOn(page, 'Your path', 'the path takes focus')
       await page.locator('.path-list').getByText('In progress', { exact: true }).waitFor()
-      assert.equal(await button(page, 'Continue').count(), 0)
       await button(page, 'Discard attempt').click()
       const dialog = page.getByRole('dialog', { name: 'Discard this attempt?' })
       await dialog.waitFor()
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'detached' })
+      // The Home tab leads back as well as the button does.
+      await openTab(page, 'Home')
       await resume(page)
       await page.getByRole('heading', { name: 'Hello', exact: true }).waitFor()
       await pause(page)
       await discard(page)
       await button(page, 'Continue').waitFor()
-      assert.equal(await button(page, 'Resume lesson').count(), 0)
+      assert.equal(await page.getByText(/^Paused:/).count(), 0)
       await page.getByText('Today’s goal: one full lesson').waitFor()
       const { [LOOP]: loop, [SHARED]: shared } = await w.dump()
       assert.deepEqual([loop.stores.finishes.length, shared.stores.days.length], [0, 0])
@@ -1380,6 +1452,7 @@ const scenarios = {
       if (RELAUNCH) assert.equal(await button(page, 'Reset').count(), 1, 'Settings offers Reset Progress')
       else assert.equal(await page.getByText('Reset Progress').count(), 0)
       await tab('Home')
+      await toRoute(page)
       await button(page, 'Conversations').click()
       await page.getByRole('heading', { name: 'Essentials', exact: true }).waitFor()
     } finally { await w.close() }
@@ -1448,8 +1521,11 @@ const scenarios = {
       await quietSwitch(page).waitFor()
       await layouts('lesson')
       await press('Pause lesson', true)
-      await button(page, 'Resume lesson').waitFor()
+      await isPaused(page)
       await layouts('Home')
+      await press('Your path')
+      await focusOn(page, 'Your path', 'the path is read out')
+      await layouts('Your path')
       await press('Discard attempt')
       await press('Keep it')
       await page.getByRole('dialog').waitFor({ state: 'detached' })
@@ -1457,7 +1533,9 @@ const scenarios = {
       await quietIs(page, true)
       await press('Quiet')
       await quietIs(page, false)
-      await press('Resume lesson', true)
+      await press('Back to Home', true)
+      await focusOn(page, await button(page, 'Your path').textContent(), 'focus returns to where the path was opened')
+      await press('Continue', true)
       for (const { expressionId } of firstLesson.teach) {
         await page.getByRole('heading', { name: expression(expressionId).english, exact: true }).waitFor()
         await fits(expressionId)
@@ -1480,8 +1558,8 @@ const scenarios = {
       }
       await heading(page, 'Lesson passed')
       await fits('result')
-      assert.equal(await page.locator('.path-credit.celebrate').evaluate((el) => getComputedStyle(el).animationName), 'none')
-      await press('Done for now')
+      assert.equal(await page.evaluate(() => document.getAnimations().length), 0, 'nothing moves')
+      await press('Done for today')
       await page.getByText('Daily goal complete').waitFor()
     } finally { await w.close() }
     return w.problems
@@ -1624,7 +1702,7 @@ const scenarios = {
       page = await w.enter()
       await movedOn(page)
       await page.getByText('Daily goal complete').waitFor()
-      assert.equal(await button(page, 'Resume lesson').count(), 0)
+      assert.equal(await page.getByText(/^Paused:/).count(), 0)
 
       const { [LOOP]: loop, [SHARED]: shared } = await w.dump(page)
       const { runs, responses, finishes, cards, introductions } = loop.stores
@@ -1658,7 +1736,7 @@ const scenarios = {
       await w.kill()
       page = await w.enter()
       await page.getByText('Paused: 2 of 8 answered.').waitFor()
-      assert.equal(await button(page, 'Retry lesson').count(), 0)
+      assert.equal(await page.getByText(/last time/).count(), 0)
       await resume(page)
       const after = await latestRun(w)
       assert.deepEqual([after.id, after.plan], [id, plan])
@@ -1840,12 +1918,12 @@ const scenarios = {
       await seeResults(a)
       await button(a, 'Review and retry').click()
       await heading(a, 'Review before you retry')
-      await button(b, 'Retry lesson').click()
+      await button(b, 'Continue').click()
       await heading(b, 'Review before you retry')
       await button(a, 'Start new questions').click()
       await a.getByText(HELPED).waitFor()
       const { plan: { challenges: [q0, q1] } } = await latestRun(w)
-      await button(b, 'Done for now').click()
+      await leave(b)
       await noPhrases(a)
       await respond(a, q0, { silent: true })
       await settled(a, q0)
@@ -2039,7 +2117,7 @@ const scenarios = {
       await button(page, 'Try again').click()
       await unavailable()
       await button(page, 'Pause for now').click()
-      await button(page, 'Resume lesson').waitFor()
+      await isPaused(page)
       await w.put(page, LOOP, 'runs', [before])
       await resume(page)
       await respond(page, plan.challenges[3])
@@ -2177,6 +2255,7 @@ const scenarios = {
       assert.equal(await plays(page), 1, 'Start Here played only what was pressed')
 
       await openTab(page, 'Home')
+      await toRoute(page)
       await button(page, 'Conversations').click()
       await page.locator('.conversation-row').first().click()
       await button(page, 'Play with hints').click()
@@ -2250,9 +2329,10 @@ const scenarios = {
       const { responses, cards } = (await w.dump(page))[loopOf('lab')].stores
       assert.deepEqual([...new Set(responses.filter((r) => run.plan.challenges[r.index].kind === 'listening').map((r) => r.mode))], ['silent'])
       assert.ok(cards.every((c) => c.direction !== 'listen' || c.reps === 0), 'reading leaves every Listen as it was')
-      await button(page, 'Done for now').click()
+      await leave(page)
 
-      await switchTo(page, 'Korean', 'Resume lesson')
+      await switchTo(page, 'Korean')
+      await isPaused(page)
       await quietIs(page, true)
       assert.deepEqual((await w.dump(page))[LOOP], korean, 'the paused lesson is untouched')
       await resume(page)
@@ -2317,8 +2397,9 @@ const scenarios = {
       // Passing opens the next lesson of this language only.
       await button(page, 'Next lesson').click()
       assert.equal((await latestRun(w, page, loopOf('mock'))).plan.lessonId, 'mock-greeting')
-      await button(other, 'Done for now').click()
-      await switchTo(other, LAB, 'Resume lesson')
+      await leave(other)
+      await switchTo(other, LAB)
+      await isPaused(other)
       await resume(other)
       await other.locator('.session').getByText('LAB·THANKS').first().waitFor()
       for (const [pack, ids] of [['ko', ['hello', 'help-me-please', 'thank-you']], ['lab', ['hello']], ['mock', ['card-ok', 'how-much']]]) {
@@ -2448,6 +2529,7 @@ const scenarios = {
     const { w } = started
     let { page } = started
     try {
+      await toRoute(page)
       await page.getByText('32 reviews are due.').waitFor()
       await page.getByText('A full lesson: 10 phrases.').waitFor()
       await languageIs(page, 'Korean')
@@ -2463,7 +2545,7 @@ const scenarios = {
       await button(page, 'I recalled it').waitFor()
       await w.shot(page, 'self-rating')
       await page.reload()
-      await button(page, 'Resume review').click()
+      await resume(page)
       await button(page, 'I needed help').waitFor()
       assert.equal((await w.dump(page))[LOOP].stores.responses.length, 0)
       await button(page, 'I recalled it').click()
@@ -2473,7 +2555,7 @@ const scenarios = {
       await w.kill()
       page = await w.enter()
       await page.getByText('Paused: 5 of 10 answered.').waitFor()
-      await button(page, 'Resume review').click()
+      await resume(page)
       await button(page, 'Next').click()
       await walk(page, run.plan, how, { from: 5 })
       await seeResults(page)
@@ -2490,8 +2572,8 @@ const scenarios = {
       const reps = Object.fromEntries(saved[LOOP].stores.cards.map((c) => [c.key, c.reps]))
       assert.deepEqual([reps[`${ids[0]}:speak`], reps[`${ids[1]}:listen`], reps[`${ids[2]}:see`], reps[`${ids[1]}:speak`]], [4, 4, 4, 3], 'each grades its own Direction only')
       assert.equal(saved[LOOP].stores.cards.filter((c) => c.due <= Date.now()).length, 22, 'the count shown is the saved queue')
-      await button(page, 'Done for now').click()
-      await page.getByText('22 reviews are due.').waitFor()
+      await leave(page)
+      await onRoute(page, '22 reviews are due.')
       assert.equal(datesOf(saved)[finish.date], 'practised')
     } finally { await w.close() }
     return w.problems
@@ -2505,6 +2587,7 @@ const scenarios = {
       ...APART.slice(3, 12).flatMap((id) => known(id, now + 20 * DAY)),
     ])
     try {
+      await toRoute(page)
       await page.getByText('A full lesson: 3 due and 3 for extra practice.').waitFor()
       const { plan } = await beginPack(w, page, 'ko', 'Review due phrases')
       assert.deepEqual(plan.challenges.map((c) => !!c.extra), [false, false, false, true, true, true])
@@ -2524,6 +2607,7 @@ const scenarios = {
   async recallShort(engine) {
     const { w, page } = await reviewing(engine, APART.slice(0, 2).flatMap((id, i) => known(id, Date.now() - (9 - i) * HOUR)))
     try {
+      await toRoute(page)
       await page.getByText('A short review: 2 phrases. Too short for the daily goal.').waitFor()
       const { id, plan } = await beginPack(w, page, 'ko', 'Review due phrases')
       assert.deepEqual([plan.kind, plan.challenges.length], ['short', 2])
@@ -2531,7 +2615,7 @@ const scenarios = {
       await seeResults(page)
       await page.getByText('A short review doesn’t complete the daily goal.').waitFor()
       assert.equal(await page.locator('.path-credit').count(), 0)
-      await button(page, 'Done for now').click()
+      await leave(page)
       await page.getByText('Today’s goal: one full lesson').waitFor()
       const dump = await w.dump(page)
       const finish = dump[LOOP].stores.finishes.find((f) => f.runId === id)
@@ -2545,6 +2629,7 @@ const scenarios = {
   async recallCaughtUp(engine) {
     const { w, page } = await reviewing(engine, APART.slice(0, 9).flatMap((id) => known(id, Date.now() + 20 * DAY)))
     try {
+      await toRoute(page)
       await page.getByText('Caught up. No reviews are due.').waitFor()
       assert.equal(await button(page, 'Review due phrases').count(), 0)
       // Focus phrases have a set of their own, for seven of the nine.
@@ -2554,6 +2639,7 @@ const scenarios = {
       const chosen = await beginPack(w, page, 'ko', 'Practise Focus phrases')
       assert.ok(chosen.plan.challenges.length === 6 && chosen.plan.challenges.every((c) => focus.includes(c.target)))
       await button(page, 'Pause review').click()
+      await isPaused(page)
       await discard(page)
       const { id, plan } = await beginPack(w, page, 'ko', 'Practise learned phrases')
       assert.deepEqual([plan.kind, plan.challenges.length, plan.challenges.every((c) => c.extra)], ['recall', 6, true])
@@ -2575,7 +2661,7 @@ const scenarios = {
       const now = Date.parse('2027-04-04T12:00:00Z')
       let page = await w.enter(now)
       const card = (id, direction, due = now - DAY) => newDirectionCard(id, direction, due)
-      const pathNext = `Next up: ${firstLesson.title}.`
+      const pathNext = `Learn ${firstLesson.teach.length} new phrases and use them.`
       const recallNext = 'Review 6 due phrases before the next lesson.'
       await button(page, 'Continue').waitFor()
       await w.put(page, LOOP, 'cards', [
@@ -2588,14 +2674,14 @@ const scenarios = {
       await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
       await page.reload()
       await page.waitForFunction(() => !!navigator.serviceWorker.controller)
-      await page.getByText('A full lesson: 5 due and 1 for extra practice.').waitFor()
+      await onRoute(page, 'A full lesson: 5 due and 1 for extra practice.')
       await page.getByText(pathNext, { exact: true }).waitFor()
       await w.put(page, LOOP, 'cards', [card(APART[5], 'listen', now)])
       const other = await w.enter(now)
       await other.getByText(recallNext, { exact: true }).waitFor()
       await quietSwitch(other).click()
       await other.getByText(pathNext, { exact: true }).waitFor()
-      await other.getByText('1 listening review waits until you turn Quiet off.').waitFor()
+      await onRoute(other, '1 listening review waits until you turn Quiet off.')
       await quietIs(page, true)
       await quietSwitch(other).click()
       await other.getByText(recallNext, { exact: true }).waitFor()
@@ -2611,8 +2697,8 @@ const scenarios = {
       assert.equal(await page.getByText(pathNext, { exact: true }).count(), 1)
       const seen = await Promise.all([page, other].map(watchClicks))
       const actions = await Promise.all([page, other].map((p) => button(p, 'Continue').elementHandle()))
-      // Two clicks sent together can still land one after the other. Then the first tab's run reaches the second, which swaps
-      // Continue for "Resume review" before its click. So neither start can save until both are under way.
+      // Two clicks sent together can still land one after the other. Then the first tab's run reaches the second, whose
+      // Continue resumes it. So neither start can save until both are under way.
       await holdStore(holder, LOOP, 'runs')
       try {
         await Promise.all(actions.map((action) => action.dispatchEvent('click')))
@@ -2641,12 +2727,11 @@ const scenarios = {
       await button(page, 'Next').click()
       await page.locator('.session-title', { hasText: '2 of 6' }).waitFor()
       await page.reload()
-      await button(page, 'Resume review').waitFor()
-      assert.equal(await button(page, 'Continue').count(), 0)
+      await page.getByText('Paused: 1 of 6 answered.').waitFor()
       await site.close()
       await assert.rejects(fetch(site.base))
       await page.reload()
-      await button(page, 'Resume review').click()
+      await resume(page)
       await page.locator('.session-title', { hasText: '2 of 6' }).waitFor()
       assert.equal((await latestRun(w, page)).id, run.id)
       await walk(page, plan, () => ({ wrong: true }), { from: 1 })
@@ -2655,13 +2740,13 @@ const scenarios = {
       await w.put(page, LOOP, 'cards', APART.slice(8, 20).map((id) => card(id, 'speak')))
       await seeResults(page)
       await page.getByText('0 of 6 correct').waitFor()
-      await page.getByText('Your first practice day').waitFor()
-      await page.getByText(pathNext, { exact: true }).waitFor()
+      await page.getByText('First practice day.').waitFor()
+      await page.getByText(`Next up: ${firstLesson.title}.`, { exact: true }).waitFor()
       assert.ok(await page.getByText(/reviews still due/).count())
       const dump = await w.dump(page)
       assert.deepEqual(dump[LOOP].stores.finishes.map((f) => [f.kind, f.passed, f.recallBefore]), [['recall', false, firstLesson.id]])
       assert.equal(datesOf(dump)['2027-04-04'], 'practised')
-      await button(page, 'Done for now').click()
+      await leave(page)
       await page.getByText(pathNext, { exact: true }).waitFor()
       await quietSwitch(page).click()
       const primary = await beginPack(w, page, 'ko')
@@ -2718,12 +2803,12 @@ const scenarios = {
       }
       await walk(page, recall.plan, () => ({}), { to: 5, reviewLabel: labLabel })
       await button(page, 'Pause review').click()
-      await button(page, 'Resume review').waitFor()
+      await isPaused(page)
       const saved = await latestRun(w, page, db)
       saved.plan.challenges[5].target = 'withdrawn-fixture-phrase'
       await w.put(page, db, 'runs', [saved])
       await page.clock.setFixedTime(new Date(now + DAY))
-      await button(page, 'Resume review').click()
+      await resume(page)
       await button(page, 'Next').click()
       await page.getByRole('heading', { name: 'This question is no longer available', exact: true }).waitFor()
       await seeResults(page)
@@ -2737,13 +2822,13 @@ const scenarios = {
       ])
 
       // The recall marker is pack-local. Korean still gets its own choice, and Lab still offers lesson two.
-      await button(page, 'Done for now').click()
+      await leave(page)
       await switchTo(page, 'Korean')
       await w.put(page, LOOP, 'cards', APART.slice(0, 6).map((id) => newDirectionCard(id, 'speak', now - DAY)))
       await page.reload()
       await page.getByText(reviewNext, { exact: true }).waitFor()
       await switchTo(page, LAB)
-      await page.getByText(`Next up: ${nextMap.title}.`, { exact: true }).waitFor()
+      await offers(page, nextMap.title)
       const second = await beginPack(w, page, 'lab')
       assert.deepEqual([second.plan.lessonId, second.plan.formId], [nextMap.id, 'primary'])
     } finally { await w.close() }
@@ -2766,6 +2851,7 @@ const scenarios = {
       const at = async (time) => {
         await page.close()
         page = await w.enter(time)
+        await toRoute(page)
         await page.locator('.path-reviews').waitFor()
       }
       await at(said + 24 * HOUR - 60_000)
@@ -2784,7 +2870,7 @@ const scenarios = {
       await walk(page, read.plan)
       await seeResults(page)
       await page.getByText('Due reviews done: 0 of 1.').waitFor()
-      await button(page, 'Done for now').click()
+      await leave(page)
       await quietSwitch(page).click()
       // The clock still stands: this attempt starts in the same millisecond as the one just finished.
       const heard = await beginPack(w, page, 'ko', 'Review due phrases')
@@ -2890,7 +2976,7 @@ const scenarios = {
       await page.getByText('Check your device date.').waitFor()
       assert.equal(await page.locator('.path-credit').count(), 0)
       await page.getByText('8 of 8 correct', { exact: true }).waitFor()
-      await button(page, 'Done for now').click()
+      await leave(page)
       await movedOn(page)
       assert.deepEqual(datesOf(await w.dump(page)), { '2027-03-10': 'practised' })
       await openTab(page, 'Stats')
@@ -2981,12 +3067,13 @@ const scenarios = {
       await walk(page, run.plan, () => ({}), { from: cueAt + 1 })
       await seeResults(page)
       await heading(page, 'Lesson passed')
-      await button(page, 'Done for now').click()
+      await leave(page)
 
       // The same lesson again, in Quiet: another form, and the line is written at once.
       await quietSwitch(page).click()
       await quietIs(page, true)
       const before = await plays(page)
+      await toRoute(page)
       await lessonRow(page, lessonOf('here-or-to-go')).getByRole('button', { name: 'Revisit', exact: true }).click()
       await page.locator('#question').waitFor()
       const again = (await latestRun(w, page)).plan
@@ -3076,7 +3163,7 @@ const scenarios = {
       await seeResults(page)
       await heading(page, 'Lesson passed')
       await page.getByText('8 of 8 correct', { exact: true }).waitFor()
-      await button(page, 'Done for now').click()
+      await leave(page)
       await movedOn(page, lessonOf('booking-dates'))
       await page.clock.setFixedTime(new Date(now + DAY))
       await page.reload()
@@ -3114,7 +3201,7 @@ const scenarios = {
       await seeResults(page)
       await heading(page, 'Lesson passed')
       await page.getByText('8 of 10 correct', { exact: true }).waitFor()
-      await button(page, 'Done for now').click()
+      await leave(page)
       await movedOn(page, map)
     } finally { await w.close() }
     return w.problems
@@ -3126,6 +3213,7 @@ const scenarios = {
     try {
       const last = PATH.at(-1)
       assert.equal(await button(page, 'Continue').count(), 0, 'nothing further is offered')
+      await toRoute(page)
       assert.equal(await page.locator('.path-list li').count(), PATH.length)
       assert.equal(await button(page, 'Revisit').count(), PATH.length)
       await quietSwitch(page).click()
@@ -3136,8 +3224,8 @@ const scenarios = {
       await walk(page, plan, (_, i) => ({ wrong: i < 3 }))
       await seeResults(page)
       await page.getByText('Your earlier pass still counts.').waitFor()
-      await button(page, 'Done for now').click()
-      await page.getByText(`Revisit: ${scored - 3} of ${scored} correct. Your pass still counts.`).waitFor()
+      await leave(page)
+      await onRoute(page, `Revisit: ${scored - 3} of ${scored} correct. Your pass still counts.`)
       await page.getByText(ALL_PASSED, { exact: true }).waitFor()
     } finally { await w.close() }
     return w.problems
@@ -3164,12 +3252,15 @@ const scenarios = {
       const spoken = labContent.expressions.filter((e) => !e.heard).map((e) => e.id)
       await w.put(page, loopOf('lab'), 'cards', [...spoken.map((id, i) => learned(id, 'speak', now - DAY + i, { now })), learned('hello', 'listen', now - DAY, { now })])
       await seeResults(page)
+      await page.locator('.reward').waitFor()
+      const { places, travel, ended, moving } = await friendMoves(page)
+      assert.ok(places >= 10 && travel >= 15, `Flap moves: ${travel}px over ${places} places`)
+      assert.deepEqual([ended, moving], [true, 0], 'and then everything rests')
       await heading(page, 'Lesson passed')
       const both = page.locator('.path-credit.celebrate')
       await both.waitFor()
       assert.equal(await page.locator('.path-credit').count(), 1, 'the date and the path are one celebration')
-      for (const part of ['Daily goal complete', 'Path complete: Lab test pack, edition 1.', 'You passed every lesson in this path.']) assert.ok(flat(await both.innerText()).includes(part), part)
-      assert.equal(await both.evaluate((el) => getComputedStyle(el).animationName), 'path-credit')
+      for (const part of ['Daily goal complete', 'day streak', 'Path complete: Lab test pack, edition 1.', 'You passed every lesson in this path.']) assert.ok(flat(await both.innerText()).includes(part), part)
       await w.shot(page, 'path-complete')
       assert.equal(await page.locator('.primary-action').count(), 1, 'one main action')
 
@@ -3188,7 +3279,7 @@ const scenarios = {
       await page.getByText('Caught up. No reviews are due.').waitFor()
       await page.getByText('1 listening review waits until you turn Quiet off.').waitFor()
       assert.equal(await plays(page), 0, 'Quiet stayed silent')
-      await button(page, 'Done for now').click()
+      await leave(page)
       await page.locator('.home-hero h1', { hasText: /^Caught up$/ }).waitFor()
       await page.getByText('You’ve passed every lesson in this path.', { exact: true }).waitFor()
       assert.equal(await page.locator('.primary-action').count(), 0, 'nothing has to be done')
@@ -3207,7 +3298,7 @@ const scenarios = {
       assert.equal(other.stores.conversationRuns.length, 0, 'no Conversation was needed')
 
       // They follow the learner into any language.
-      await button(page, 'Done for now').click()
+      await leave(page)
       await switchTo(page, 'Korean')
       assert.deepEqual(await achievements(page), ['First practice day', 'Path complete: Lab test pack, edition 1', 'Path complete: Mock test pack, edition 1'])
       await page.locator('.calendar-facts', { hasText: 'Longest streak 2 days' }).waitFor()
@@ -3233,8 +3324,9 @@ const scenarios = {
       await walk(page, (await lastLesson(w, page, 'lab', now)).plan)
       await seeResults(page)
       await page.getByText('Path complete: Lab test pack, edition 1.').waitFor()
-      await button(page, 'Done for now').click()
+      await leave(page)
       const row = (title) => page.locator('.path-list li', { hasText: title })
+      await toRoute(page)
       await button(row('Lab courtesy lesson'), 'Revisit').click()
       await page.locator('#question').waitFor()
       const { plan } = await openRun(w, page, 'lab')
@@ -3252,8 +3344,10 @@ const scenarios = {
         await cache.put(request, new Response(JSON.stringify(content), { headers: { 'Content-Type': 'application/json' } }))
       }, packCache('lab'))
       await page.reload()
+      await toRoute(page)
       await row('Lab added lesson').getByText('Next', { exact: true }).waitFor()
-      assert.equal(await button(page, 'Continue').count(), 0, 'the paused attempt comes first')
+      await toHome(page)
+      await offers(page, 'Lab courtesy lesson')
       await resume(page)
       await walk(page, plan, () => ({}), { taught: true })
       await seeResults(page)
@@ -3266,7 +3360,7 @@ const scenarios = {
       await walk(page, added.plan)
       await seeResults(page)
       await page.getByText('Path complete: Lab test pack, edition 2.').waitFor()
-      await button(page, 'Done for now').click()
+      await leave(page)
       assert.deepEqual(await achievements(page), ['First practice day', 'Path complete: Lab test pack, edition 1', 'Path complete: Lab test pack, edition 2'])
     } finally { await w.close() }
     return w.problems
@@ -3310,7 +3404,7 @@ const scenarios = {
       await page.getByText(/listening reviews? waits? until you turn Quiet off/).waitFor()
       assert.equal(await page.locator('.path-credit.celebrate').count(), 0)
       assert.equal(await plays(page), 0)
-      await button(page, 'Done for now').click()
+      await leave(page)
       await w.restart()
       page = await w.enter(now)
       await page.locator('.home-hero h1', { hasText: /^Caught up$/ }).waitFor()
@@ -3368,11 +3462,12 @@ const scenarios = {
       assert.deepEqual(all.sort(), [0, 1], 'and the date with it, which no result has shown yet')
       const winner = (await page.locator('.path-credit.celebrate', { has: page.locator('.path-award') }).count()) ? page : other
       const block = winner.locator('.path-credit.celebrate', { has: winner.locator('.path-award') })
-      const look = () => block.evaluate((el) => [getComputedStyle(el).animationName, el.innerText])
-      const [moving, words] = await look()
+      // As it is read out: a turning flap briefly has the old and new letter on it, which only shows.
+      const words = await block.ariaSnapshot()
+      for (const said of ['Daily goal complete', '2 day streak', 'Path complete: Mock test pack, edition 1.']) assert.ok(words.replace(/\s+/g, ' ').includes(said), `it says ${said}: ${words}`)
       await winner.emulateMedia({ reducedMotion: 'reduce' })
-      assert.deepEqual([moving, await look()], ['path-credit', ['none', words]], 'without motion it says the same')
-      await focusOn(winner, 'Lesson passed', 'the result is read out from its heading')
+      assert.deepEqual([await winner.evaluate(() => document.getAnimations().length), await block.ariaSnapshot()], [0, words], 'without motion it says the same')
+      await focusOn(winner, 'Daily goal complete', 'the result is read out from its heading')
 
       await w.restart()
       page = await w.enter()
@@ -3396,6 +3491,7 @@ const scenarios = {
         await page.goto('about:blank')
         await page.goto(site.base + address)
         await page.locator('.home-hero h1', { hasText: new RegExp(`^${firstLesson.title}$`) }).waitFor()
+        await toRoute(page)
         await lessonRow(page, lessonOf('hotel-room')).getByText('Locked. Pass', { exact: false }).waitFor()
         assert.equal(await page.locator('.session').count() + await button(page, 'Revisit').count(), 0, `${address} opens nothing`)
       }
@@ -3453,6 +3549,7 @@ const scenarios = {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.evaluate(() => { document.documentElement.style.fontSize = '' })
       const talk = publicConversations.find((c) => JSON.stringify(c.turns).includes('"price-12000-heard"'))
+      await toRoute(page)
       await button(page, 'Conversations').click()
       await page.locator('.conversation-row', { hasText: talk.title }).click()
       await button(page, 'Watch').waitFor()

@@ -197,6 +197,7 @@ try {
     conversationCards: [{ ...newConversationCard('ko-take-taxi', now - DAY), due: now + 5 * DAY }],
   })
   await page.reload()
+  await click('Your path')
   await visible('1 review is due.')
   const koreanBefore = await dump('ko')
 
@@ -285,6 +286,7 @@ try {
   // 9. Its own reviews: card-ok is due, and hello, which shares its id with Korean's, is not.
   await put('lingo-lite-loop.lab', { cards: [due('card-ok', now - 3600_000), due('hello', now + DAY)] })
   await page.reload()
+  await click('Your path')
   await visible('1 review is due.')
   await tab('Topics')
   await visible('Lab greetings')
@@ -320,6 +322,7 @@ try {
   /** The one due review: think, four options of this language only, the right one, then its result. */
   async function review(id, textOf, belongs) {
     await tab('Home')
+    await click('Your path')
     await click('Review due phrases')
     await click('I’ve thought or said it')
     const options = page.locator('.path-option')
@@ -342,6 +345,7 @@ try {
   assert.equal(labDb.loop.responses.length, 1)
 
   // 12. A Lab Conversation with the same id as a Korean one, Guided, offline: it gets its own schedule.
+  await click('Your path')
   await click('Conversations')
   await click(/^Lab taxi/)
   await click('Play with hints')
@@ -385,8 +389,10 @@ try {
   await openPicker()
   await click('Switch to Korean')
   await languageIs('Korean')
-  await visible('1 review is due.')
+  await button('Continue').waitFor()
   assert.equal(await page.locator('.home-hero h1').textContent(), koreanHero)
+  await click('Your path')
+  await visible('1 review is due.')
   await tab('Phrasebook')
   await page.getByRole('searchbox').fill('hello')
   const koHello = page.locator('li.row', { has: button('Show Hello full screen') })

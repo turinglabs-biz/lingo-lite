@@ -98,9 +98,13 @@ try {
     await click('Home')
     await button('Continue').waitFor()
     assert.equal(await page.locator('.home-hero h1').textContent(), firstLesson.title)
-    await page.getByText(`Next up: ${firstLesson.title}.`, { exact: true }).waitFor()
-    assert.equal(await page.getByText(/reviews? (is|are) due/).count(), 0, 'no review is due')
+    await page.getByText(`Learn ${firstLesson.teach.length} new phrases and use them.`, { exact: true }).waitFor()
+    // Reviews and Conversations are on Your path, one tap from Home.
+    await click('Your path')
     await button('Conversations').waitFor()
+    assert.equal(await page.getByText(/reviews? (is|are) due/).count(), 0, 'no review is due')
+    await click('Back to Home')
+    await button('Continue').waitFor()
   }
 
   // 1. A fresh account enters through the landing page, with nothing done.

@@ -15,7 +15,7 @@ import type { DayStatus, StreakSummary } from './calendar.ts'
 import { drawn, EDITION, expression, lessonMap, PATH, reviewCatalog, showable, siblings, type LessonMap, type Mode } from './lesson.ts'
 import { finishedAs, gradeFrom, isReady, localDate, missesOf, nextForm, pathStates, planLesson, planRecall, RATINGS, scoreOf, settle, stepsOf, type LessonState, type Marks, type Miss, type Plan, type RecallKind, type Response } from './plan.ts'
 import { buildQueue, isEligible, recallOffer, recommend, UNLOCK_MS, type Queue, type RecallOffer, type Recommendation } from './queue.ts'
-import { calendarDays, settleDays, streakSummary, type JournalEntry, type Practice, type SettledDay, type StreakState } from './streak.ts'
+import { calendarDays, DAYS_PER_FREEZE, settleDays, streakSummary, type JournalEntry, type Practice, type SettledDay, type StreakState } from './streak.ts'
 
 // New-epoch storage (names proved in R01A; the preview uses its own, src/preview.ts). The learning loop writes only here.
 // From the current Progress database it only reads Focus. R12 owns the launch transition, so nothing here deletes, fences
@@ -597,12 +597,45 @@ export const claimResult = (finish: Finish) =>
     ...(await claimAwards(finish)),
   }))
 
-/** The streak, the freezes, every date of the calendar and the achievements, as settled now. */
-export async function practice(today = localDate(new Date())): Promise<{ summary: StreakSummary; days: Map<string, DayStatus>; awards: Award[] }> {
+/** What one practice day brought, to show or to show again. It is read from what was saved and claims nothing. */
+export interface DayReward {
+  date: string
+  /** As of now, this day included. */
+  streak: number
+  freezes: number
+  /** Practice days since the last freeze was earned. */
+  toward: number
+  /** The day was a seventh one: its freeze was kept, or five were held already. */
+  freeze?: 'kept' | 'full'
+  days: Map<string, DayStatus>
+  /** What was earned for good on that date. */
+  awards: Award[]
+  /** The day's first finish, unless it was in another language. */
+  finish?: Finish
+}
+
+/** Undefined while the date isn't counted. */
+export async function dayReward(date: string, today = localDate(new Date())): Promise<DayReward | undefined> {
+  const { shared, day, journal } = await sharedDb.transaction('r', sharedDb.days, sharedDb.state, sharedDb.awards, sharedDb.journal, async () => ({
+    shared: await practice(today), day: await sharedDb.days.get(dayKey(date)), journal: await sharedDb.journal.toArray(),
+  }))
+  if (day?.status !== 'practised') return undefined
+  const grant = journal.find((e) => (e.type === 'grant' || e.type === 'grant-capped') && e.date === date)
+  const finish = day.finish ? (await allFinishes()).find((f) => finishKey(f) === day.finish) : undefined
+  return {
+    date, streak: shared.summary.current, freezes: shared.summary.freezes, toward: shared.toward, days: shared.days,
+    awards: shared.awards.filter((a) => a.date === date),
+    ...(grant ? { freeze: grant.type === 'grant' ? 'kept' : 'full' } : {}), ...(finish ? { finish } : {}),
+  }
+}
+
+/** The streak, the freezes, every date of the calendar and the achievements, as settled now. `toward`: see DayReward. */
+export async function practice(today = localDate(new Date())): Promise<{ summary: StreakSummary; days: Map<string, DayStatus>; awards: Award[]; toward: number }> {
   const { saved, days, awards } = await sharedDb.transaction('r', sharedDb.days, sharedDb.state, sharedDb.awards, async () => ({ ...(await readShared()), awards: await sharedDb.awards.toArray() }))
   return {
     summary: streakSummary(saved, days, today),
     days: calendarDays(saved, days),
+    toward: (saved?.practised ?? 0) % DAYS_PER_FREEZE,
     awards: awards.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)),
   }
 }
