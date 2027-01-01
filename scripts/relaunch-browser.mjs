@@ -255,9 +255,9 @@ const scenarios = {
       await page.waitForTimeout(2000)
 
       if (loads.loads) {
-        await button(page, 'Resume lesson').waitFor()
+        await page.getByText(/^Paused: \d+ of \d+ answered\.$/).waitFor()
         const after = (await page.evaluate(readAll))['lingo-lite-loop.ko'].stores.runs
-        assert.fail(`the page reloaded by itself ${loads.loads} time(s) on the first install. Resume lesson is offered; the saved run is ${isDeepStrictEqual(after, runs) ? 'unchanged' : 'different'}`)
+        assert.fail(`the page reloaded by itself ${loads.loads} time(s) on the first install. The lesson is paused; the saved run is ${isDeepStrictEqual(after, runs) ? 'unchanged' : 'different'}`)
       }
       assert.equal(await chosen.count(), 1, 'the unchecked answer is still chosen')
       assert.equal(firstLoads.loads, 0, 'the page that installed the worker stays too')

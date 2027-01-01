@@ -66,7 +66,7 @@ One of exactly two synthetic speakers (one female, one male) used for all Clips.
 ### Learning
 
 **Path**:
-A Language pack's ordered Lessons. Only the first Lesson not yet passed is open; passed ones can be revisited.
+A Language pack's ordered Lessons. Only the first Lesson not yet passed is open; passed ones can be revisited. Home shows only the next one. The whole Path is one tap away, as “Your path”.
 _Avoid_: Course, route, track
 
 **Lesson**:
@@ -182,6 +182,13 @@ The practice days in an unbroken run, across every Language pack. A practice day
 **Freeze**:
 Protection for one missed day, spent automatically while there is a Streak to protect. Every seventh practice day earns one, and up to five are held.
 _Avoid_: Streak repair, day off
+
+**Day stamp**:
+The mark of a practice day, on Home's week and on its picture. Today's opens that day's first finish again, which earns nothing more.
+
+**Flap**:
+The character on Home, at an answer and at a finish: the app's icon with a face. It reacts, and never says anything that isn't also in text.
+_Avoid_: Mascot, avatar
 
 **Achievement**:
 Something earned once and never taken back: the first practice day, the first Freeze, or a completed Path. It says what was done, never what was learned.

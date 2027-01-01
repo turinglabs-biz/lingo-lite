@@ -33,6 +33,8 @@ export function validatePack(content: PackContent, manifest: PackManifest): stri
     if (!expressions.has(id)) problems.push(`${where}: unknown Expression ${id}`)
     else if (expressions.get(id)!.heard) problems.push(`${where}: ${id} is a Heard Expression, which the learner never says`)
   }
+  // It is set on one row of flaps across a phone.
+  if (content.praise && (!content.praise.text?.trim() || [...content.praise.text].length > 10 || !content.praise.meaning?.trim())) problems.push('praise needs a text of at most 10 characters and its meaning')
   say(content.greeting, 'greeting')
   for (const id of REPAIR_IDS) say(id, 'Repair')
   for (const id of content.quickPhrases) say(id, 'Quick Phrases')

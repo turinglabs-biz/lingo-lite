@@ -47,6 +47,10 @@ export interface StreakSummary {
 
 const inStreak = (status?: DayStatus) => status === 'practised' || status === 'frozen' || status === 'travel'
 
+/** The week a date is in, Monday first. */
+export const weekOf = (date: string, days: ReadonlyMap<string, DayStatus>, today: string): Cell[] =>
+  monthView(date.slice(0, 7), days, today).weeks.find((week) => week.some((cell) => cell.date === date))!
+
 /** One month, with whole weeks. `id` is YYYY-MM. */
 export function monthView(id: string, days: ReadonlyMap<string, DayStatus>, today: string): MonthView {
   const first = `${id}-01`

@@ -4,6 +4,7 @@ import { koreanSurfaced, learnable, learnCatalog } from '../catalog/inventory.ts
 import type { Direction } from '../domain/types.ts'
 import type { Term } from '../foundations/course.ts'
 import { activePack } from '../packs/active.ts'
+import type { SceneId } from './game/scenes.ts'
 import { koreanEdition, koreanPath } from './korean.ts'
 
 // A path lesson as data (R01C, R09) and how one check is presented. scripts/lesson-map.ts and scripts/path-check.ts check
@@ -33,6 +34,8 @@ export type Check = {
 export type LessonMap = {
   id: string
   title: string
+  /** Where it happens, for its drawing. Only a downloaded language sets it: Korean's are in game/scenes.ts. */
+  scene?: SceneId
   publishedCommit: string
   equalDifficulty: string
   teach: { expressionId: string; publishedLabel?: string; why: string }[]

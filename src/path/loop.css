@@ -91,18 +91,6 @@
 .path-credit > * + .path-award {
   margin-top: 8px;
 }
-.path-credit.celebrate {
-  border: 2px solid var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
-  animation: path-credit 0.4s ease-out;
-}
-@keyframes path-credit {
-  from {
-    transform: scale(0.94);
-  }
-}
 .path-leave {
   max-width: 360px;
   padding: 20px;
@@ -122,9 +110,4 @@
 .path-rating:focus,
 .options[role='radiogroup']:focus {
   outline: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .path-credit.celebrate {
-    animation: none;
-  }
 }

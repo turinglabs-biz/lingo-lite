@@ -2,6 +2,8 @@
 .calendar-screen {
   --frozen-fill: #d9eefc;
   --frozen-line: #1f6391;
+  /* The days go over the line between them, never over the tab bar. */
+  isolation: isolate;
   overflow-wrap: anywhere;
 }
 @media (prefers-color-scheme: dark) {

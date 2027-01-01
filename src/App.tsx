@@ -1,6 +1,6 @@
 import { Foundations } from './foundations/Foundations.tsx'
 import type { Lesson } from './foundations/course.ts'
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react'
 import { stopClip } from './audio/player.ts'
 import type { TopicId } from './catalog/index.ts'
 import { dueCards, focusQueue, nextBatch, REVIEW_SESSION_SIZE, topicBatch } from './domain/progress.ts'
@@ -70,6 +70,8 @@ function Screens({ loop }: { loop?: { home: (onConversations: () => void) => Rea
   // Streak, XP and the Stats totals count every pack: switching language never filters or resets them.
   const shared = useSharedStats(progress)
   const [tab, setTab] = useState<TabId>('home')
+  /** Each tap on a tab opens it afresh, so Home always leads back from Your path. */
+  const [visit, setVisit] = useState(0)
   const [lesson, openLesson] = useState<Lesson>()
   const [phrasebookTopic, setPhrasebookTopic] = useState<TopicId | null>(null)
   const [active, setActive] = useState<Active>(null)
@@ -154,7 +156,7 @@ function Screens({ loop }: { loop?: { home: (onConversations: () => void) => Rea
             // The Conversation opens over the unit; leaving it comes back here.
             practise={(id) => { setOpenConversation(id); setConversationsPage(true) }} />
         )}
-        {__LEARNING_LOOP__ && loop && !lesson && tab === 'home' && loop.home(() => openPhrases(() => setConversationsPage(true)))}
+        {__LEARNING_LOOP__ && loop && !lesson && tab === 'home' && <Fragment key={visit}>{loop.home(() => openPhrases(() => setConversationsPage(true)))}</Fragment>}
         {!(__LEARNING_LOOP__ && loop) && !lesson && tab === 'home' && <Home openLesson={openLesson} progress={progress} phrasesLearned={shared.phrasesLearned} onReview={startReview} onLearn={startLearn} onFocus={() => setFocusPage(true)} onConversations={() => setConversationsPage(true)} />}
         {!lesson && tab === 'topics' && (
           <Topics
@@ -174,7 +176,7 @@ function Screens({ loop }: { loop?: { home: (onConversations: () => void) => Rea
       <nav className="tabs">
         {TABS.map((t) => (
           <button key={t.id} type="button" className={t.id === tab ? 'active' : ''} onClick={() => {
-            const go = () => { openLesson(undefined); setTab(t.id) }
+            const go = () => { openLesson(undefined); setTab(t.id); setVisit((n) => n + 1) }
             if (t.id === 'topics' || t.id === 'phrasebook') openPhrases(go)
             else go()
           }}>

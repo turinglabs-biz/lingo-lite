@@ -318,6 +318,9 @@ try {
 
   // 8. Conversations, a Conversation's page, and Watch: Help stops Play all instead of talking over it.
   await click('Home')
+  await click('Your path')
+  await page.locator('.path-list').waitFor()
+  await helpFrom('Your path', { snapshot: () => page.locator('.path-route').textContent() })
   await click('Conversations')
   await page.locator('.conversations-page').waitFor()
   await helpFrom('Conversations', { snapshot: () => page.locator('.conversations-page').textContent() })
@@ -400,7 +403,7 @@ try {
   await page.waitForTimeout(500)
   await helpFrom('Path lesson, new phrase', { snapshot: () => page.locator('.session').textContent() })
   await click('Pause lesson')
-  await button('Resume lesson').waitFor()
+  await page.getByText(/^Paused: \d+ of \d+ answered\.$/).waitFor()
   await noBoard()
 
   // 12. A narrow phone (320×568) and a large-text approximation (root font size 200%; not iOS Dynamic Type): Help stays
